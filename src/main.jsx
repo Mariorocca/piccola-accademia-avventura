@@ -62,7 +62,8 @@ function App(){
   const [view,setView]=useState('isola');
   const [active,setActive]=useState(null);
   const [answers,setAnswers]=useState({});
-  const [hints,setHints]=useState(0);\n  const [hintQuestion,setHintQuestion]=useState(null);
+  const [hints,setHints]=useState(0);
+  const [hintQuestion,setHintQuestion]=useState(null);
   const [feedback,setFeedback]=useState(false);
   const [parentOpen,setParentOpen]=useState(false);
   const [pin,setPin]=useState('');
