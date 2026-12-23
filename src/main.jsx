@@ -1,0 +1,101 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import { createRoot } from 'react-dom/client';
+import './style.css';
+
+const KEY = 'piccola-accademia-v1';
+const subjects = [
+  { id:'matematica', name:'Matematica', icon:'🔢', place:'Castello dei Numeri', color:'#f5c66b', unlock:0,
+    questions:[
+      {q:'Quanto fa 8 + 7?', a:['14','15','16'], ok:1, hint:'Parti da 8 e aggiungi 7.'},
+      {q:'Quanto fa 23 − 9?', a:['12','14','16'], ok:1, hint:'Togli prima 3 per arrivare a 20, poi altri 6.'},
+      {q:'Quale numero viene dopo 49?', a:['48','50','59'], ok:1, hint:'Dopo 49 viene il numero successivo.'},
+      {q:'Hai 3 sacchetti con 4 biglie ciascuno. Quante biglie?', a:['7','12','16'], ok:1, hint:'Somma 4 + 4 + 4.'}
+    ]},
+  { id:'italiano', name:'Italiano', icon:'📚', place:'Biblioteca Incantata', color:'#e8a1a1', unlock:0,
+    questions:[
+      {q:'Qual è il plurale di “fiore”?',a:['fiori','fiore','fiore-i'],ok:0,hint:'La parola cambia la sua desinenza.'},
+      {q:'Completa: “L’___ vola nel cielo”.',a:['uccello','uccella','uccelli'],ok:0,hint:'Serve un nome al singolare.'},
+      {q:'Quale parola è un verbo?',a:['albero','correre','azzurro'],ok:1,hint:'Un verbo indica un’azione o uno stato.'},
+      {q:'Qual è scritta correttamente?',a:['scuola','sq uola','scuolla'],ok:0,hint:'Si scrive con “scu”.'}
+    ]},
+  { id:'logica', name:'Logica', icon:'🧩', place:'Grotta degli Enigmi', color:'#b5a4df', unlock:0,
+    questions:[
+      {q:'Completa la sequenza: 2, 4, 6, __',a:['7','8','10'],ok:1,hint:'Ogni volta aggiungi 2.'},
+      {q:'Quale elemento è diverso?',a:['mela','pera','sedia'],ok:2,hint:'Due sono frutti.'},
+      {q:'Se oggi è martedì, che giorno sarà domani?',a:['lunedì','mercoledì','giovedì'],ok:1,hint:'Pensa al giorno che viene subito dopo.'},
+      {q:'Luca è più alto di Mia. Mia è più alta di Teo. Chi è il più basso?',a:['Luca','Mia','Teo'],ok:2,hint:'Metti in ordine le tre persone.'}
+    ]},
+  { id:'geometria', name:'Geometria', icon:'📐', place:'Baia delle Forme', color:'#88c8d0', unlock:1,
+    questions:[
+      {q:'Quanti lati ha un triangolo?',a:['3','4','5'],ok:0,hint:'Il prefisso “tri” significa tre.'},
+      {q:'Quale forma ha quattro lati uguali e quattro angoli retti?',a:['cerchio','quadrato','triangolo'],ok:1,hint:'È una forma con quattro lati uguali.'},
+      {q:'Quante facce ha un cubo?',a:['4','6','8'],ok:1,hint:'Conta tutte le sue facce quadrate.'},
+      {q:'Quale figura non ha angoli?',a:['cerchio','rettangolo','pentagono'],ok:0,hint:'Il suo bordo è tutto curvo.'}
+    ]},
+  { id:'geografia', name:'Geografia', icon:'🗺️', place:'Monte delle Mappe', color:'#a5c99c', unlock:1,
+    questions:[
+      {q:'In quale Paese si trova il Ticino?',a:['Italia','Svizzera','Francia'],ok:1,hint:'È uno dei cantoni della Confederazione.'},
+      {q:'Qual è la capitale della Svizzera?',a:['Berna','Lugano','Zurigo'],ok:0,hint:'È una città del Canton Berna.'},
+      {q:'Quale strumento indica il Nord?',a:['termometro','bussola','righello'],ok:1,hint:'Ha un ago magnetico.'},
+      {q:'Dove nasce normalmente un fiume?',a:['alla sorgente','nel mare','nel deserto'],ok:0,hint:'Spesso nasce in montagna.'}
+    ]},
+  { id:'scienze', name:'Scienze e storia', icon:'🌱', place:'Foresta delle Scoperte', color:'#9cc7a2', unlock:2,
+    questions:[
+      {q:'Di che cosa hanno bisogno le piante per crescere?',a:['luce e acqua','solo sassi','caramelle'],ok:0,hint:'Pensa a ciò che ricevono dal sole e dal terreno.'},
+      {q:'Quale animale è un mammifero?',a:['rana','delfino','trota'],ok:1,hint:'Anche se vive in mare, respira aria.'},
+      {q:'Quale parte del corpo usiamo per respirare?',a:['polmoni','stomaco','ginocchia'],ok:0,hint:'Si trovano nel torace.'},
+      {q:'Quale oggetto ci aiuta a conoscere il passato?',a:['reperto antico','telecomando nuovo','palla da tennis'],ok:0,hint:'Può essere trovato dagli archeologi.'}
+    ]},
+  { id:'inglese', name:'Inglese', icon:'🇬🇧', place:'Porto delle Lingue', color:'#91aee0', unlock:2,
+    questions:[
+      {q:'Come si dice “ciao” in inglese?',a:['Hello','Goodbye','Please'],ok:0,hint:'È il saluto più comune.'},
+      {q:'Che colore significa “blue”?',a:['rosso','blu','verde'],ok:1,hint:'È il colore del cielo sereno.'},
+      {q:'Come si dice “gatto”?',a:['dog','bird','cat'],ok:2,hint:'Inizia con la lettera C.'},
+      {q:'Che numero è “five”?',a:['4','5','6'],ok:1,hint:'Viene dopo four.'}
+    ]}
+];
+const places = ['🏰','📖','🕳️','🏖️','⛰️','🌳','⛵'];
+const defaultData = { completed:{}, attempts:[], rewards:[], nickname:'Ethan', parentPin:'1239', lastVisit:null };
+function loadData(){ try { const raw=localStorage.getItem(KEY); return raw ? {...defaultData,...JSON.parse(raw)} : defaultData; } catch { return defaultData; } }
+function App(){
+  const [data,setData]=useState(loadData);
+  const [view,setView]=useState('isola');
+  const [active,setActive]=useState(null);
+  const [answers,setAnswers]=useState({});
+  const [hints,setHints]=useState(0);
+  const [feedback,setFeedback]=useState(false);
+  const [parentOpen,setParentOpen]=useState(false);
+  const [pin,setPin]=useState('');
+  const [pinError,setPinError]=useState('');
+  const [rewardText,setRewardText]=useState('');
+  const [mascotMessage,setMascotMessage]=useState('Ciao Ethan! L’isola nasconde tante missioni. Da quale vuoi cominciare?');
+  useEffect(()=>{ const next={...data,lastVisit:new Date().toISOString()}; localStorage.setItem(KEY,JSON.stringify(next)); },[data]);
+  const totalStars=Object.values(data.completed).reduce((n,x)=>n+(x.stars||0),0);
+  const totalDone=Object.keys(data.completed).length;
+  const unlocked=useMemo(()=>subjects.filter(s=>s.unlock<=Math.min(2,Math.floor(totalStars/2)+1)),[totalStars]);
+  const start=(s)=>{setActive(s);setAnswers({});setHints(0);setFeedback(false);setView('quiz');};
+  const finish=()=>{
+    const s=active; const correct=s.questions.reduce((n,q,i)=>n+(answers[i]===q.ok?1:0),0);
+    const pct=Math.round(correct/s.questions.length*100); const stars=pct>80?1:0;
+    const prev=data.completed[s.id]||{best:0,stars:0};
+    const result={best:Math.max(prev.best,pct),stars:Math.max(prev.stars,stars),last:pct};
+    setData(d=>({...d,completed:{...d.completed,[s.id]:result},attempts:[...d.attempts,{subject:s.name,correct,total:s.questions.length,pct,date:new Date().toISOString(),wrong:s.questions.filter((q,i)=>answers[i]!==q.ok).map(q=>q.q)}]}));
+    setFeedback({correct,pct,stars});
+  };
+  const openParents=()=>{setPin('');setPinError('');setParentOpen(true);};
+  const checkPin=()=>{if(pin===data.parentPin){setParentOpen(false);setView('genitori');}else setPinError('PIN non corretto. Riprova.');};
+  const resetProgress=()=>{if(confirm('Vuoi davvero cancellare tutti i progressi di Ethan da questo dispositivo?')){setData({...defaultData});setView('isola');}};
+  return <div className="app-shell">
+    <header className="topbar"><div className="brand"><span className="brand-mark">✦</span><div><strong>Piccola Accademia</strong><small>dell’Avventura</small></div></div><div className="top-actions"><span className="progress-pill">⭐ {totalStars} stelle</span><button className="parent-button" onClick={openParents}>Area genitori</button></div></header>
+    <main>
+      {view==='isola' && <><section className="welcome"><div><p className="eyebrow">LA TUA AVVENTURA TI ASPETTA</p><h1>Ciao {data.nickname}! 🌞</h1><p>Scegli una missione tra i luoghi che hai già scoperto. Ogni risposta giusta ti avvicina a nuove parti dell’isola.</p></div><div className="mascot" onClick={()=>setMascotMessage('Forza esploratore! Leggi con calma, prova e divertiti. Io sono qui per incoraggiarti!')} role="button" tabIndex="0" aria-label="Chiedi incoraggiamento alla mascotte"><div className="mascot-head">⚽</div><div className="mascot-shirt">10</div><small>Il tuo compagno</small></div></section>
+      <section className="map-panel"><div className="map-heading"><div><p className="eyebrow">MAPPA DELL’ISOLA</p><h2>Esplora e impara</h2></div><span className="map-note">Le zone si sbloccano con le stelle</span></div><div className="island-map"><div className="sea-label">O C E A N O   D E L L E   I D E E</div><div className="island-shape"></div>{subjects.map((s,i)=>{const open=s.unlock<=Math.min(2,Math.floor(totalStars/2)+1);return <button key={s.id} className={'map-place place-'+i+(open?'':' locked')} onClick={()=>open?start(s):setMascotMessage('Questa zona è ancora avvolta dalla nebbia. Completa altre missioni per scoprirla!')}><span className="place-icon">{open?places[i]:'☁️'}</span><b>{open?s.place:'Zona misteriosa'}</b><small>{data.completed[s.id]?.stars?'⭐ Missione completata':open?'Missione disponibile':'Ancora da scoprire'}</small></button>})}<div className="map-path path-one"></div><div className="map-path path-two"></div></div></section>
+      <section className="mission-section"><div className="section-heading"><div><p className="eyebrow">IL TUO PERCORSO</p><h2>Le missioni</h2></div><span>{totalDone} su {subjects.length} esplorate</span></div><div className="mission-grid">{subjects.map(s=>{const open=s.unlock<=Math.min(2,Math.floor(totalStars/2)+1);const done=data.completed[s.id];return <button key={s.id} className={'mission-card '+(!open?'disabled':'')} onClick={()=>open&&start(s)} disabled={!open}><span className="mission-icon" style={{background:s.color}}>{s.icon}</span><span className="mission-copy"><b>{s.name}</b><small>{open?s.place:'Da sbloccare'}</small></span><span className="mission-stars">{done?.stars?'⭐':'☆'}</span></button>})}</div></section>
+      <div className="mascot-bubble"><span>🧭</span>{mascotMessage}</div></>}
+      {view==='quiz'&&active&&<section className="quiz-panel"><button className="back-link" onClick={()=>setView('isola')}>← Torna all’isola</button><div className="quiz-title"><span className="mission-icon" style={{background:active.color}}>{active.icon}</span><div><p className="eyebrow">MISSIONE</p><h1>{active.name}</h1></div></div>{feedback===false?<><div className="quiz-progress">Rispondi alle 4 domande · {Object.keys(answers).length}/4</div>{active.questions.map((q,i)=><article className="question-card" key={i}><h3><span>{i+1}</span>{q.q}</h3><div className="answer-grid">{q.a.map((a,j)=><button key={j} className={'answer '+(answers[i]===j?'selected':'')} onClick={()=>setAnswers(x=>({...x,[i]:j}))}>{a}</button>)}</div>{hints<3&&<button className="hint-link" onClick={()=>setHints(n=>n+1)}>💡 Chiedi un aiuto ({Math.max(0,2-hints)} disponibili)</button>}{hints>0&&hints<=2&&<p className="hint-text">{q.hint}</p>}{hints>=3&&<p className="hint-text">Per questo esercizio hai già usato i due aiuti. Chiedi a un genitore di aiutarti.</p>}</article>)}<button className="primary-button" disabled={Object.keys(answers).length!==4} onClick={finish}>Controlla le risposte ✨</button></>:<div className="result-card"><div className="result-icon">{feedback.stars?'🏆':'🌟'}</div><h2>{feedback.stars?'Missione superata!':'Bel tentativo, esploratore!'}</h2><p>Hai risposto correttamente a <b>{feedback.correct} domande su 4</b> ({feedback.pct}%).</p><div className="result-stars">{feedback.stars?'⭐ Hai conquistato una stella!':'Continua ad allenarti: la stella arriva con più dell’80%.'}</div><button className="primary-button" onClick={()=>setView('isola')}>Torna all’isola</button></div>}</section>}
+      {view==='genitori'&&<section className="parent-dashboard"><button className="back-link" onClick={()=>setView('isola')}>← Torna all’isola</button><p className="eyebrow">AREA RISERVATA</p><h1>Il diario dell’esploratore</h1><div className="stats-grid"><div><b>{totalStars}</b><small>Stelle conquistate</small></div><div><b>{totalDone}</b><small>Missioni completate</small></div><div><b>{data.attempts.length}</b><small>Tentativi registrati</small></div></div><h2>Progressi per materia</h2><div className="parent-list">{subjects.map(s=><div className="parent-row" key={s.id}><span>{s.icon} {s.name}</span><b>{data.completed[s.id]?data.completed[s.id].best+'%':'Non ancora svolta'}</b></div>)}</div><h2>Risposte da ripassare</h2>{data.attempts.length===0?<p>Non ci sono ancora tentativi registrati.</p>:<div className="attempt-list">{[...data.attempts].reverse().slice(0,12).map((a,i)=><div className="attempt" key={i}><b>{a.subject} · {a.pct}%</b><small>{new Date(a.date).toLocaleString('it-CH')}</small>{a.wrong.length>0&&<p>Da ripassare: {a.wrong.join(' · ')}</p>}</div>)}</div>}<h2>Piccole ricompense</h2><p>Le ricompense vengono decise e consegnate dai genitori.</p><div className="reward-form"><input value={rewardText} onChange={e=>setRewardText(e.target.value)} placeholder="Es. Scegliere un gioco in famiglia" /><button onClick={()=>{if(rewardText.trim()){setData(d=>({...d,rewards:[...d.rewards,{text:rewardText.trim(),date:new Date().toISOString()}]}));setRewardText('');}}}>Aggiungi</button></div>{data.rewards.map((r,i)=><div className="parent-row" key={i}>🎁 {r.text}</div>)}<details className="settings"><summary>Impostazioni genitori</summary><button className="danger-button" onClick={resetProgress}>Azzera i progressi su questo dispositivo</button><p className="fine-print">Il PIN iniziale è 1239. Cambialo prima di condividere il dispositivo. Questa prima versione salva i dati solo in questo browser.</p></details></section>}
+    </main><footer>Un’avventura alla volta. Ogni scoperta è una conquista. 🌿</footer>
+    {parentOpen&&<div className="modal-backdrop"><div className="pin-modal"><button className="modal-close" onClick={()=>setParentOpen(false)}>×</button><span className="lock-icon">🔐</span><h2>Area genitori</h2><p>Inserisci il PIN per vedere i progressi.</p><input type="password" inputMode="numeric" maxLength="8" value={pin} onChange={e=>setPin(e.target.value)} placeholder="PIN genitori" onKeyDown={e=>e.key==='Enter'&&checkPin()}/>{pinError&&<small className="error">{pinError}</small>}<button className="primary-button" onClick={checkPin}>Entra</button></div></div>}
+  </div>
+}
+createRoot(document.getElementById('root')).render(<App/>);
