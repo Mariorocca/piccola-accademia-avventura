@@ -24,3 +24,58 @@
 .backup-actions{display:flex;flex-wrap:wrap;gap:9px;margin:10px 0}.backup-actions button,.backup-import{border:1px solid #d7e4d5;background:#f1f7ee;color:#315b45;border-radius:10px;padding:11px 14px;font-weight:800;font-size:13px}.backup-import{display:inline-flex;align-items:center;cursor:pointer}.backup-import input{max-width:190px;font-size:11px}
 @media(max-width:650px){.island-map{height:510px}.map-place{min-width:108px;max-width:126px;padding:7px 5px}.place-0{left:34%;top:5%}.place-1{left:1%;top:34%}.place-2{left:35%;top:42%}.place-3{right:1%;top:35%}.place-4{right:2%;top:5%}.place-5{left:3%;bottom:5%}.place-6{right:5%;bottom:5%}.island-shape{width:88%;left:6%;height:88%;top:6%}.pin-change-form{grid-template-columns:1fr}.pin-change-form button{min-height:44px}.backup-import{width:100%;justify-content:space-between}}
 @media(orientation:landscape) and (max-height:650px){.island-map{height:440px}.welcome{padding:18px 5px}.mascot{height:100px}}
+
+
+/* Nuova isola: mappa illustrata dall'alto, con tappe esplorabili */
+.map-panel{background:linear-gradient(145deg,#fffdf5,#f5f8ee);border-color:#d9e4d3;box-shadow:0 14px 34px #244b3d14}
+.map-heading h2{font-size:27px;letter-spacing:-.5px}
+.island-map{height:610px;border-radius:24px;background:
+ radial-gradient(ellipse at 16% 20%,#a6e1d6 0 3%,transparent 3.5%),
+ radial-gradient(ellipse at 84% 72%,#a6e1d6 0 2%,transparent 2.5%),
+ repeating-radial-gradient(ellipse at 48% 52%,transparent 0 45px,#c5f0e01c 47px 49px),
+ linear-gradient(145deg,#2d8292,#4ca8a8 48%,#286d85);
+ box-shadow:inset 0 0 0 7px #d9f0dc55,inset 0 0 55px #164e6255}
+.island-map:before{width:120%;height:48%;left:-10%;top:25%;border:2px solid #d5f4e64d;box-shadow:0 0 0 12px #d5f4e612,0 0 0 26px #d5f4e60c}
+.island-map:after{width:80%;height:70%;left:10%;bottom:0;border:1px dashed #d5f4e64d}
+.island-shape{width:82%;height:88%;left:9%;top:5%;transform:rotate(-5deg);border-radius:39% 61% 43% 57% / 36% 43% 57% 64%;
+ background:
+  radial-gradient(ellipse at 24% 70%,#67a77b 0 10%,transparent 10.5%),
+  radial-gradient(ellipse at 72% 28%,#82b87a 0 14%,transparent 14.5%),
+  radial-gradient(ellipse at 50% 51%,#d6df9e 0 33%,#a8c982 34% 48%,#78ad79 49% 62%,#e8d19b 63% 69%,#c9a66e 70% 73%,#4c9998 74% 100%);
+ box-shadow:inset 0 0 0 7px #f5e7b9,inset 0 0 0 15px #e2c88e,0 22px 32px #123e4c80}
+.island-beach{inset:7%;border:3px dotted #fff0c4a8}
+.hill-a{width:42%;height:36%;left:29%;top:11%;background:radial-gradient(ellipse at 40% 25%,#e6e8b0 0 7%,#a4c77f 35%,#638e69 78%);box-shadow:inset -13px -12px 20px #365f554f,7px 12px 15px #426e5b55}
+.hill-b{width:32%;height:29%;right:8%;bottom:17%;background:radial-gradient(ellipse at 40% 25%,#d7e1a4 0 5%,#9dbb78 42%,#547f66 80%)}
+.island-lagoon{width:24%;height:17%;left:10%;bottom:18%;border:7px solid #ead49b;box-shadow:0 0 0 3px #fff1c7,inset 0 0 14px #276d7977}
+.island-forest{left:8%;top:27%;font-size:clamp(20px,3.2vw,34px);line-height:1.3;letter-spacing:1px;filter:drop-shadow(1px 4px 2px #315f4588)}
+.island-waterfall{right:22%;top:29%;font-size:56px;color:#e8fff8;text-shadow:0 0 7px #fff,0 3px 6px #286b86;transform:rotate(90deg)}
+.map-landmark,.map-village{position:absolute;z-index:2;filter:drop-shadow(0 4px 3px #315f4566);pointer-events:none}
+.volcano{right:15%;top:10%;font-size:clamp(25px,4vw,42px)}
+.ruins{left:37%;bottom:15%;font-size:clamp(24px,3.6vw,38px)}
+.bridge{left:22%;top:51%;font-size:clamp(23px,3.4vw,35px);transform:rotate(-12deg)}
+.waterfall-pool{right:19%;top:42%;font-size:24px}
+.map-village{left:55%;bottom:12%;font-size:clamp(20px,3vw,31px);letter-spacing:3px}
+.map-decoration{z-index:3}
+.deco-island-name{left:50%;top:2%;transform:translateX(-50%);font-size:10px;letter-spacing:3px;font-weight:1000;color:#fff4d1;text-shadow:0 2px 4px #245b61;white-space:nowrap}
+.deco-shell{left:4%;bottom:13%;font-size:25px}.deco-palm{right:4%;bottom:10%;font-size:35px}.deco-fish{right:4%;top:58%;font-size:24px}
+.map-path{border:4px dashed #fff0b8d9;filter:drop-shadow(0 2px 1px #49785b);z-index:3}
+.path-one{width:50%;height:39%;left:23%;top:30%;transform:rotate(-28deg)}
+.path-two{width:55%;height:26%;left:20%;top:55%;transform:rotate(16deg)}
+.map-place{z-index:5;min-width:145px;max-width:180px;padding:10px 12px;border:2px solid #fff8dc;border-radius:18px;background:linear-gradient(145deg,#fffef8,#fff1cf);box-shadow:0 5px 0 #b59b64,0 12px 20px #153f4a55;color:#294b3e}
+.map-place:not(.locked):after{content:"";position:absolute;width:9px;height:9px;border-radius:50%;background:#6fb77a;top:7px;right:8px;box-shadow:0 0 0 4px #6fb77a28}
+.map-place .place-icon{font-size:29px;filter:drop-shadow(0 2px 1px #6c6b4b44)}
+.map-place b{font-size:11px}.map-place small{font-size:9px}
+.map-place:not(.locked):hover,.map-place:not(.locked):focus-visible{transform:translateY(-5px) scale(1.035);box-shadow:0 8px 0 #b59b64,0 17px 24px #153f4a66}
+.map-place.locked{opacity:.86;filter:grayscale(.65);background:linear-gradient(145deg,#e6ece4,#cbd8d0);border-color:#e6eee4}
+.place-0{left:39%;top:8%}.place-1{left:4%;top:37%}.place-2{left:39%;top:43%}.place-3{right:3%;top:39%}.place-4{right:10%;top:8%}.place-5{left:13%;bottom:5%}.place-6{right:17%;bottom:5%}
+.map-note{background:#eef5e9;padding:8px 11px;border-radius:20px}
+@media(max-width:650px){
+ .island-map{height:570px;border-radius:18px}
+ .island-shape{width:94%;left:3%;height:88%;top:7%}
+ .map-place{min-width:106px;max-width:126px;padding:7px 5px;border-radius:13px}
+ .map-place .place-icon{font-size:23px}.map-place b{font-size:9px}.map-place small{font-size:8px}
+ .place-0{left:34%;top:8%}.place-1{left:0;top:36%}.place-2{left:35%;top:43%}.place-3{right:0;top:36%}.place-4{right:1%;top:8%}.place-5{left:2%;bottom:5%}.place-6{right:4%;bottom:5%}
+ .volcano{right:14%;top:17%}.ruins{left:39%;bottom:16%}.bridge{left:17%;top:51%}.map-village{left:53%;bottom:14%}
+ .deco-island-name{font-size:8px;letter-spacing:2px}
+}
+@media(orientation:landscape) and (max-height:650px){.island-map{height:500px}}
