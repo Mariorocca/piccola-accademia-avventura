@@ -58,7 +58,7 @@ const places = ['🏰','📖','🕳️','🏖️','⛰️','🌳','⛵'];
 
 function generateQuestions(s,round=0){
  const n=round+1, out=[];
- const add=(q,a,ok,h)=>{const options=[...a];for(let i=options.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[options[i],options[j]]=[options[j],options[i]];}out.push({q,a:options,ok:options.indexOf(a[ok]),hint:h});};
+ const add=(q,a,ok,h)=>{const correct=String(a[ok]);const options=[...new Set(a.map(String))];const fillers=['Nessuna delle altre','Tutte le risposte','Non si può sapere'];while(options.length<3)options.push(fillers[options.length-1]);options.splice(3);for(let i=options.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[options[i],options[j]]=[options[j],options[i]];}out.push({q,a:options,ok:options.indexOf(correct),hint:h});};
  const pick=(a,k)=>a[k%a.length];
  if(s.id==='matematica'){
   const a=7+(n*5)%35,b=2+(n*3)%18,t=2+n%8,m=3+(n*2)%9,x=15+(n*11)%70;
