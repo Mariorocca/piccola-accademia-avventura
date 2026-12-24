@@ -58,7 +58,7 @@ const places = ['🏰','📖','🕳️','🏖️','⛰️','🌳','⛵'];
 
 function generateQuestions(s,round=0){
  const n=round+1, out=[];
- const add=(q,a,ok,h)=>out.push({q,a,ok,hint:h});
+ const add=(q,a,ok,h)=>{const options=[...a];for(let i=options.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[options[i],options[j]]=[options[j],options[i]];}out.push({q,a:options,ok:options.indexOf(a[ok]),hint:h});};
  const pick=(a,k)=>a[k%a.length];
  if(s.id==='matematica'){
   const a=7+(n*5)%35,b=2+(n*3)%18,t=2+n%8,m=3+(n*2)%9,x=15+(n*11)%70;
@@ -89,8 +89,16 @@ function generateQuestions(s,round=0){
   add('Quante facce ha un cubo?',['4','6','8'],1,'Pensa a un dado.');
   add('Quale oggetto assomiglia a una sfera?',['scatola','palla','libro'],1,'È completamente rotondo.');
  }else if(s.id==='geografia'){
-  const places=pick([['Ticino','Svizzera','Italia'],['Lago Ceresio','Lugano','Berna'],['Monte Ceneri','Ticino','Atlantico'],['Berna','Svizzera','Francia']],n);
-  add(`Il/La ${places[0]} si trova in quale luogo?`,[places[2],places[1],'Germania'],1,'Pensa alla carta geografica del Ticino.');
+  const geo=pick([
+   {q:'Il Ticino è un cantone di quale Paese?',a:['Italia','Svizzera','Francia'],ok:1,h:'Il Ticino è uno dei cantoni della Confederazione.'},
+   {q:'Il lago Ceresio si trova vicino a quale città?',a:['Lugano','Bellinzona','Locarno'],ok:0,h:'Pensa alla città che si affaccia sul lago.'},
+   {q:'Il Monte Ceneri si trova in quale cantone?',a:['Vallese','Ticino','Grigioni'],ok:1,h:'È un luogo che collega il Sopraceneri e il Sottoceneri.'},
+   {q:'Qual è la capitale della Svizzera?',a:['Zurigo','Berna','Ginevra'],ok:1,h:'È la città federale.'},
+   {q:'Quale strumento indica il Nord?',a:['termometro','bussola','righello'],ok:1,h:'Ha un ago magnetico.'},
+   {q:'Dove nasce normalmente un fiume?',a:['alla sorgente','nel mare','nel deserto'],ok:0,h:'Spesso nasce in montagna.'},
+   {q:'Quale direzione è opposta al Nord?',a:['Est','Ovest','Sud'],ok:2,h:'È il punto cardinale opposto.'}
+  ],n);
+  add(geo.q,geo.a,geo.ok,geo.h);
   add('Quale strumento indica il Nord?',['termometro','bussola','righello'],1,'Ha un ago magnetico.');
   add('Dove nasce normalmente un fiume?',['alla sorgente','nel mare','nel deserto'],0,'Spesso nasce in montagna.');
   add('Quale direzione è opposta al Nord?',['Est','Ovest','Sud'],2,'È il punto cardinale opposto.');
