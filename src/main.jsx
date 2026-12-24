@@ -89,20 +89,18 @@ function generateQuestions(s,round=0){
   add('Quante facce ha un cubo?',['4','6','8'],1,'Pensa a un dado.');
   add('Quale oggetto assomiglia a una sfera?',['scatola','palla','libro'],1,'È completamente rotondo.');
  }else if(s.id==='geografia'){
-  const geo=pick([
+  const bank=[
    {q:'Il Ticino è un cantone di quale Paese?',a:['Italia','Svizzera','Francia'],ok:1,h:'Il Ticino è uno dei cantoni della Confederazione.'},
    {q:'Il lago Ceresio si trova vicino a quale città?',a:['Lugano','Bellinzona','Locarno'],ok:0,h:'Pensa alla città che si affaccia sul lago.'},
    {q:'Il Monte Ceneri si trova in quale cantone?',a:['Vallese','Ticino','Grigioni'],ok:1,h:'È un luogo che collega il Sopraceneri e il Sottoceneri.'},
    {q:'Qual è la capitale della Svizzera?',a:['Zurigo','Berna','Ginevra'],ok:1,h:'È la città federale.'},
    {q:'Quale strumento indica il Nord?',a:['termometro','bussola','righello'],ok:1,h:'Ha un ago magnetico.'},
    {q:'Dove nasce normalmente un fiume?',a:['alla sorgente','nel mare','nel deserto'],ok:0,h:'Spesso nasce in montagna.'},
-   {q:'Quale direzione è opposta al Nord?',a:['Est','Ovest','Sud'],ok:2,h:'È il punto cardinale opposto.'}
-  ],n);
-  add(geo.q,geo.a,geo.ok,geo.h);
-  add('Quale strumento indica il Nord?',['termometro','bussola','righello'],1,'Ha un ago magnetico.');
-  add('Dove nasce normalmente un fiume?',['alla sorgente','nel mare','nel deserto'],0,'Spesso nasce in montagna.');
-  add('Quale direzione è opposta al Nord?',['Est','Ovest','Sud'],2,'È il punto cardinale opposto.');
- }else if(s.id==='scienze'){
+   {q:'Quale direzione è opposta al Nord?',a:['Est','Ovest','Sud'],ok:2,h:'È il punto cardinale opposto.'},
+   {q:'Quale lago si trova tra Locarno e Ascona?',a:['Lago Maggiore','Lago di Zurigo','Lago di Ginevra'],ok:0,h:'È il grande lago nella parte occidentale del Ticino.'},
+   {q:'Quale città è la capitale del Canton Ticino?',a:['Lugano','Bellinzona','Mendrisio'],ok:1,h:'I suoi castelli sono famosi e patrimonio UNESCO.'}
+  ];
+  for(let j=0;j<4;j++){const geo=bank[(n*4+j-4)%bank.length];add(geo.q,geo.a,geo.ok,geo.h);} }else if(s.id==='scienze'){
   const p=pick([['luce e acqua','solo sabbia','caramelle'],['acqua e sole','plastica','solo buio'],['terra, acqua e luce','vetro','solo vento']],n);
   add('Di che cosa hanno bisogno molte piante per crescere?',[p[1],p[0],p[2]],1,'Pensa a ciò che ricevono dal sole e dal terreno.');
   add('Quale animale è un mammifero?',['rana','delfino','trota'],1,'Anche se vive in mare, respira aria.');
