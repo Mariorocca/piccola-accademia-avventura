@@ -114,7 +114,7 @@ function generateQuestions(s,round=0){
   add(`Come si dice “${g[0]}” in inglese?`,[g[2],g[1],g[3]],1,'Pensa a una parola che usi ogni giorno.');
   add(`Che colore significa “${co[0]}”?`,[co[2],co[1],co[3]],1,'Collega la parola inglese al colore.');
   add(`Come si dice “${an[0]}” in inglese?`,[an[2],an[1],an[3]],1,'Ricorda il nome inglese dell’animale.');
-  add(`Che numero è “${en[num-1]}”?`,[`${num+1}`,`${num}`,`${Math.max(1,num-1)}`],1,'Conta sulle dita e ricorda l’ordine.');
+  add(`Che numero è “${en[num-1]}”?`,[`${num+1}`,`${num}`,`${num===1?3:num-1}`],1,'Conta sulle dita e ricorda l’ordine.');
  }
  return out;
 }
