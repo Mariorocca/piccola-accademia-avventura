@@ -40,3 +40,14 @@ Nessuna pubblicità, profilazione o servizio a pagamento è previsto.
 - Pubblicare la versione aggiornata e fare un collaudo end-to-end su Safari/iPad e desktop.
 - Verificare tutte le missioni e ampliare gradualmente la banca domande per ogni materia, mantenendo risposte corrette e difficoltà adatte alla scuola primaria ticinese.
 - Controllare accessibilità, salvataggio, esportazione/importazione backup, area genitori e progressione delle zone nella versione pubblicata.
+
+## Collaudo Jarvis – dicembre 2026 (versione 2)
+
+- 10 domande per missione, 7/10 (70%) per vincere una stella.
+- Motore deterministico: domande e alternative cambiano a ogni nuova missione, senza ripetizioni tra due schede consecutive. Le banche si riutilizzano dopo averle percorse; niente servizi AI esterni.
+- Le domande sono introduttive e ispirate al [Piano di studio ticinese](https://pianodistudio.edu.ti.ch/le-basi/cicli-scolastici/introduzione-al-primo-ciclo/); l'inglese è un'attività introduttiva supplementare.
+- Le risposte, l'indice della scheda e gli aiuti già utilizzati sono salvati automaticamente nel browser; la stella si guadagna per ogni scheda superata; i territori si sbloccano senza perdere le stelle esistenti.
+- Soluzioni complete con scelta corretta verde, scelta errata rossa; CR7 guida su ogni schermata.
+- La foto personalizzata è cifrata con AES-256-GCM. Il file statico contiene soltanto ciphertext autenticato. Il link privato contiene la chiave nel fragment (non inviato al server); il sito aperto senza questa chiave non può mostrare la foto. Non condividere il link personalizzato; non mettere mai la chiave nel repository. Il sito educativo generico e il PIN locale non costituiscono autenticazione server-side. Nessun dato di progresso o fotografia in chiaro inviato a servizi esterni.
+- Il formato dei backup resta compatibile con la versione precedente. Per mantenere i progressi usare sempre lo stesso indirizzo principale o esportare/importare il JSON. Un'anteprima ha un'origine diversa.
+- Verifiche: `npm test` (1.750 missioni / 17.500 domande); `npm run build`. Verifica manuale dei flussi in un browser prima della messa in produzione.

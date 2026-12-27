@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 230" role="img" aria-label="Mascotte illustrata di Cristiano Ronaldo in maglia Juventus numero 7">
+<defs><linearGradient id="skin" x2="1" y2="1"><stop stop-color="#f6c298"/><stop offset="1" stop-color="#c78155"/></linearGradient><linearGradient id="hair" x2="1" y2="1"><stop stop-color="#352a24"/><stop offset="1" stop-color="#15191e"/></linearGradient><clipPath id="shirt"><path d="M29 158Q45 136 68 132h44q21 4 39 26l15 58H14z"/></clipPath></defs>
+<ellipse cx="90" cy="219" rx="72" ry="10" fill="#1b3558" opacity=".2"/><path d="M27 154q-12 12-20 46l23 10 17-37m110-19q12 12 17 46l-23 10-17-37" fill="url(#skin)" stroke="#714932" stroke-width="3"/>
+<path d="M29 158Q45 136 68 132h44q21 4 39 26l15 58H14z" fill="#f9f8f1" stroke="#1d2534" stroke-width="4"/>
+<g clip-path="url(#shirt)" fill="#202735"><path d="M26 134h23v82H26zM65 134h25v82H65zM114 134h25v82h-25zM150 135h15v81h-15z"/></g>
+<path d="M72 116h36v25q-18 20-36 0" fill="url(#skin)" stroke="#9c654c" stroke-width="2"/><path d="M66 139q24 25 48 0" fill="none" stroke="#151c27" stroke-width="5"/>
+<ellipse cx="90" cy="75" rx="53" ry="60" fill="url(#skin)" stroke="#80533f" stroke-width="2.5"/><ellipse cx="37" cy="80" rx="7" ry="12" fill="#d4986e"/><ellipse cx="143" cy="80" rx="7" ry="12" fill="#d4986e"/>
+<path d="M38 63Q25 18 59 9Q77-8 104 5q41 2 43 48l-9 12-4-26Q100 30 67 45q-14 7-24 20Z" fill="url(#hair)"/><path d="M52 32Q83 9 125 26M59 22Q94 4 122 16M66 41Q95 23 133 33" fill="none" stroke="#6d5541" stroke-width="3" stroke-linecap="round"/>
+<path d="M52 63q14-7 25 0M104 63q13-7 25 0" fill="none" stroke="#4d3328" stroke-width="4" stroke-linecap="round"/>
+<ellipse cx="65" cy="75" rx="10" ry="7" fill="#fffdf2"/><ellipse cx="115" cy="75" rx="10" ry="7" fill="#fffdf2"/><circle cx="67" cy="75" r="5" fill="#3c3928"/><circle cx="113" cy="75" r="5" fill="#3c3928"/>
+<path d="M89 74q-7 16 2 18l7-3" fill="none" stroke="#926047" stroke-width="3" stroke-linecap="round"/><path d="M62 102q28 23 56 0-29 10-56 0Z" fill="#fff7e5" stroke="#84513f" stroke-width="2"/>
+<path d="M51 112q20 26 39 27 20-1 40-28" fill="none" stroke="#9e6b50" stroke-width="2"/>
+<rect x="71" y="162" width="38" height="46" rx="8" fill="#f5f0d5" stroke="#e6be43" stroke-width="2"/><text x="90" y="194" font-family="Arial,sans-serif" font-size="33" font-weight="900" text-anchor="middle" fill="#1a2532">7</text><text x="37" y="170" font-size="12" font-family="Arial" font-weight="bold" fill="#f7d469">J</text>
+</svg>

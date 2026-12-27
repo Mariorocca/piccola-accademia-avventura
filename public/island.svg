@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 700" role="img" aria-label="Isola fantastica vista dall'alto, con montagne, laguna, foresta e castello">
+<defs>
+ <linearGradient id="sea" x2=".9" y2="1"><stop stop-color="#0c5586"/><stop offset=".55" stop-color="#199eb0"/><stop offset="1" stop-color="#176b9d"/></linearGradient>
+ <linearGradient id="land" x2=".5" y2="1"><stop stop-color="#d9ed95"/><stop offset=".45" stop-color="#81c56f"/><stop offset="1" stop-color="#3c9c73"/></linearGradient>
+ <linearGradient id="sand" x2="0" y2="1"><stop stop-color="#fff0b2"/><stop offset="1" stop-color="#edb56c"/></linearGradient>
+ <linearGradient id="mount" x2="1" y2="1"><stop stop-color="#5c8d86"/><stop offset="1" stop-color="#284d68"/></linearGradient>
+ <linearGradient id="waterfall" x2="0" y2="1"><stop stop-color="#e6ffff"/><stop offset="1" stop-color="#4ad9e1"/></linearGradient>
+ <pattern id="waves" width="90" height="60" patternUnits="userSpaceOnUse"><path d="M4 26Q15 17 26 26T48 26M54 47q8-6 16 0" fill="none" stroke="#b8ffff" stroke-width="2" opacity=".23" stroke-linecap="round"/></pattern>
+ <filter id="shadow"><feDropShadow dx="0" dy="10" stdDeviation="8" flood-color="#0a405e" flood-opacity=".35"/></filter>
+ <g id="tree"><ellipse cx="0" cy="16" rx="14" ry="6" fill="#245a5b" opacity=".26"/><path d="M-3 2h6v17h-6z" fill="#85593e"/><path d="M0-28 18 7H-18z" fill="#287961"/><path d="M0-35 14-6h-28z" fill="#3eae69"/><path d="M0-35-9-8H0z" fill="#a3d75f" opacity=".55"/></g>
+ <g id="palm"><path d="M0 23q5-14 3-30" stroke="#9e7048" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M3-7Q-20-22-26-4Q-10-10 3-7Q-6-28 12-30Q10-14 3-7Q24-25 34-7Q18-13 3-7Q24-2 22 11Q13 0 3-7" fill="#237e61" stroke="#56b872" stroke-width="1.5"/></g>
+ <g id="flower"><circle r="3" fill="#ffe49a"/><circle cx="0" cy="-5" r="2.5" fill="#f3f6cc"/><circle cx="4" cy="3" r="2.5" fill="#f3f6cc"/><circle cx="-4" cy="3" r="2.5" fill="#f3f6cc"/></g>
+ <g id="cloud"><path d="M-45 6Q-52-12-31-17Q-25-42 0-30Q19-43 32-19Q56-16 47 5Q44 18 22 18H-32Q-45 18-45 6" fill="#e9fcff" opacity=".63"/></g>
+</defs>
+<rect width="1000" height="700" fill="url(#sea)"/><rect width="1000" height="700" fill="url(#waves)"/>
+<g opacity=".8"><use href="#cloud" x="90" y="92"/><use href="#cloud" x="884" y="83" transform="rotate(-5 884 83)"/><use href="#cloud" x="943" y="443" transform="scale(.93)"/></g>
+<path d="M160 194Q200 108 318 90Q384 76 447 98Q560 35 670 85Q811 103 852 213Q922 298 888 369Q950 465 846 531Q801 626 668 629Q545 703 420 633Q317 659 248 578Q118 563 111 434Q42 342 107 274Z" fill="#9bece3" opacity=".65"/>
+<path d="M180 200Q224 119 320 109Q385 94 452 114Q555 57 665 101Q793 124 825 226Q893 298 858 374Q919 458 823 512Q785 606 661 606Q548 674 424 611Q325 639 266 560Q145 548 138 424Q69 342 136 281Z" fill="url(#sand)" filter="url(#shadow)" stroke="#fff3b8" stroke-width="6"/>
+<path d="M199 211Q243 139 329 133Q381 116 454 139Q552 83 652 123Q770 143 804 242Q868 298 830 373Q880 446 801 491Q757 579 648 580Q544 643 430 586Q335 610 285 538Q172 526 161 419Q97 342 160 287Z" fill="url(#land)" stroke="#89b95a" stroke-width="4"/>
+<path d="M203 295Q285 191 357 254T522 222Q618 163 715 225T778 371Q756 485 625 491Q539 520 454 477Q374 441 330 505Q200 491 198 395Z" fill="#bde291" opacity=".45"/>
+<!-- Trail, meandering between the landmarks -->
+<path d="M362 176C301 214 205 300 237 368S351 435 275 545 446 630 528 580 732 568 771 483 593 394 551 335 612 218 703 153" fill="none" stroke="#6e764c" stroke-width="16" opacity=".2" stroke-linecap="round"/>
+<path d="M362 176C301 214 205 300 237 368S351 435 275 545 446 630 528 580 732 568 771 483 593 394 551 335 612 218 703 153" fill="none" stroke="#f5d78b" stroke-width="9" stroke-linecap="round" stroke-dasharray="5 13"/>
+<!-- Ridge and snow peaks -->
+<path d="M529 234 601 101 665 207 721 66 817 235Z" fill="url(#mount)" stroke="#3f7879" stroke-width="4"/>
+<path d="M601 101 574 153 600 145 619 163 630 153ZM721 66 684 140 719 126 737 148 753 137Z" fill="#f2f8e8"/>
+<path d="M721 66 749 202 817 235 753 137Z" fill="#163b56" opacity=".24"/>
+<!-- River and lagoon -->
+<path d="M715 204Q691 255 625 278T549 319Q520 351 592 376T715 431Q738 462 791 485" fill="none" stroke="#3d927b" stroke-width="23" stroke-linecap="round"/>
+<path d="M715 204Q691 255 625 278T549 319Q520 351 592 376T715 431Q738 462 791 485" fill="none" stroke="#83e5ed" stroke-width="13" stroke-linecap="round"/>
+<ellipse cx="615" cy="394" rx="76" ry="37" fill="#2baea9" stroke="#bdf8e0" stroke-width="6" transform="rotate(12 615 394)"/>
+<path d="M700 220q-12 37-49 50" stroke="url(#waterfall)" stroke-width="16" stroke-linecap="round" fill="none"/>
+<!-- Castle -->
+<g transform="translate(338 153)" filter="url(#shadow)">
+ <ellipse cy="37" rx="54" ry="14" fill="#416b58" opacity=".34"/>
+ <path d="M-42 28V-19h22v8h15v-18h30v18h15v-8h15v47Z" fill="#ecd6b8" stroke="#9b785e" stroke-width="3"/>
+ <path d="M-48-19v-12h12v8h13v-8h12v12M-8-29v-13H4v7h10v-7h13v13M35-19v-12h12v8h10v-8h10v12" fill="#eed2a4" stroke="#9b785e" stroke-width="3"/>
+ <path d="M0 28V8a10 10 0 0 1 20 0v20Z" fill="#487d7d"/><path d="M12-42v-24l31 7-31 9" fill="#e95b45" stroke="#9b785e" stroke-width="2"/>
+ <path d="M-30-5h9v13h-9zM41-5h8v12h-8z" fill="#538a9a"/>
+</g>
+<!-- Library village -->
+<g transform="translate(224 353)" filter="url(#shadow)">
+ <path d="M-40 29h89v-48l-46-32-43 32z" fill="#f3dd9d" stroke="#a87a50" stroke-width="3"/>
+ <path d="M-52-16 3-61 60-16" fill="none" stroke="#a95143" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+ <path d="M-13 29V-6h26v35" fill="#985f45"/><path d="M-31-5h13v15h-13zM23-5h15v15H23z" fill="#63b9cc"/>
+ <path d="M-17-30 0-25l17-5v16l-17 6-17-6z" fill="#fff3cf" stroke="#d3b16d" stroke-width="2"/>
+</g>
+<!-- Cave -->
+<g transform="translate(508 310)" filter="url(#shadow)">
+ <path d="M-48 29Q-55-43 0-55Q52-46 49 29Z" fill="#628b86" stroke="#4a716e" stroke-width="6"/>
+ <path d="M-26 29Q-30-23 0-24Q33-17 27 29Z" fill="#213d56"/>
+ <path d="M25-13 36-28 44-13 36 2Z" fill="#b6f8f8"/><path d="M-43 13-36 0-28 13-36 28Z" fill="#bde5ff"/>
+</g>
+<!-- Forest -->
+<g><use href="#tree" x="187" y="444"/><use href="#tree" x="208" y="476"/><use href="#tree" x="249" y="462"/><use href="#tree" x="262" y="505"/><use href="#tree" x="296" y="513"/><use href="#tree" x="227" y="527"/><use href="#tree" x="310" y="469"/><use href="#tree" x="347" y="499"/><use href="#tree" x="364" y="542"/><use href="#tree" x="279" y="550"/><use href="#tree" x="201" y="506"/><use href="#tree" x="332" y="559"/><use href="#tree" x="383" y="500"/></g>
+<!-- Beach camp -->
+<g transform="translate(751 460)" filter="url(#shadow)"><path d="M-45 15 0-39 46 15Z" fill="#f0b760" stroke="#a87b52" stroke-width="3"/><path d="M0-39 0 15H45Z" fill="#ef8c64"/><path d="M0-15-16 15H16Z" fill="#6b6659"/><path d="M52 19q5-7 4-32" stroke="#9b7252" stroke-width="3" fill="none"/><use href="#palm" x="65" y="3"/></g>
+<g><use href="#palm" x="126" y="315"/><use href="#palm" x="144" y="366"/><use href="#palm" x="432" y="570"/><use href="#palm" x="478" y="602"/><use href="#palm" x="801" y="415"/><use href="#palm" x="821" y="455"/><use href="#flower" x="320" y="270"/><use href="#flower" x="344" y="284"/><use href="#flower" x="312" y="304"/><use href="#flower" x="370" y="286"/><use href="#flower" x="405" y="353"/><use href="#flower" x="416" y="372"/></g>
+<!-- Harbour and sailboat -->
+<g transform="translate(534 603) rotate(8)"><path d="M-50-20h102v14H-50zM-35-7h8v55h-8zM29-7h8v55h-8zM-31 34h67v10h-67z" fill="#b48558" stroke="#805c44" stroke-width="2"/></g>
+<g transform="translate(641 623) rotate(-8)" filter="url(#shadow)"><path d="M-42 10h86L25 29h-44z" fill="#c55d43" stroke="#763e31" stroke-width="2"/><path d="M2-57v68" stroke="#79553e" stroke-width="4"/><path d="M-2-55-35 5h33z" fill="#fff1d0"/><path d="M7-47 40 5H7Z" fill="#f8be5c"/><path d="M1-57h25l-25 10" fill="#e95759"/></g>
+<!-- Compass -->
+<g transform="translate(923 610)"><circle r="47" fill="#0d5477" opacity=".6" stroke="#f9df94" stroke-width="2"/><path d="M0-31 12 0 0 31-12 0z" fill="#ffe59f"/><path d="M0-31 12 0 0-4z" fill="#df7754"/><path d="M-31 0 0-10 31 0 0 10Z" fill="#d5f4da" opacity=".8"/><text y="-34" fill="white" font-size="12" text-anchor="middle" font-family="sans-serif">N</text></g>
+<g fill="none" stroke="#fff1ba" stroke-width="3" stroke-linecap="round" opacity=".8"><path d="M89 522q9-12 18 0 9-12 18 0M858 104q8-10 16 0 8-10 16 0"/></g>
+</svg>
