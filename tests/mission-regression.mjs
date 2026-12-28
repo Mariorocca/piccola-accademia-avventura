@@ -38,3 +38,5 @@ console.log('1,050 additional level sheets / 10,500 questions; all 21 subject/le
 await import('./english-regression.mjs');
 
 await import('./grade2-regression.mjs');
+
+await import('./passport-regression.mjs');

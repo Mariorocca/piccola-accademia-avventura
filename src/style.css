@@ -122,3 +122,68 @@
 
 .guide-sprite{margin:0!important}
 .curriculum-label{display:inline-block;padding:7px 11px;border-radius:12px;background:#edf5f1;color:#375e5b;font-size:12px;font-weight:800;margin:-6px 0 12px}
+
+/* Explorer passport: a real collection of stamps, separate from stars/points. */
+.rules-button{border:1px solid #b9d4cd;background:#fff;color:var(--navy);font-weight:850;padding:9px 12px;min-height:44px;border-radius:16px;white-space:nowrap}
+.passport-panel{margin:16px 0 22px;padding:clamp(15px,2.6vw,26px);border:2px solid #d3ae69;border-radius:23px;background:linear-gradient(145deg,#fff9e9,#f1e3bd);box-shadow:0 5px 18px #5e503322;color:#284653}
+.passport-panel.compact{margin:15px 0}
+.passport-heading{display:flex;justify-content:space-between;align-items:center;gap:14px}
+.passport-heading h2{margin:2px 0;font-size:clamp(21px,3vw,30px);line-height:1.12}
+.passport-heading .eyebrow{color:#87632e;margin:0}
+.passport-total{border:2px solid #a88448;border-radius:14px;padding:7px 13px;text-align:center;background:#fff9df;min-width:76px;color:#6e4d24;transform:rotate(2deg)}
+.passport-total strong{font-size:26px;display:block;line-height:1.05}.passport-total small{font-size:10px;font-weight:900;letter-spacing:.09em}
+.passport-panel>p{font-weight:650;font-size:14px;line-height:1.45;margin:12px 0}
+.passport-stamps{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:clamp(7px,1.5vw,15px);margin:18px 0}
+.passport-stamp{text-align:center;min-width:0;opacity:1}
+.stamp-seal{aspect-ratio:1;max-width:90px;margin:auto;position:relative;display:grid;place-items:center;border:2px dashed #a7946c;border-radius:50%;background:#fffcf1;box-shadow:inset 0 0 0 4px #b2996030}
+.stamp-seal span{font-size:clamp(21px,3.2vw,37px);line-height:1}
+.stamp-seal>b{position:absolute;bottom:0;right:-2px;font-size:13px;background:#faf1d4;border:1px solid #b79a65;border-radius:50%;width:24px;height:24px;display:grid;place-items:center}
+.passport-stamp.earned .stamp-seal{border:3px double #208262;background:var(--stamp-accent);box-shadow:0 2px 6px #2483663a,inset 0 0 0 5px #fff6;transform:rotate(-6deg)}
+.passport-stamp.earned .stamp-seal>b{background:#207950;color:white;border-color:#207950}
+.passport-stamp.locked .stamp-seal{opacity:.58;filter:saturate(.5)}
+.passport-stamp>small{font-size:clamp(10px,1.4vw,13px);font-weight:850;display:block;margin-top:8px;line-height:1.2;overflow-wrap:anywhere}
+.passport-next{border-top:1px dashed #bba775;border-bottom:1px dashed #bba775;padding:12px 5px;display:flex;gap:5px 16px;flex-wrap:wrap;align-items:center;color:#35565b;font-weight:750}
+.passport-next small{font-weight:650;font-size:12px}
+.passport-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.passport-actions:empty{display:none}
+.english-preview-button{border-color:#72badb;background:#edf9ff;color:#176184}
+.passport-celebration{margin:15px auto;padding:15px;text-align:left;border:2px solid #b8d5a0;border-radius:18px;background:#ecf9dd;display:flex;align-items:center;justify-content:center;gap:13px;color:#245d42;max-width:520px}
+.passport-celebration>span{font-size:38px}.passport-celebration p{padding:0;margin:4px 0 0;color:#245d42;font-weight:750}
+.solution-clue{margin:10px 0 0;padding:10px;border-radius:10px;background:#fff4d4;color:#6b4b15;font-weight:700}
+/* A short native-modal tutorial with real visual examples, no audio or score. */
+.academy-tutorial{border:0;border-radius:25px;padding:0;width:min(720px,calc(100% - 26px));max-height:calc(100dvh - 28px);overflow:auto;color:#234858;background:linear-gradient(155deg,#fffcf0,#eaf5ee);box-shadow:0 22px 90px #071f31a0}
+.academy-tutorial::backdrop{background:#122c43b8;backdrop-filter:blur(3px)}
+.tutorial-inner{padding:clamp(15px,3.5vw,28px)}
+.tutorial-top{display:flex;align-items:center;justify-content:space-between;gap:6px;font-weight:900;font-size:12px;letter-spacing:.06em;color:#567278}
+.tutorial-skip{background:transparent;border:1px solid #a9c4bb;color:#365b63;border-radius:12px;font-size:12px;min-height:40px;padding:6px 10px;font-weight:800;white-space:nowrap}
+.tutorial-track{display:flex;gap:6px;margin:13px 0}.tutorial-track i{height:6px;flex:1;border-radius:8px;background:#d5e2dd}.tutorial-track i.filled{background:#d9a941}
+.tutorial-guide{display:grid;grid-template-columns:clamp(82px,20%,144px) 1fr;align-items:center;gap:12px;margin:14px 0}
+.tutorial-sprite{width:100%!important;height:auto!important;aspect-ratio:3/4;background:radial-gradient(ellipse at 50% 90%,#26495b63,transparent 65%)}
+.tutorial-speech{background:white;border:1px solid #c3d8d0;border-radius:20px;padding:clamp(13px,3vw,21px);box-shadow:0 6px 16px #12394915;position:relative}
+.tutorial-speech>span{font-size:10px;font-weight:900;color:#9d6b1b;letter-spacing:.08em}
+.tutorial-speech h2{font-size:clamp(18px,3.2vw,25px);margin:5px 0;line-height:1.15;outline:0}
+.tutorial-speech p{font-size:clamp(14px,2vw,17px);line-height:1.4;font-weight:650;margin:9px 0 0}
+.tutorial-example{background:#fffdf7;border:1px solid #cbded5;border-radius:18px;padding:clamp(11px,2vw,17px);text-align:center;min-height:122px}
+.tutorial-example p{margin:10px 0 3px;font-size:14px;line-height:1.4;font-weight:650}
+.tutorial-example .tutorial-example-label{margin:0 0 10px}
+.tutorial-map-demo,.tutorial-level-demo,.tutorial-answers{display:grid;gap:10px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.tutorial-map-demo{grid-template-columns:repeat(2,minmax(0,1fr))}
+.tutorial-map-demo button,.tutorial-level-demo button,.tutorial-answers button,.tutorial-help-demo{background:#fff1bf;border:2px solid #d8ad55;color:#29485c;border-radius:14px;padding:10px;font-weight:850;min-height:48px;box-shadow:0 3px 0 #b99c622f}
+.tutorial-map-demo button{padding:6px;display:grid;gap:5px;justify-items:center}
+.tutorial-map-demo img{width:min(100%,160px);height:86px;object-fit:cover;border-radius:9px}
+.tutorial-map-demo button span,.tutorial-level-demo button span{font-size:12px;color:#6c5428;display:block}
+.tutorial-map-demo button.chosen,.tutorial-level-demo button.chosen{border-color:#23885e;background:#e9f8e7;outline:2px solid #96cd9c}
+.tutorial-level-demo button b{display:block;margin-bottom:4px}
+.tutorial-score-demo{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin-bottom:14px}
+.tutorial-score-demo span{padding:8px 0;border-radius:6px;font-weight:900}
+.tutorial-score-demo .right,.tutorial-answers .right,.tutorial-correction-demo .right{background:#d4f3db;color:#16663e;border-color:#37a561}
+.tutorial-score-demo .other{background:#e6e6e1;color:#777}
+.tutorial-reward-demo,.tutorial-goal-demo,.tutorial-correction-demo{display:flex;justify-content:center;flex-wrap:wrap;align-items:center;gap:6px;font-weight:850}
+.tutorial-reward-demo span,.tutorial-goal-demo span,.tutorial-correction-demo span{padding:7px 9px;border-radius:10px;background:#fff0cb;font-size:13px}
+.tutorial-correction-demo{margin-top:10px}.tutorial-correction-demo .wrong,.tutorial-answers .wrong{color:#a72d2a;background:#fce0da;border-color:#c2534a}
+.tutorial-ball-demo{font-size:35px;line-height:1.5}
+.tutorial-answers button{font-size:22px}
+.tutorial-nav{display:flex;justify-content:space-between;gap:9px;margin-top:18px;align-items:center}
+.tutorial-nav button{min-height:48px}
+@media(max-width:700px){.passport-stamps{grid-template-columns:repeat(4,minmax(0,1fr))}.stamp-seal{max-width:65px}.passport-stamp>small{font-size:11px}.passport-total{min-width:63px;padding:5px 8px}.passport-total strong{font-size:23px}}
+@media(max-width:520px){.topbar{gap:5px;flex-wrap:wrap;justify-content:center;padding:6px 0}.brand{flex:1;min-width:106px}.top-actions{gap:4px}.rules-button{font-size:13px;min-width:40px;padding:7px 8px}.rules-button span{display:none}.passport-panel{margin:13px 0 17px}.passport-stamps{gap:10px}.passport-total{flex:none}.tutorial-guide{grid-template-columns:75px 1fr}.tutorial-top{font-size:10px;letter-spacing:0}.tutorial-speech p{font-size:14px}.tutorial-reward-demo span,.tutorial-goal-demo span{padding:5px;font-size:11px}.tutorial-map-demo img{height:62px}.tutorial-map-demo button{min-width:0}.tutorial-inner{padding:13px}.tutorial-nav button{font-size:13px;padding:11px}.tutorial-answers button{font-size:19px}}

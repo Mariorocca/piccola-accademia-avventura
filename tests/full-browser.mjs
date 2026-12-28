@@ -11,12 +11,30 @@ try{
  const state=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('piccola-accademia-v1')));
  const button=(t)=>page.getByRole('button',{name:t,exact:true});
  const names=[['matematica','Castello dei Numeri'],['italiano','Biblioteca Incantata'],['logica','Grotta degli Enigmi'],['geometria','Isola delle Forme'],['geografia','Monte delle Mappe'],['scienze','Foresta delle Scoperte'],['inglese','Porto delle Lingue']];
- assert.equal(await page.locator('.map-place:not(.locked)').count(),2);
+ await page.getByRole('dialog').waitFor();
+ assert.equal(await page.locator('.academy-tutorial[open]').count(),1);
+ await page.locator('.tutorial-map-demo button').first().click();assert.equal(await page.locator('.tutorial-map-demo button.chosen').count(),1);
+ await button('Avanti →').click();assert.match(await page.locator('#tutorial-heading').innerText(),/passaporto/);
+ await button('Avanti →').click();await page.locator('.tutorial-level-demo button').last().click();assert.match(await page.locator('.tutorial-example').innerText(),/21 punti/);
+ await button('Avanti →').click();await page.getByRole('button',{name:'💡 Prova il pulsante Aiuto'}).click();assert.match(await page.locator('.tutorial-example').innerText(),/Leggi con calma/);
+ await button('Avanti →').click();await button('2').click();assert.equal(await button('Inizia l’avventura! →').isEnabled(),false);await button('3').click();await button('Inizia l’avventura! →').click();
+ assert.equal((await state()).tutorialSeen,true);assert.equal((await state()).attempts.length,0);assert.equal((await state()).passportUnlocked.length,2);
+ await page.reload();assert.equal(await page.locator('.academy-tutorial[open]').count(),0);
+ await page.getByRole('button',{name:'Rivedi le regole'}).click();await page.getByRole('button',{name:'Salta tutorial'}).click();
+ assert.equal(await page.locator('.academy-tutorial[open]').count(),0);
+ await button('🔊 Prime parole inglesi').click();assert.match(await page.locator('.study-words').innerText(),/rabbit/);await button('🔊 Ascolta la parola').click();
+ await page.waitForFunction(()=>window.__plays.some(x=>x.includes('/english/audio/rabbit-word.mp3')),{},{timeout:10000});
+ await button('Prossima parola →').click();assert.match(await page.locator('.study-words').innerText(),/dog/);await button('🔊 Ascolta la parola').click();
+ await page.waitForFunction(()=>window.__plays.some(x=>x.includes('/english/audio/dog-word.mp3')),{},{timeout:10000});
+ await button('Prossima parola →').click();await button('Torna all’arcipelago').click();
+ assert.equal((await state()).attempts.length,0);assert.equal(Object.keys((await state()).drafts).length,0);assert.equal((await state()).passportUnlocked.length,2);
+ console.log('PASS first tutorial, practice error/correct, no points, replay, and early English rabbit/dog audio with no progress mutation.');
+  assert.equal(await page.locator('.map-place:not(.locked)').count(),2);
  assert.equal(await page.locator('.guide-listen, [aria-label="Attiva voce virtuale"],[aria-label="Disattiva voce virtuale"]').count(),0);
  assert.equal(await page.locator('[aria-label="Metti in pausa animazioni"]').count(),1);
  await page.locator('.map-place.locked').first().click();assert.match(await page.locator('.guide-dialog p').innerText(),/si apre/);
  assert.equal(Object.keys((await state()).drafts).length,0);
- let total=0,stars=0,attempts=0;
+ let total=0,stars=0,attempts=0;const earned=new Set();
  for(const [id,label] of names){
   for(const [level,mult,score] of [['facile',1,8],['medio',2,9],['difficile',3,id==='matematica'?6:7]]){
    await button(label).click();assert.equal(await page.locator('.level-card').count(),3);await page.locator('.level-card.'+level).click();
@@ -39,25 +57,25 @@ try{
    for(let i=0;i<10;i++){
     const q=(await state()).drafts[id].questions[i];await page.locator('.answer').nth(i<score?q.ok:(q.ok+1)%3).click();await button(i===9?'Termina missione ✨':'Avanti →').click();
    }
-   const s=await state();attempts++;total+=score*mult;if(score>=7)stars++;
+   const s=await state();attempts++;total+=score*mult;const first=score>=7&&!earned.has(id);if(score>=7){stars++;earned.add(id);}assert.equal(s.attempts.at(-1).newStamp,first);assert.equal(await page.locator('.passport-celebration').count(),first?1:0);
    assert.equal(s.attempts.length,attempts);assert.equal(s.attempts.at(-1).correct,score);assert.equal(s.attempts.at(-1).points,score*mult);assert.equal(s.attempts.at(-1).won,score>=7);assert.equal(s.drafts[id],undefined);
    assert.equal(Object.values(s.completed).reduce((n,v)=>n+v.stars,0),stars);
    await button('📖 Soluzioni').click();assert.equal(await page.locator('.solution-option.correct').count(),10);assert.equal(await page.locator('.solution-option.wrong').count(),10-score);
    await button('← Risultato').click();await button('Torna all’arcipelago').click();
-   assert.equal(await page.locator('.map-place:not(.locked)').count(),Math.min(7,2+stars));
+   assert.equal(await page.locator('.map-place:not(.locked)').count(),Math.min(7,2+earned.size));
    console.log('PASS',id,level,score,'correct',total,'pt',stars,'stars');
   }
  }
- assert.equal(attempts,21);assert.equal(total,326);assert.equal(stars,20);
+ assert.equal(attempts,21);assert.equal(total,326);assert.equal(stars,20);assert.equal(earned.size,7);assert.equal(await page.locator('.passport-stamp.earned').count(),7);
  await page.locator('.progress-pill').click();assert.match(await page.locator('.point-total').innerText(),/326/);assert.match(await page.locator('.journey h2').innerText(),/Traguardo conquistato/);assert.equal(await page.locator('.learner-island').count(),7);
  // Parent history and backup.
  await button('🔒 Genitori').click();await page.locator('input[aria-label="PIN genitori"]').fill('8675');await button('Entra').click();assert.match(await page.locator('.parent-dashboard h1').innerText(),/Diario/);
  await page.getByRole('button',{name:'Vedi soluzioni'}).first().click();assert.equal(await page.locator('.solution-option.correct').count(),10);await button('← Torna al diario').click();
  await page.locator('summary').click();const dl=page.waitForEvent('download');await button('Esporta progressi').click();const download=await dl,path=await download.path();const payload=JSON.parse(await readFile(path,'utf8'));assert.equal(payload.data.attempts.length,21);assert.equal(payload.data.parentPin,undefined);assert.equal(payload.data.attempts.reduce((n,a)=>n+a.points,0),326);
- const fresh=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});await fresh.addInitScript(()=>{if(!localStorage.getItem('piccola-accademia-v1'))localStorage.setItem('piccola-accademia-v1',JSON.stringify({parentPin:'8675'}))});await fresh.goto(local);
+ const fresh=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});await fresh.addInitScript(()=>{if(!localStorage.getItem('piccola-accademia-v1'))localStorage.setItem('piccola-accademia-v1',JSON.stringify({parentPin:'8675'}))});await fresh.goto(local);await fresh.getByRole('button',{name:'Salta tutorial'}).click();
  assert.equal(await fresh.locator('.map-place:not(.locked)').count(),2);await fresh.getByRole('button',{name:'🔒 Genitori',exact:true}).click();await fresh.locator('input[aria-label="PIN genitori"]').fill('8675');await fresh.getByRole('button',{name:'Entra',exact:true}).click();await fresh.locator('summary').click();await fresh.locator('input[type=file]').setInputFiles(path);
- await fresh.getByText('Backup ripristinato.',{exact:true}).waitFor();const restored=await fresh.evaluate(()=>JSON.parse(localStorage.getItem('piccola-accademia-v1')));assert.equal(restored.attempts.length,21);assert.equal(restored.parentPin,'8675');
- fresh.once('dialog',d=>d.accept());await fresh.getByRole('button',{name:'Azzera i progressi',exact:true}).click();assert.equal(await fresh.locator('.map-place:not(.locked)').count(),2);assert.equal((await fresh.evaluate(()=>JSON.parse(localStorage.getItem('piccola-accademia-v1')))).attempts.length,0);
+ await fresh.getByText('Backup ripristinato.',{exact:true}).waitFor();const restored=await fresh.evaluate(()=>JSON.parse(localStorage.getItem('piccola-accademia-v1')));assert.equal(restored.attempts.length,21);assert.equal(restored.parentPin,'8675');assert.equal(restored.passportUnlocked.length,7);
+ fresh.once('dialog',d=>d.accept());await fresh.getByRole('button',{name:'Azzera i progressi',exact:true}).click();await fresh.getByRole('button',{name:'Salta tutorial'}).click();assert.equal(await fresh.locator('.map-place:not(.locked)').count(),2);assert.equal((await fresh.evaluate(()=>JSON.parse(localStorage.getItem('piccola-accademia-v1')))).attempts.length,0);
  assert.equal(await fresh.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);
  // Exercise the production UI's actual history input, after a clean reset.
  const tap=t=>fresh.getByRole('button',{name:t,exact:true}).click();
@@ -71,11 +89,11 @@ try{
   for(let i=0;i<10;i++){await fresh.locator('.answer').nth(draft.questions[i].ok).click();await tap(i===9?'Termina missione ✨':'Avanti →');}
   await tap('Torna all’arcipelago');
  }
- assert.equal(seen.size,60);
+ assert.equal(seen.size,60);assert.equal((await read()).passportUnlocked.length,3);
  await tap('Biblioteca Incantata');await fresh.locator('.level-card.medio').click();
  const next=(await read()).drafts.italiano.questions;
  assert.ok(next.every(q=>!seen.has(q.q)),'UI ignored earlier level history');
- console.log('PASS: six successive fresh Italian worksheets through the actual UI, then change level without repeats.');
+ console.log('PASS: six successive fresh Italian worksheets through the actual UI, one island unlock only, then change level without repeats.');
 
  console.log('PASS: all 21 combinations, 210 questions, threshold and stars/points, unlock, trophy, solution colors, drafts, parent diary, export/import/reset, MP3 playback, no guide voice, phone layout.');
 }finally{await browser.close()}
