@@ -29,7 +29,7 @@ try{
  await button('Prossima parola →').click();await button('Torna all’arcipelago').click();
  assert.equal((await state()).attempts.length,0);assert.equal(Object.keys((await state()).drafts).length,0);assert.equal((await state()).passportUnlocked.length,2);
  console.log('PASS first tutorial, practice error/correct, no points, replay, and early English rabbit/dog audio with no progress mutation.');
-  assert.equal(await page.locator('.map-place:not(.locked)').count(),2);
+  assert.equal(await page.locator('.map-place:not(.locked)').count(),2);assert.equal(await page.locator('.island-life').count(),2);assert.match(await page.locator('[data-testid=usage-time]').innerText(),/^19:|^20:/);
  assert.equal(await page.locator('.guide-listen, [aria-label="Attiva voce virtuale"],[aria-label="Disattiva voce virtuale"]').count(),0);
  assert.equal(await page.locator('[aria-label="Metti in pausa animazioni"]').count(),1);
  await page.locator('.map-place.locked').first().click();assert.match(await page.locator('.guide-dialog p').innerText(),/si apre/);
@@ -44,7 +44,7 @@ try{
     await page.waitForFunction(()=>window.__plays.some(x=>x.includes('/english/audio/')&&x.endsWith('.mp3')),{},{timeout:10000});
     for(let i=0;i<4;i++)await button('Prossima parola →').click();await button('Inizia le 10 domande ✨').click();
    }else assert.equal(await page.locator('.listen-button, .listen-options').count(),0);
-   const draft=(await state()).drafts[id];assert.equal(draft.questions.length,10);assert.equal(draft.difficulty,level);if(id!=='inglese')assert.ok(new Set(draft.questions.map(q=>q.kind)).size>=3);
+   assert.equal(await page.locator('.island-life-layer').count(),0);const draft=(await state()).drafts[id];assert.equal(draft.questions.length,10);assert.equal(draft.difficulty,level);if(id!=='inglese')assert.ok(new Set(draft.questions.map(q=>q.kind)).size>=3);
    if(id==='matematica'&&level==='facile'){
     await page.locator('.answer').nth(draft.questions[0].ok).click();await page.locator('.hint-link').click();await page.locator('.hint-link').click();await page.locator('.hint-link').click();
     assert.equal((await state()).drafts[id].hints[0],2);
@@ -60,13 +60,23 @@ try{
    const s=await state();attempts++;total+=score*mult;const first=score>=7&&!earned.has(id);if(score>=7){stars++;earned.add(id);}assert.equal(s.attempts.at(-1).newStamp,first);assert.equal(await page.locator('.passport-celebration').count(),first?1:0);
    assert.equal(s.attempts.length,attempts);assert.equal(s.attempts.at(-1).correct,score);assert.equal(s.attempts.at(-1).points,score*mult);assert.equal(s.attempts.at(-1).won,score>=7);assert.equal(s.drafts[id],undefined);
    assert.equal(Object.values(s.completed).reduce((n,v)=>n+v.stars,0),stars);
+   if(score>=7){
+    await page.locator('.cr7-celebration').waitFor();
+    if(total>=300&&id==='inglese'&&level==='medio'){
+     assert.equal(await page.locator('.cr7-celebration-sprite.bicycle').count(),1);
+     await page.locator('.cr7-celebration-sprite.siu').waitFor();
+    }
+    assert.match(await page.locator('.cr7-celebration-call').innerText(),/SIUUUUU/);
+    if(id==='matematica'&&level==='facile'){await page.locator('.cr7-celebration').waitFor({state:'detached',timeout:8000});}
+    else await page.locator('.cr7-celebration-dismiss').click();
+   }else assert.equal(await page.locator('.cr7-celebration').count(),0);
    await button('📖 Soluzioni').click();assert.equal(await page.locator('.solution-option.correct').count(),10);assert.equal(await page.locator('.solution-option.wrong').count(),10-score);
    await button('← Risultato').click();await button('Torna all’arcipelago').click();
-   assert.equal(await page.locator('.map-place:not(.locked)').count(),Math.min(7,2+earned.size));
+   assert.equal(await page.locator('.map-place:not(.locked)').count(),Math.min(7,2+earned.size));assert.equal(await page.locator('.island-life').count(),Math.min(7,2+earned.size));
    console.log('PASS',id,level,score,'correct',total,'pt',stars,'stars');
   }
  }
- assert.equal(attempts,21);assert.equal(total,326);assert.equal(stars,20);assert.equal(earned.size,7);assert.equal(await page.locator('.passport-stamp.earned').count(),7);
+ assert.equal(attempts,21);assert.equal(total,326);assert.equal(stars,20);assert.equal(earned.size,7);assert.equal(await page.locator('.passport-stamp.earned').count(),7);assert.equal(await page.locator('.island-life.life-sailing').count(),1);assert.equal(await page.locator('.island-life.life-cave').count(),1);
  await page.locator('.progress-pill').click();assert.match(await page.locator('.point-total').innerText(),/326/);assert.match(await page.locator('.journey h2').innerText(),/Traguardo conquistato/);assert.equal(await page.locator('.learner-island').count(),7);
  // Parent history and backup.
  await button('🔒 Genitori').click();await page.locator('input[aria-label="PIN genitori"]').fill('8675');await button('Entra').click();assert.match(await page.locator('.parent-dashboard h1').innerText(),/Diario/);
@@ -87,7 +97,7 @@ try{
   assert.equal(draft.questions.length,10);
   for(const q of draft.questions){assert.ok(!seen.has(q.q),'UI repeated a prompt before exhausting the bank');seen.add(q.q);}
   for(let i=0;i<10;i++){await fresh.locator('.answer').nth(draft.questions[i].ok).click();await tap(i===9?'Termina missione ✨':'Avanti →');}
-  await tap('Torna all’arcipelago');
+  await fresh.locator('.cr7-celebration-dismiss').click();await tap('Torna all’arcipelago');
  }
  assert.equal(seen.size,60);assert.equal((await read()).passportUnlocked.length,3);
  await tap('Biblioteca Incantata');await fresh.locator('.level-card.medio').click();

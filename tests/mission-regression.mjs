@@ -40,3 +40,5 @@ await import('./english-regression.mjs');
 await import('./grade2-regression.mjs');
 
 await import('./passport-regression.mjs');
+
+await import('./usage-regression.mjs');

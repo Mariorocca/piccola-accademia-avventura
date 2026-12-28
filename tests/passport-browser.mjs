@@ -23,7 +23,7 @@ try{
  const draft=(await state()).drafts.italiano;
  for(let i=0;i<10;i++){await page.locator('.answer').nth(draft.questions[i].ok).click();await page.getByRole('button',{name:i===9?'Termina missione ✨':'Avanti →',exact:true}).click()}
  assert.equal((await state()).passportUnlocked.length,6);assert.equal((await state()).attempts.at(-1).unlockedIsland,'scienze');
- await page.getByRole('button',{name:'Torna all’arcipelago',exact:true}).click();assert.equal(await page.locator('.map-place:not(.locked)').count(),6);
+ await page.locator('.cr7-celebration-dismiss').click();await page.getByRole('button',{name:'Torna all’arcipelago',exact:true}).click();assert.equal(await page.locator('.map-place:not(.locked)').count(),6);
  assert.equal(await page.locator('.passport-stamp.earned').count(),2);
  console.log('PASS phone: existing 3-star legacy opens 5 islands, one stamp preserved, first new subject opens sixth, no overflow, tutorial only once.');
 }finally{await browser.close()}

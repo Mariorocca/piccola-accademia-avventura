@@ -12,7 +12,7 @@ const reactionDurations={greet:3800,hint:4200,cheer:4500,encourage:3500};
 export default function AnimatedGuide({onHelp,event,view,helpText,helpVisible,onCloseHelp,paused=false,onPauseChange}){
  const [ambient,setAmbient]=useState('idle'),[reaction,setReaction]=useState(null),[announcement,setAnnouncement]=useState(null);
  useEffect(()=>{
-  if(paused){setAmbient('idle');return;}
+  if(paused||view==='quiz'){setAmbient('idle');return;}
   let timer,stop,i=0,disposed=false;
   const run=()=>{if(disposed)return;const kind=['juggle','run','juggle'][i++%3];setAmbient(kind);stop=window.setTimeout(()=>{setAmbient('idle');timer=window.setTimeout(run,view==='quiz'?10000:6500);},kind==='run'?2600:3300);};
   timer=window.setTimeout(run,view==='quiz'?9000:5200);

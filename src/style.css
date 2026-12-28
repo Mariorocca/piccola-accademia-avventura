@@ -187,3 +187,86 @@
 .tutorial-nav button{min-height:48px}
 @media(max-width:700px){.passport-stamps{grid-template-columns:repeat(4,minmax(0,1fr))}.stamp-seal{max-width:65px}.passport-stamp>small{font-size:11px}.passport-total{min-width:63px;padding:5px 8px}.passport-total strong{font-size:23px}}
 @media(max-width:520px){.topbar{gap:5px;flex-wrap:wrap;justify-content:center;padding:6px 0}.brand{flex:1;min-width:106px}.top-actions{gap:4px}.rules-button{font-size:13px;min-width:40px;padding:7px 8px}.rules-button span{display:none}.passport-panel{margin:13px 0 17px}.passport-stamps{gap:10px}.passport-total{flex:none}.tutorial-guide{grid-template-columns:75px 1fr}.tutorial-top{font-size:10px;letter-spacing:0}.tutorial-speech p{font-size:14px}.tutorial-reward-demo span,.tutorial-goal-demo span{padding:5px;font-size:11px}.tutorial-map-demo img{height:62px}.tutorial-map-demo button{min-width:0}.tutorial-inner{padding:13px}.tutorial-nav button{font-size:13px;padding:11px}.tutorial-answers button{font-size:19px}}
+
+/* Limit of use. Calm, readable countdown; no alarms or flashing. */
+.usage-timer{display:flex;align-items:center;flex:none}
+.usage-clock{display:grid;grid-template-columns:auto auto;grid-template-rows:auto auto;gap:0 5px;align-items:center;justify-content:center;background:#e9f3f6;border:1px solid #86aab6;color:#163f53;border-radius:15px;min-height:44px;padding:6px 12px;line-height:1.05;font-variant-numeric:tabular-nums;white-space:nowrap}
+.usage-clock>span{grid-row:1/3;font-size:20px}
+.usage-clock b{font-size:17px;letter-spacing:.025em}
+.usage-clock small{font-size:9px;font-weight:900;letter-spacing:.09em}
+.usage-clock.warning{background:#fff2cf;border-color:#b48b38;color:#634a18}
+.usage-clock.expired{background:#fae7e2;color:#842d25;border-color:#c88579}
+.usage-dialog{border:0;border-radius:25px;padding:0;width:min(490px,calc(100% - 24px));max-height:calc(100dvh - 24px);overflow:auto;background:#fffdf7;color:#234858;text-align:center;box-shadow:0 24px 75px #061d36a6}
+.usage-dialog::backdrop{background:#102b40c9;backdrop-filter:blur(5px)}
+.usage-dialog-inner{padding:clamp(18px,4vw,32px);position:relative}
+.usage-illustration{font-size:42px;display:block;margin:0 auto 4px}
+.usage-dialog h2{margin:9px 0;font-size:clamp(21px,5vw,28px)}
+.usage-dialog p{line-height:1.45;font-weight:650}
+.usage-dialog-time{font-size:42px;line-height:1;font-weight:950;font-variant-numeric:tabular-nums;color:#194f62;margin:12px 0}
+.usage-close{position:absolute;top:9px;right:10px;width:44px;height:44px;border-radius:50%;background:#edf3f3;border:1px solid #acc6cb;color:#244b5b;font-size:25px}
+.usage-pin-form{display:grid;gap:9px;max-width:320px;margin:17px auto}
+.usage-pin-form label{font-size:14px;font-weight:850}
+.usage-pin-form input{width:100%;min-height:48px;border:2px solid #95b6b5;border-radius:12px;padding:8px;text-align:center;font-size:20px}
+.usage-extension-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0}
+.usage-extension-options .primary-button{white-space:normal;min-height:52px;padding:9px}
+.usage-dialog-inner>small{display:block;font-size:12px;line-height:1.5;color:#43656b;margin-top:14px}
+.usage-error{color:#a12a24;font-weight:750}
+@media(max-width:700px){.usage-clock{padding:6px 8px}.usage-clock>span{font-size:17px}.usage-clock b{font-size:14px}.top-actions{flex-wrap:wrap;justify-content:center}}
+@media(max-width:520px){.topbar{justify-content:center;gap:4px}.brand{flex:auto;min-width:0}.top-actions{flex:auto;gap:5px}.usage-clock{padding:5px 7px}.usage-clock small{font-size:8px}.usage-clock b{font-size:14px}.usage-extension-options .primary-button{font-size:13px}}
+
+/* Evidence-informed reading and contrast: vivid islands, calm learning surface. */
+:root{--muted:#355b63}
+.brand small{color:#355b63}
+.welcome{background:linear-gradient(118deg,#0c5368,#125e5c 56%,#155d4d)}
+.welcome p:not(.eyebrow){color:#effff1}
+.hero-badges span{background:#143f4c;border-color:#accfc7;color:#fff8e4}
+.mission-stars{color:#7a5419}
+.eyebrow{color:#245c59}
+.welcome .eyebrow{color:#ffdc81}
+.tutorial-speech>span{color:#79531c}
+.tutorial-score-demo .other{color:#505966}
+button:focus-visible,input:focus-visible{outline:3px solid #185d91;outline-offset:3px}
+.map-place:focus-visible,.welcome button:focus-visible,.guide-button:focus-visible{outline:3px solid #f6c85b;outline-offset:3px;box-shadow:0 0 0 6px #143c49}
+body:has(.quiz-panel:not(.result-card)){background:#eef5f6}
+.quiz-panel:not(.result-card){background:#fffdf9;box-shadow:0 3px 13px #20475512}
+.question-card{background:#fffdf9;border-color:#d4dfdf}
+.question-card h2{line-height:1.35;letter-spacing:.005em}
+.answer{min-height:62px;line-height:1.4;border-color:#718a98}
+.answer.selected{border-color:#1e5b87;background:#e5f0fb;box-shadow:inset 4px 0 #1e5b87}
+.answer.selected .answer-letter{background:#1e5b87;color:#fff}
+.answer.selected::after{content:'●';font-size:13px;color:#1e5b87;margin-left:auto;flex:none}
+.question-steps button{min-height:44px;position:relative}
+.question-steps .answered{background:#d6e9fa;color:#17364a}
+.question-steps .answered::after{content:'';width:5px;height:5px;background:#255d89;border-radius:50%;position:absolute;right:6px;bottom:5px}
+.question-steps .current{border-color:#1e5b87;box-shadow:0 2px 0 #1e5b87}
+.progress-track>div{background:#0b695c}
+.primary-button{background:linear-gradient(135deg,#14594e,#16695a)}
+.listen-options button,.solution-english .listen-button,.tutorial-skip{min-height:44px}
+@media(max-width:520px){.answer{min-height:58px}.question-card h2{line-height:1.35}.question-steps button{min-height:44px}}
+
+/* Quiet, topic-specific map vignettes. Landmarks and map labels remain interactive. */
+.island-life-layer{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+.island-life{position:absolute;width:clamp(27px,5.6%,60px);aspect-ratio:64/60;transform:translate(-50%,-85%);pointer-events:none;filter:drop-shadow(0 1px 1px #071d24aa)}
+.island-life svg{display:block;width:100%;height:100%;overflow:visible}
+.island-life .life-avatar,.island-life .life-boat,.island-life .life-spark,.island-life .life-shapes,.island-life .life-butterfly{transform-box:fill-box;transform-origin:center bottom}
+.life-castle .life-avatar{animation:life-step 7s ease-in-out infinite}
+.life-castle .life-spark{animation:life-glint 5s ease-in-out infinite}
+.life-reading .life-avatar{animation:life-read 8s ease-in-out infinite}
+.life-cave .life-avatar{animation:life-peek 8s ease-in-out infinite}
+.life-cave .life-rock{opacity:.95}
+.life-shapes .life-shapes{animation:life-glint 6s ease-in-out infinite}
+.life-shapes .life-avatar{animation:life-read 6s ease-in-out infinite}
+.life-trek .life-avatar{animation:life-trek 9s ease-in-out infinite}
+.life-butterfly .life-butterfly{animation:life-flutter 7s ease-in-out infinite}
+.life-butterfly .life-avatar{animation:life-read 8s ease-in-out infinite}
+.life-sailing{width:clamp(34px,7%,76px)}
+.life-sailing .life-boat{animation:life-sail 10s ease-in-out infinite}
+@keyframes life-step{0%,100%{transform:translateX(-7px)}50%{transform:translate(7px,-2px)}}
+@keyframes life-glint{0%,100%{opacity:.7;transform:scale(.87)}50%{opacity:1;transform:scale(1.08)}}
+@keyframes life-read{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
+@keyframes life-peek{0%,100%{transform:translateX(-5px);opacity:1}45%,60%{transform:translateX(16px);opacity:.25}}
+@keyframes life-trek{0%,100%{transform:translate(-6px,3px)}50%{transform:translate(7px,-4px)}}
+@keyframes life-flutter{0%,100%{transform:translate(-2px,1px) scaleX(.65)}40%{transform:translate(-7px,-7px) scaleX(1)}70%{transform:translate(4px,-4px) scaleX(.7)}}
+@keyframes life-sail{0%,100%{transform:translateX(-8px) rotate(-3deg)}50%{transform:translateX(10px) rotate(3deg)}}
+.island-life-paused *{animation-play-state:paused!important}
+@media(prefers-reduced-motion:reduce){.island-life-layer *{animation:none!important}}

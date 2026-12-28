@@ -1,0 +1,27 @@
+/* A short, silent sports celebration. The timer lock must be stacked higher. */
+.cr7-celebration{position:fixed;inset:0;z-index:42;display:grid;place-items:center;padding:12px;background:#123347c7;overflow:auto;overscroll-behavior:contain}
+.cr7-celebration-card{isolation:isolate;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;max-height:calc(100dvh - 24px);overflow:auto;width:min(600px,100%);padding:clamp(13px,2.8vw,24px);border:2px solid #d9b65a;border-radius:26px;background:radial-gradient(ellipse at 50% 61%,#48758b 0%,#224e68 38%,#112e47 80%);color:white;text-align:center;box-shadow:0 18px 55px #0b203bbb;animation:cr7-enter .28s cubic-bezier(.2,.75,.2,1) both}
+.cr7-celebration-eyebrow{font-size:11px;font-weight:900;letter-spacing:.14em;color:#ffe1a0;margin:0}
+.cr7-celebration-card h2{font-size:clamp(20px,4vw,31px);line-height:1.12;margin:2px 0;overflow-wrap:anywhere}
+.cr7-celebration-subtitle{font-size:clamp(14px,2.5vw,18px);font-weight:700;margin:2px 0;color:#e5f2fb;overflow-wrap:anywhere}
+.cr7-celebration-stage{display:grid;place-items:center;position:relative;flex:0 0 auto;width:min(430px,80vw,43dvh);aspect-ratio:1;isolation:isolate}
+.cr7-celebration-stage::after{content:"";position:absolute;bottom:3%;left:20%;right:20%;height:5%;background:#0b284b7a;filter:blur(6px);border-radius:50%;z-index:-1}
+.cr7-celebration-motion,.cr7-celebration-sprite{display:block;position:absolute;inset:0}
+.cr7-celebration-sprite{background-repeat:no-repeat;filter:drop-shadow(0 5px 5px #11223566)}
+.cr7-celebration-sprite.siu{background-image:url('/cr7-siu.webp');background-size:400% 200%;background-position:66.666667% 100%;animation:cr7-siu-poses 2.5s steps(1,end) both}
+.cr7-celebration-motion.siu{animation:cr7-siu-jump 1.65s cubic-bezier(.2,.8,.4,1) both}
+.cr7-celebration-sprite.bicycle{background-image:url('/cr7-bicycle.webp');background-size:300% 200%;background-position:0 0;animation:cr7-bicycle-poses 1.85s steps(1,end) both}
+.cr7-celebration-call{font-weight:1000;font-style:italic;line-height:1;font-size:clamp(32px,8vw,67px);letter-spacing:.015em;color:#ffe08b;margin:0;text-shadow:0 3px 0 #815d21,0 7px 14px #031e39b5}
+.cr7-celebration-call.siu{animation:cr7-call .35s cubic-bezier(.2,.85,.4,1.3) 1.15s both}
+.cr7-celebration-call.bicycle{font-size:clamp(25px,5vw,43px)}
+.cr7-celebration-note{font-weight:750;font-size:14px;color:#e8f6f8;margin:2px 0}
+.cr7-celebration-dismiss{color:#16374b;background:#fff3cb;border:2px solid #f6c971;border-radius:14px;padding:11px 18px;font:inherit;font-weight:850;min-height:44px;cursor:pointer;margin-top:4px}
+.cr7-celebration-dismiss:focus-visible{outline:3px solid white;outline-offset:2px}
+@keyframes cr7-enter{from{transform:scale(.8);opacity:.4}to{transform:scale(1);opacity:1}}
+@keyframes cr7-siu-poses{0%{background-position:0 0}9%{background-position:33.333333% 0}18%{background-position:66.666667% 0}28%{background-position:100% 0}37%{background-position:0 100%}45%{background-position:33.333333% 100%}50%{background-position:66.666667% 100%}92%,100%{background-position:100% 100%}}
+@keyframes cr7-siu-jump{0%,13%{transform:translateY(0) scale(.98)}24%{transform:translateY(2%) scale(.98)}37%{transform:translateY(-5%) scale(1.02)}52%{transform:translateY(-7%) scale(1.02)}63%{transform:translateY(-3%) scale(1.02)}73%{transform:translateY(2%) scale(.98)}83%,100%{transform:translateY(0) scale(1)}}
+@keyframes cr7-bicycle-poses{0%{background-position:0 0}17%{background-position:50% 0}32%{background-position:100% 0}54%{background-position:0 100%}72%{background-position:50% 100%}88%,100%{background-position:100% 100%}}
+@keyframes cr7-call{from{opacity:0;transform:scale(.72)}to{opacity:1;transform:scale(1)}}
+.cr7-celebration[data-reduced-motion=true] .cr7-celebration-card,.cr7-celebration[data-reduced-motion=true] .cr7-celebration-motion,.cr7-celebration[data-reduced-motion=true] .cr7-celebration-sprite,.cr7-celebration[data-reduced-motion=true] .cr7-celebration-call{animation:none!important}
+@media(prefers-reduced-motion:reduce){.cr7-celebration-card,.cr7-celebration-motion,.cr7-celebration-sprite,.cr7-celebration-call{animation:none!important}}
+@media(max-height:550px){.cr7-celebration-card{gap:3px;padding:10px}.cr7-celebration-stage{width:min(270px,70vw,34dvh)}.cr7-celebration-note{display:none}.cr7-celebration-call{font-size:33px}}
