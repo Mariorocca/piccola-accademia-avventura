@@ -85,3 +85,40 @@
 .study-words{display:grid;gap:7px;justify-items:start}.study-words .eyebrow{margin:10px 0 0}.study-words h2{font-size:clamp(25px,4vw,37px);color:#26535e;margin:0;line-height:1.1}.study-words>strong{font-size:clamp(31px,6vw,58px);font-weight:950;line-height:1.1;color:#144b6b}.listen-button{border:1px solid #abcce5;background:#e5f2ff;min-height:44px;padding:10px 14px;border-radius:13px;color:#174b78;font-weight:850;line-height:1.25}.listen-button:hover{background:#d3e9ff}.english-context{display:grid;gap:7px;border:1px solid #d6e7f0;background:#f1f7ff;border-radius:15px;padding:12px;width:100%;margin-top:8px;color:#45667c}.english-context b{font-size:20px;color:#164a69}.lesson-nav{display:flex;gap:11px;justify-content:space-between}.lesson-nav .primary-button{flex:1}.english-note{font-size:13px;color:#53727c;text-align:center;font-weight:700;margin-top:18px}
 .english-question-aid{display:flex;gap:14px;align-items:center;margin:0 0 15px}.listen-options{display:flex;align-items:center;gap:7px;flex-wrap:wrap;color:#3c6477;font-size:13px;font-weight:800;margin-bottom:10px}.listen-options button{border:1px solid #b9d0e7;background:#e7f1ff;color:#194b77;border-radius:11px;min-height:42px;padding:8px 10px;font-weight:850}.review-words{color:#245c78;margin:8px 0 0}.solution-english{display:flex;gap:12px;align-items:center;background:#eef6fb;border:1px solid #cde0eb;border-radius:12px;padding:8px;margin:8px 0}.solution-english .english-visual.small{width:74px}.solution-english>div:not(.english-visual){display:grid;gap:4px}.solution-english .listen-button{font-size:12px;padding:7px 9px;min-height:35px}
 @media(max-width:600px){.english-study-card{grid-template-columns:1fr;padding:14px;gap:13px}.english-visual{max-width:182px}.study-words{text-align:center;justify-items:center}.study-words .eyebrow{margin-top:2px}.english-context{text-align:center}.english-heading h1{font-size:26px}.english-question-aid{gap:9px}.english-visual.small{width:92px}.listen-options{font-size:12px}}
+
+/* CR7 is a real frame-based character, not a moving static photograph. */
+.animated-guide .guide-dock{pointer-events:auto;display:flex;flex-direction:column;align-items:center;gap:6px}
+.animated-guide .guide-button{width:106px;overflow:hidden;padding:5px 4px 7px;min-height:0}
+.guide-stage{position:relative;display:block!important;width:96px;height:128px;aspect-ratio:3/4;overflow:hidden;isolation:isolate;margin:0!important;background:radial-gradient(ellipse at 50% 93%,#072c3e99 0%,#14495700 45%);border-radius:12px}
+.guide-sprite{display:block;width:100%;height:100%;background-image:url('/cr7-animated.webp');background-size:400% 400%;background-repeat:no-repeat;background-position:0 0;filter:drop-shadow(0 2px 2px #031e28a0);transform-origin:50% 92%;animation:cr7-idle 3s steps(1,end) infinite}
+.motion-greet .guide-sprite{animation:cr7-greet 1.9s steps(1,end) infinite}
+.motion-hint .guide-sprite{animation:cr7-hint 1.8s steps(1,end) infinite}
+.motion-encourage .guide-sprite{animation:cr7-encourage 1.8s steps(1,end) infinite}
+.motion-run .guide-sprite{animation:cr7-run .6s steps(1,end) infinite,cr7-run-shift 2.6s ease-in-out infinite}
+.motion-juggle .guide-sprite{animation:cr7-juggle 1.1s steps(1,end) infinite}
+.motion-cheer .guide-sprite{animation:cr7-cheer 1.5s steps(1,end) infinite}
+.guide-ball{position:absolute!important;left:45%;bottom:12%;font-size:clamp(12px,1.5vw,21px)!important;line-height:1;margin:0!important;display:block;animation:cr7-ball 1.1s ease-in-out infinite;z-index:2;filter:drop-shadow(0 2px 1px #0006)}
+.guide-stage.paused .guide-sprite{animation:none;background-position:33.333% 0}
+@keyframes cr7-idle{0%,100%{background-position:0 0}45%{background-position:33.333% 0}76%{background-position:0 0}}
+@keyframes cr7-greet{0%,100%{background-position:0 0}22%,64%{background-position:66.667% 0}44%,82%{background-position:33.333% 0}}
+@keyframes cr7-hint{0%,100%{background-position:33.333% 0}34%,70%{background-position:100% 0}}
+@keyframes cr7-encourage{0%,100%{background-position:33.333% 0}35%{background-position:100% 100%}70%{background-position:33.333% 100%}}
+@keyframes cr7-run{0%,100%{background-position:0 33.333%}25%{background-position:33.333% 33.333%}50%{background-position:66.667% 33.333%}75%{background-position:100% 33.333%}}
+@keyframes cr7-run-shift{0%,100%{transform:translateX(-5%)}50%{transform:translateX(5%)}}
+@keyframes cr7-juggle{0%,100%{background-position:0 66.667%}22%{background-position:33.333% 66.667%}46%{background-position:66.667% 66.667%}72%{background-position:100% 66.667%}}
+@keyframes cr7-ball{0%,100%{transform:translate(-16%,5%) rotate(0deg);bottom:12%}26%{bottom:47%;transform:translate(-20%,-5%) rotate(110deg)}52%{bottom:15%;transform:translate(22%,0) rotate(210deg)}75%{bottom:44%;transform:translate(31%,-4%) rotate(300deg)}}
+@keyframes cr7-cheer{0%,100%{background-position:0 100%}25%{background-position:33.333% 100%}50%{background-position:66.667% 100%}75%{background-position:100% 100%}}
+.animated-guide .guide-name{margin:2px 0;font-weight:950;letter-spacing:.07em;color:#ffebae;font-size:12px}
+.guide-controls{display:flex;gap:6px;pointer-events:auto;justify-content:center}
+.guide-control{display:grid;place-items:center;border:1px solid #a4c6c3;background:#edf8f1;color:#296472;min-width:44px;min-height:34px;border-radius:10px;padding:4px 8px;box-shadow:0 2px 4px #123a5530;font-size:14px}
+.guide-control[aria-pressed=true]{background:#fff2cb;border-color:#dfbd62}
+.animated-guide .guide-dialog{order:-1;max-width:min(330px,82vw);padding:14px 32px 12px 15px;color:#284652}
+.guide-dialog>strong{display:block;font-size:11px;letter-spacing:.08em;color:#846022;text-transform:uppercase}
+.guide-dialog p{font-size:14px;font-weight:800;margin:7px 0 9px;line-height:1.4}
+.guide-dialog .guide-listen{position:static;display:inline-flex;align-items:center;font-size:12px;padding:7px 9px;background:#ffe6a2;border:1px solid #e4c56e;border-radius:8px;color:#395665;min-height:32px;font-weight:850}
+.guide-dialog small{display:block;font-size:11px;padding-top:7px}
+@media(min-width:601px) and (max-width:849px){.animated-guide .guide-button{width:80px}.guide-stage{width:72px;height:96px}.guide-control{min-width:34px;padding:3px 5px}}
+@media(max-width:600px){.animated-guide{height:80px}.animated-guide .guide-dock{flex-direction:row;align-items:center;gap:5px}.animated-guide .guide-button{width:auto;height:70px;grid-template-columns:49px auto auto;gap:5px;padding:3px 7px}.guide-stage{width:45px;height:60px;border-radius:7px}.guide-controls{flex-direction:column;gap:3px}.guide-control{height:31px;min-height:31px;min-width:36px;padding:2px 5px;font-size:12px}.guide-ball{font-size:10px!important}.animated-guide .guide-dialog{top:83px;max-width:min(310px,90vw)}.guide-dialog p{font-size:13px}}
+@media(prefers-reduced-motion:reduce){.guide-sprite{animation:none!important;background-position:33.333% 0!important;transform:none!important}.guide-ball{display:none}}
+
+.guide-sprite{margin:0!important}

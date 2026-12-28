@@ -3,6 +3,7 @@ import {createRoot} from 'react-dom/client';
 import {generateLevelQuestions,QUESTIONS_PER_MISSION,DIFFICULTIES,difficultyOf} from './questions.js';
 import {privatePortrait} from './portrait.js';
 import {englishLesson,englishWord} from './english.js';
+import AnimatedGuide,{welcomeMessage,missionMessage} from './animated-guide.jsx';
 import './style.css';
 
 const KEY='piccola-accademia-v1';
@@ -15,7 +16,7 @@ const subjects=[
  {id:'scienze',name:'Scienze e storia',icon:'🌳',place:'Foresta delle Scoperte',color:'#a6d7a5',unlockStars:4,x:24,y:87},
  {id:'inglese',name:'Inglese',icon:'⛵',place:'Porto delle Lingue',color:'#a5caff',unlockStars:5,x:72,y:89}
 ];
-const empty=()=>({completed:{},rounds:{},attempts:[],rewards:[],drafts:{},nickname:'Ethan',parentPin:'1239',lastVisit:null});
+const empty=()=>({completed:{},rounds:{},attempts:[],rewards:[],drafts:{},nickname:'Ethan',parentPin:'1239',lastVisit:null,guideVoice:false,guidePaused:false});
 const own=(x)=>x&&typeof x==='object'&&!Array.isArray(x)?x:{};
 function normalize(data){const d=own(data);return {...empty(),...d,completed:own(d.completed),rounds:own(d.rounds),drafts:own(d.drafts),attempts:Array.isArray(d.attempts)?d.attempts:[],rewards:Array.isArray(d.rewards)?d.rewards:[],parentPin:/^[0-9]{4,8}$/.test(String(d.parentPin??''))?String(d.parentPin):'1239'};}
 function load(){try{return normalize(JSON.parse(localStorage.getItem(KEY)||'null'))}catch{return empty()}}
@@ -47,6 +48,15 @@ function App(){
  const [data,setData]=useState(load),[view,setView]=useState('isola'),[active,setActive]=useState(null),[result,setResult]=useState(null);
  const [portrait,setPortrait]=useState(null),[parentOpen,setParentOpen]=useState(false),[pin,setPin]=useState(''),[pinError,setPinError]=useState(''),[newPin,setNewPin]=useState(''),[confirmPin,setConfirmPin]=useState(''),[notice,setNotice]=useState(''),[reward,setReward]=useState(''),[speech,setSpeech]=useState(''),[showHelp,setShowHelp]=useState(false);
  const finishLock=useRef(false);
+ const [guideEvent,setGuideEvent]=useState(()=>({id:1,kind:'greet',text:welcomeMessage(data.nickname,Boolean(data.lastVisit))}));
+ const reactGuide=(kind,text,voiceText)=>setGuideEvent(e=>({id:e.id+1,kind,text,...(voiceText===undefined?{}:{voiceText})}));
+ useEffect(()=>{let hiddenAt=0,lastGreeting=0;
+  const greetReturn=()=>{if(Date.now()-lastGreeting<5000)return;lastGreeting=Date.now();setGuideEvent(e=>({id:e.id+1,kind:'greet',text:welcomeMessage(data.nickname,true)}));};
+  const onVisibility=()=>{if(document.hidden)hiddenAt=Date.now();else if(hiddenAt&&Date.now()-hiddenAt>=20000){hiddenAt=0;greetReturn();}};
+  const onPageShow=e=>{if(e.persisted)greetReturn();};
+  document.addEventListener('visibilitychange',onVisibility);window.addEventListener('pageshow',onPageShow);
+  return()=>{document.removeEventListener('visibilitychange',onVisibility);window.removeEventListener('pageshow',onPageShow);};
+ },[data.nickname]);
  useEffect(()=>{let url;let cancel=false;privatePortrait().then(x=>{url=x;if(x&&!cancel)setPortrait(x);else if(x)URL.revokeObjectURL(x);});return()=>{cancel=true;if(url)URL.revokeObjectURL(url);};},[]);
  useEffect(()=>{try{localStorage.setItem(KEY,JSON.stringify({...data,lastVisit:new Date().toISOString()}))}catch{setNotice('Il browser non è riuscito a salvare. Esporta una copia di sicurezza.');}},[data]);
  const stars=Object.values(data.completed).reduce((n,x)=>n+Math.max(0,Number(x?.stars)||0),0), explored=subjects.filter(s=>data.completed[s.id]).length;
@@ -56,15 +66,15 @@ function App(){
  const maxHints=isEnglish?4:2;
  const go=(next)=>{setView(next);setSpeech('');setShowHelp(false);try{window.speechSynthesis?.cancel()}catch{}window.scrollTo({top:0,behavior:'instant'});};
  const updateDraft=fn=>setData(d=>({...d,drafts:{...d.drafts,[active]:fn(d.drafts[active])}}));
- function start(s){if(!s||!open(s))return;finishLock.current=false;setActive(s.id);setResult(null);go('difficulty');}
+ function start(s){if(!s||!open(s))return;finishLock.current=false;setActive(s.id);setResult(null);go('difficulty');reactGuide('greet','Scegli la tua sfida, campione!');}
  function beginLevel(level){if(!subject||!open(subject)||!DIFFICULTIES.some(x=>x.id===level))return;finishLock.current=false;
   setData(d=>{if(validDraft(d.drafts[subject.id]))return d;
    const previous=d.attempts.filter(a=>subjectAttempt(a)===subject.id),round=previous.filter(a=>difficultyOf(a.difficulty).id===level).length;
    const questions=generateLevelQuestions(subject.id,level,round,previous.at(-1)?.questions||[]);
    return {...d,drafts:{...d.drafts,[subject.id]:{questions,answers:{},hints:{},index:0,difficulty:level,...(subject.id==='inglese'?{lessonIndex:0,lessonSeen:false}:{})}}};
-  });go(subject.id==='inglese'?'english-lesson':'quiz');
+  });go(subject.id==='inglese'?'english-lesson':'quiz');reactGuide('encourage',subject.id==='inglese'?'Guarda, ascolta e ripeti. Impariamo insieme!':'Forza, campione! Una domanda alla volta.');
  }
- function resume(){if(validDraft(draft)){finishLock.current=false;go(isEnglish&&lesson.length&&!draft.lessonSeen?'english-lesson':'quiz');}}
+ function resume(){if(validDraft(draft)){finishLock.current=false;go(isEnglish&&lesson.length&&!draft.lessonSeen?'english-lesson':'quiz');reactGuide('encourage','Eccoci di nuovo! Ripartiamo da dove eri arrivato.');}}
  function speakEnglish(phrase){
   if(!phrase)return;
   try{if(!window.speechSynthesis||!window.SpeechSynthesisUtterance)throw Error('audio');
@@ -75,24 +85,27 @@ function App(){
   }catch{setSpeech('La pronuncia audio non è disponibile su questo dispositivo. Puoi comunque leggere e ripetere con un genitore.');setShowHelp(true);}
  }
  function lessonNavigate(i){try{window.speechSynthesis?.cancel()}catch{}updateDraft(d=>({...d,lessonIndex:Math.max(0,Math.min(lesson.length-1,i))}));setSpeech('');setShowHelp(false);}
- function beginEnglishQuiz(){updateDraft(d=>({...d,lessonSeen:true}));go('quiz');}
+ function beginEnglishQuiz(){updateDraft(d=>({...d,lessonSeen:true}));go('quiz');reactGuide('encourage','Bravo! Ora proviamo le parole insieme.');}
  function reviewEnglish(){updateDraft(d=>({...d,lessonIndex:0}));go('english-lesson');}
 
- const choose=j=>{if(!draft)return;updateDraft(d=>({...d,answers:{...d.answers,[d.index]:j}}));setShowHelp(false);setSpeech('');};
+ const choose=j=>{if(!draft)return;const count=Object.keys(draft.answers).length+(Number.isInteger(draft.answers[draft.index])?0:1),isNew=!Number.isInteger(draft.answers[draft.index]);updateDraft(d=>({...d,answers:{...d.answers,[d.index]:j}}));setShowHelp(false);setSpeech('');
+ if(isNew&&[3,6,9].includes(count))reactGuide('encourage',count===9?'Ci sei quasi, campione! Ancora una domanda.':`Hai risposto a ${count} domande. Continua così!`);
+ };
  const navigateQuestion=i=>{updateDraft(d=>({...d,index:Math.max(0,Math.min(QUESTIONS_PER_MISSION-1,i))}));setSpeech('');setShowHelp(false);};
- function help(){if(view==='quiz'&&validDraft(draft)){const i=draft.index,n=draft.hints?.[i]||0,q=draft.questions[i];
-  if(n>=maxHints)setSpeech(`Hai usato i ${maxHints} aiuti. ${isEnglish?'Puoi rivedere le parole con calma.':'Chiedi una mano a un genitore, campione! ❤️'}`);
+ function help(){let message,englishAudio=false;
+ if(view==='quiz'&&validDraft(draft)){const i=draft.index,n=draft.hints?.[i]||0,q=draft.questions[i];
+  if(n>=maxHints)message=`Hai usato i ${maxHints} aiuti. ${isEnglish?'Puoi rivedere le parole con calma.':'Chiedi una mano a un genitore, campione! ❤️'}`;
   else{updateDraft(d=>({...d,hints:{...d.hints,[i]:n+1}}));
-   if(isEnglish){setSpeech(n===0?q.hint:q.extraHints?.[n-1]||(n===1?'Leggi lentamente le parole.':n===2?'Ripensa a ciò che hai appena imparato.':`La risposta corretta è: ${q.a[q.ok]}.`));if(n===2&&q.englishText)speakEnglish(q.englishText);}
-   else setSpeech(n===0?q.hint:'Prenditi il tuo tempo. Leggi la domanda ad alta voce e prova a escludere le risposte che non tornano.');
+   if(isEnglish){message=n===0?q.hint:q.extraHints?.[n-1]||(n===1?'Leggi lentamente le parole.':n===2?'Ripensa a ciò che hai appena imparato.':`La risposta corretta è: ${q.a[q.ok]}.`);if(n===2&&q.englishText){englishAudio=true;speakEnglish(q.englishText);}}
+   else message=n===0?q.hint:'Prenditi il tuo tempo. Leggi la domanda ad alta voce e prova a escludere le risposte che non tornano.';
   }
- }else setSpeech(view==='english-lesson'?'Non devi sapere già l’inglese! Guarda l’immagine, ascolta la parola e prova a ripeterla.':view==='result'?'Ogni allenamento ti rende più forte! Guarda le soluzioni, poi riparti.':(view==='solutions'||view==='history-solutions')?'Gli errori sono occasioni per migliorare. Forza, campione!':'Scegli la difficoltà: guadagni 1, 2 o 3 punti per risposta giusta. A 7 risposte conquisti anche una stella!');
- setShowHelp(true);}
+ }else message=view==='english-lesson'?'Non devi sapere già l’inglese! Guarda l’immagine, ascolta la parola e prova a ripeterla.':view==='result'?'Ogni allenamento ti rende più forte! Guarda le soluzioni, poi riparti.':(view==='solutions'||view==='history-solutions')?'Gli errori sono occasioni per migliorare. Forza, campione!':'Scegli la difficoltà: guadagni 1, 2 o 3 punti per risposta giusta. A 7 risposte conquisti anche una stella!';
+ setSpeech(message);setShowHelp(true);reactGuide('hint',null,englishAudio?null:message);}
  function finish(){if(finishLock.current||!validDraft(draft)||draft.questions.some((q,i)=>!Number.isInteger(draft.answers[i])))return;finishLock.current=true;
   const correct=draft.questions.reduce((n,q,i)=>n+(draft.answers[i]===q.ok?1:0),0), total=draft.questions.length,pct=Math.round(correct/total*100),won=award(correct,total);
   const difficulty=difficultyOf(draft.difficulty).id;
   const attempt={difficulty,points:correct*difficultyOf(difficulty).multiplier,id:`${active}-${data.rounds[active]||0}`,subject:subject.name,subjectId:active,correct,total,pct,date:new Date().toISOString(),wrong:draft.questions.filter((q,i)=>draft.answers[i]!==q.ok).map(q=>q.q),questions:draft.questions,answers:draft.answers,won};
-  setData(d=>{const previous=d.completed[active]||{best:0,stars:0},drafts={...d.drafts};delete drafts[active];return {...d,drafts,completed:{...d.completed,[active]:{best:Math.max(previous.best||0,pct),stars:(previous.stars||0)+(won?1:0),last:pct}},rounds:{...d.rounds,[active]:(d.rounds[active]||0)+1},attempts:[...d.attempts,attempt]};});setResult(attempt);go('result');
+  setData(d=>{const previous=d.completed[active]||{best:0,stars:0},drafts={...d.drafts};delete drafts[active];return {...d,drafts,completed:{...d.completed,[active]:{best:Math.max(previous.best||0,pct),stars:(previous.stars||0)+(won?1:0),last:pct}},rounds:{...d.rounds,[active]:(d.rounds[active]||0)+1},attempts:[...d.attempts,attempt]};});setResult(attempt);go('result');reactGuide(won?'cheer':'encourage',missionMessage(data.nickname,won,attempt.points));
  }
  function openParents(){setPin('');setPinError('');setParentOpen(true);}
  function checkPin(){if(pin===data.parentPin){setParentOpen(false);go('genitori');}else setPinError('PIN non corretto.');}
@@ -102,7 +115,7 @@ function App(){
  const question=validDraft(draft)?draft.questions[draft.index]:null, answered=validDraft(draft)?Object.keys(draft.answers).filter(k=>Number.isInteger(draft.answers[k])).length:0;
  return <div className="app-shell">
  <header className="topbar"><button className="brand" onClick={()=>go('isola')}><span className="brand-mark">🧭</span><span><strong>Piccola Accademia</strong><small>dell’Avventura</small></span></button><div className="top-actions"><button className="progress-pill" onClick={()=>go('progress')}>⭐ {stars} <span className="top-points">· 🪙 {points} pt</span></button><button className="parent-button" onClick={openParents}>🔒 Genitori</button></div></header>
- <aside className="guide"><button className="guide-button" onClick={help} aria-label="Chiedi aiuto a Cristiano Ronaldo, guida virtuale"><img src="/cr7-full.webp" alt="Cristiano Ronaldo a figura intera, guida virtuale dell’avventura" draggable="false"/><span>CR7</span><b>AIUTO 💬</b></button>{showHelp&&view!=='quiz'&&<div className="guide-bubble" role="status"><button aria-label="Chiudi suggerimento" onClick={()=>setShowHelp(false)}>×</button>{speech}</div>}</aside>
+ <AnimatedGuide onHelp={help} event={guideEvent} view={view} helpText={speech} helpVisible={showHelp} onCloseHelp={()=>setShowHelp(false)} voice={data.guideVoice===true} onVoiceChange={v=>setData(d=>({...d,guideVoice:v}))} paused={data.guidePaused===true} onPauseChange={v=>setData(d=>({...d,guidePaused:v}))}/>
  <main>
  {view==='isola'&&<>
  <section className="welcome"><div className="hero-copy"><p className="eyebrow">L’ARCIPELAGO TI ASPETTA</p><h1>Ciao <em>{data.nickname}!</em></h1><p>Pronto, campione? Dieci sfide, una stella da conquistare e tanti luoghi misteriosi da scoprire.</p><div className="hero-badges"><span>⚽ Allena la mente</span><span>⭐ 7/10 per vincere</span></div></div><div className="hero-portrait">{portrait?<img src={portrait} alt="Ethan, protagonista dell’avventura" />:<div className="portrait-placeholder"><span>⚽</span><b>IL CAMPIONE</b></div>}<span className="portrait-ribbon">CAPITANO ETHAN</span></div></section>
@@ -110,7 +123,7 @@ function App(){
  <section className="map-panel"><div className="map-heading"><div><p className="eyebrow">IL TUO MONDO</p><h2>Arcipelago delle meraviglie</h2></div><span className="map-note">⭐ {Math.min(7,subjects.filter(open).length)} / 7 isole</span></div>
  <div className="island-map" aria-label="Mappa interattiva dell’arcipelago">
  <img className="archipelago-art" src="/archipelago.webp" alt="" draggable="false"/><div className="map-title">MARE DELLE MERAVIGLIE</div>
- {subjects.map(s=><button key={s.id} style={{'--x':s.x+'%','--y':s.y+'%','--accent':s.color}} className={'map-place '+(!open(s)?'locked':'')} onClick={()=>open(s)?start(s):(setSpeech(`Quest’isola si apre a ${s.unlockStars} ${s.unlockStars===1?'stella':'stelle'}. Conquista altre stelle, campione!`),setShowHelp(true))} aria-label={open(s)?s.place:`Zona misteriosa: ${s.unlockStars} ${s.unlockStars===1?'stella':'stelle'}`}><span aria-hidden="true" className="place-icon">{open(s)?(data.completed[s.id]?.stars?'★':'➤'):'🔒'}</span><span className="place-caption"><b>{s.name}</b><small>{!open(s)?`⭐ ${s.unlockStars}`:validDraft(data.drafts[s.id])?'Riprendi':data.completed[s.id]?.stars?'Esplorata':'Esplora!'}</small></span></button>)}
+ {subjects.map(s=><button key={s.id} style={{'--x':s.x+'%','--y':s.y+'%','--accent':s.color}} className={'map-place '+(!open(s)?'locked':'')} onClick={()=>open(s)?start(s):(setSpeech(`Quest’isola si apre a ${s.unlockStars} ${s.unlockStars===1?'stella':'stelle'}. Conquista altre stelle, campione!`),setShowHelp(true),reactGuide('hint',null))} aria-label={open(s)?s.place:`Zona misteriosa: ${s.unlockStars} ${s.unlockStars===1?'stella':'stelle'}`}><span aria-hidden="true" className="place-icon">{open(s)?(data.completed[s.id]?.stars?'★':'➤'):'🔒'}</span><span className="place-caption"><b>{s.name}</b><small>{!open(s)?`⭐ ${s.unlockStars}`:validDraft(data.drafts[s.id])?'Riprendi':data.completed[s.id]?.stars?'Esplorata':'Esplora!'}</small></span></button>)}
  </div></section>
  <section className="mission-section"><div className="section-heading"><div><p className="eyebrow">IL TUO PERCORSO</p><h2>Le missioni</h2></div><span>{explored}/7 provate</span></div><div className="mission-grid">{subjects.map(s=><button className={'mission-card '+(!open(s)?'disabled':'')} key={s.id} disabled={!open(s)} onClick={()=>start(s)}><span className="mission-icon landmark" style={{'--accent':s.color}}><img src={'/mission-'+s.id+'.webp'} alt="" loading="lazy"/>{!open(s)&&<span className="landmark-lock" aria-hidden="true">🔒</span>}</span><span className="mission-copy"><b>{s.name}</b><small>{!open(s)?`Si sblocca a ${s.unlockStars} ${s.unlockStars===1?'stella':'stelle'}`:validDraft(data.drafts[s.id])?'Riprendi la missione':s.place}</small></span><span className="mission-stars">{data.completed[s.id]?.stars?'⭐ '+data.completed[s.id].stars:'›'}</span></button>)}</div></section></>}
  {view==='difficulty'&&subject&&<section className="quiz-panel level-panel"><button className="back-link" onClick={()=>go('isola')}>← Torna all’arcipelago</button><div className="level-banner"><img src={'/mission-'+subject.id+'.webp'} alt=""/><div><p className="eyebrow">{subject.place}</p><h1>{subject.name}</h1><p>{isEnglish?'Il tuo primo viaggio in inglese. Non devi sapere già niente!':'Preparati alla prossima missione!'}</p></div></div>
