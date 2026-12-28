@@ -115,10 +115,10 @@
 .animated-guide .guide-dialog{order:-1;max-width:min(330px,82vw);padding:14px 32px 12px 15px;color:#284652}
 .guide-dialog>strong{display:block;font-size:11px;letter-spacing:.08em;color:#846022;text-transform:uppercase}
 .guide-dialog p{font-size:14px;font-weight:800;margin:7px 0 9px;line-height:1.4}
-.guide-dialog .guide-listen{position:static;display:inline-flex;align-items:center;font-size:12px;padding:7px 9px;background:#ffe6a2;border:1px solid #e4c56e;border-radius:8px;color:#395665;min-height:32px;font-weight:850}
 .guide-dialog small{display:block;font-size:11px;padding-top:7px}
 @media(min-width:601px) and (max-width:849px){.animated-guide .guide-button{width:80px}.guide-stage{width:72px;height:96px}.guide-control{min-width:34px;padding:3px 5px}}
 @media(max-width:600px){.animated-guide{height:80px}.animated-guide .guide-dock{flex-direction:row;align-items:center;gap:5px}.animated-guide .guide-button{width:auto;height:70px;grid-template-columns:49px auto auto;gap:5px;padding:3px 7px}.guide-stage{width:45px;height:60px;border-radius:7px}.guide-controls{flex-direction:column;gap:3px}.guide-control{height:31px;min-height:31px;min-width:36px;padding:2px 5px;font-size:12px}.guide-ball{font-size:10px!important}.animated-guide .guide-dialog{top:83px;max-width:min(310px,90vw)}.guide-dialog p{font-size:13px}}
 @media(prefers-reduced-motion:reduce){.guide-sprite{animation:none!important;background-position:33.333% 0!important;transform:none!important}.guide-ball{display:none}}
 
 .guide-sprite{margin:0!important}
+.curriculum-label{display:inline-block;padding:7px 11px;border-radius:12px;background:#edf5f1;color:#375e5b;font-size:12px;font-weight:800;margin:-6px 0 12px}

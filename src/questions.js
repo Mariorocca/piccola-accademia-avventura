@@ -1,3 +1,4 @@
+import {grade2Banks} from './grade2.js';
 import {generateEnglishQuestions,ENGLISH_LEVEL_COUNT} from './english.js';
 export const QUESTIONS_PER_MISSION = 10;
 const make = (q, correct, wrong1, wrong2, hint) => ({q, a:[String(correct),String(wrong1),String(wrong2)], ok:0, hint});
@@ -253,9 +254,9 @@ export function generateQuestions(subject, round=0){
 // Difficulty is independent of the island and of its unlocking stars.  Each
 // level has its own deterministic rotating pool; a draft saves exact questions.
 export const DIFFICULTIES=[
- {id:'facile',label:'Facile',multiplier:1,description:'Scalda la mente con domande semplici.',icon:'🌱'},
- {id:'medio',label:'Medio',multiplier:2,description:'Ragiona un po’ di più, passo dopo passo.',icon:'⚡'},
- {id:'difficile',label:'Difficile',multiplier:3,description:'Sfide da vero campione dell’arcipelago.',icon:'🏆'}
+ {id:'facile',label:'Facile',multiplier:1,description:'Ripassa le basi, una cosa alla volta.',icon:'🌱'},
+ {id:'medio',label:'Medio',multiplier:2,description:'Usa ciò che sai in situazioni familiari.',icon:'⚡'},
+ {id:'difficile',label:'Difficile',multiplier:3,description:'Ragiona di più, sullo stesso programma.',icon:'🏆'}
 ];
 export const difficultyOf=id=>DIFFICULTIES.find(x=>x.id===id)||DIFFICULTIES[0];
 const pick=(arr,indices)=>indices.map(i=>arr[i]).filter(Boolean);
@@ -338,10 +339,31 @@ const levelBanks={
 };
 const levelDecks=Object.fromEntries(Object.entries(levelBanks).map(([id,levels],i)=>[id,Object.fromEntries(Object.entries(levels).map(([level,items],j)=>[level,shuffled([...new Map(items.map(q=>[q.q,q])).values()],rng(41281+i*907+j*179))]))]));
 export const levelQuestionCounts=Object.fromEntries(Object.entries(levelDecks).map(([id,levels])=>[id,Object.fromEntries(Object.entries(levels).map(([l,q])=>[l,q.length]))]));
+for(const [subject,levels] of Object.entries(grade2Banks))for(const [level,items] of Object.entries(levels))levelQuestionCounts[subject][level]=items.length;
 for(const level of DIFFICULTIES)levelQuestionCounts.inglese[level.id]=ENGLISH_LEVEL_COUNT;
+function grade2Mission(id,level,round,previous){
+ const deck=grade2Banks[id]?.[level];if(!deck)throw Error('Materia non riconosciuta');
+ const r=Math.max(0,Math.trunc(Number(round)||0)),excluded=new Set(previous.map(q=>typeof q==='string'?q:q.q));
+ const kinds=[...new Set(deck.map(q=>q.kind))],items=[],used=new Set();
+ const seed=45613+id.charCodeAt(0)*421+level.length*733;
+ for(let j=0;j<kinds.length;j++){
+  const pool=shuffled(deck.filter(q=>q.kind===kinds[j]),rng(seed+j*113));
+  const quota=Math.floor(QUESTIONS_PER_MISSION/kinds.length)+(j<QUESTIONS_PER_MISSION%kinds.length?1:0);
+  let n=0;for(let k=0;k<pool.length&&n<quota;k++){
+   const q=pool[(r*quota+k)%pool.length];if(excluded.has(q.q)||used.has(q.q))continue;items.push(q);used.add(q.q);n++;
+  }
+ }
+ if(items.length<QUESTIONS_PER_MISSION){
+  const remaining=shuffled(deck.filter(q=>!excluded.has(q.q)&&!used.has(q.q)),rng(seed+r*17));items.push(...remaining.slice(0,QUESTIONS_PER_MISSION-items.length));
+ }
+ if(items.length!==QUESTIONS_PER_MISSION)throw Error('Scheda incompleta');
+ const random=rng(seed+r*541);
+ return shuffled(items,random).map(q=>{const a=shuffled(q.a,random);return {...q,a,ok:a.indexOf(q.a[q.ok])};});
+}
 export function generateLevelQuestions(subject,level='facile',round=0,previous=[]){
  const id=typeof subject==='string'?subject:subject.id,selected=difficultyOf(level).id;
  if(id==='inglese')return generateEnglishQuestions(selected,round,previous);
+ if(grade2Banks[id])return grade2Mission(id,selected,round,previous);
  const deck=levelDecks[id]?.[selected];
  if(!deck||deck.length<20)throw new Error('Banca domande insufficiente');
  const r=Math.max(0,Math.trunc(Number(round)||0)),random=rng(7001+r*523+id.length*102+selected.length*127),excluded=new Set(previous.map(q=>typeof q==='string'?q:q.q));

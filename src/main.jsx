@@ -2,7 +2,7 @@ import React,{useEffect,useRef,useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import {generateLevelQuestions,QUESTIONS_PER_MISSION,DIFFICULTIES,difficultyOf} from './questions.js';
 import {privatePortrait} from './portrait.js';
-import {englishLesson,englishWord} from './english.js';
+import {englishLesson,englishWord,englishAudioPath} from './english.js';
 import AnimatedGuide,{welcomeMessage,missionMessage} from './animated-guide.jsx';
 import './style.css';
 
@@ -16,9 +16,9 @@ const subjects=[
  {id:'scienze',name:'Scienze e storia',icon:'🌳',place:'Foresta delle Scoperte',color:'#a6d7a5',unlockStars:4,x:24,y:87},
  {id:'inglese',name:'Inglese',icon:'⛵',place:'Porto delle Lingue',color:'#a5caff',unlockStars:5,x:72,y:89}
 ];
-const empty=()=>({completed:{},rounds:{},attempts:[],rewards:[],drafts:{},nickname:'Ethan',parentPin:'1239',lastVisit:null,guideVoice:false,guidePaused:false});
+const empty=()=>({completed:{},rounds:{},attempts:[],rewards:[],drafts:{},nickname:'Ethan',parentPin:'1239',lastVisit:null,guidePaused:false});
 const own=(x)=>x&&typeof x==='object'&&!Array.isArray(x)?x:{};
-function normalize(data){const d=own(data);return {...empty(),...d,completed:own(d.completed),rounds:own(d.rounds),drafts:own(d.drafts),attempts:Array.isArray(d.attempts)?d.attempts:[],rewards:Array.isArray(d.rewards)?d.rewards:[],parentPin:/^[0-9]{4,8}$/.test(String(d.parentPin??''))?String(d.parentPin):'1239'};}
+function normalize(data){const {guideVoice:removedGuideVoice,...d}=own(data);return {...empty(),...d,completed:own(d.completed),rounds:own(d.rounds),drafts:own(d.drafts),attempts:Array.isArray(d.attempts)?d.attempts:[],rewards:Array.isArray(d.rewards)?d.rewards:[],parentPin:/^[0-9]{4,8}$/.test(String(d.parentPin??''))?String(d.parentPin):'1239'};}
 function load(){try{return normalize(JSON.parse(localStorage.getItem(KEY)||'null'))}catch{return empty()}}
 function validDraft(d){return d&&Array.isArray(d.questions)&&d.questions.length===QUESTIONS_PER_MISSION&&d.questions.every(q=>typeof q.q==='string'&&Array.isArray(q.a)&&q.a.length===3&&Number.isInteger(q.ok)&&q.ok>=0&&q.ok<3)&&d.answers&&typeof d.answers==='object';}
 const award=(correct,total)=>correct/total>=.7;
@@ -48,8 +48,10 @@ function App(){
  const [data,setData]=useState(load),[view,setView]=useState('isola'),[active,setActive]=useState(null),[result,setResult]=useState(null);
  const [portrait,setPortrait]=useState(null),[parentOpen,setParentOpen]=useState(false),[pin,setPin]=useState(''),[pinError,setPinError]=useState(''),[newPin,setNewPin]=useState(''),[confirmPin,setConfirmPin]=useState(''),[notice,setNotice]=useState(''),[reward,setReward]=useState(''),[speech,setSpeech]=useState(''),[showHelp,setShowHelp]=useState(false);
  const finishLock=useRef(false);
+ const englishPlayer=useRef(null);
+ useEffect(()=>()=>{try{englishPlayer.current?.pause();window.speechSynthesis?.cancel()}catch{}},[]);
  const [guideEvent,setGuideEvent]=useState(()=>({id:1,kind:'greet',text:welcomeMessage(data.nickname,Boolean(data.lastVisit))}));
- const reactGuide=(kind,text,voiceText)=>setGuideEvent(e=>({id:e.id+1,kind,text,...(voiceText===undefined?{}:{voiceText})}));
+ const reactGuide=(kind,text)=>setGuideEvent(e=>({id:e.id+1,kind,text}));
  useEffect(()=>{let hiddenAt=0,lastGreeting=0;
   const greetReturn=()=>{if(Date.now()-lastGreeting<5000)return;lastGreeting=Date.now();setGuideEvent(e=>({id:e.id+1,kind:'greet',text:welcomeMessage(data.nickname,true)}));};
   const onVisibility=()=>{if(document.hidden)hiddenAt=Date.now();else if(hiddenAt&&Date.now()-hiddenAt>=20000){hiddenAt=0;greetReturn();}};
@@ -64,7 +66,7 @@ function App(){
  const points=data.attempts.reduce((n,a)=>n+attemptPoints(a),0);
  const isEnglish=active==='inglese',lesson=isEnglish&&validDraft(draft)?englishLesson(draft.questions):[],lessonIndex=Math.max(0,Math.min(lesson.length-1,Number(draft?.lessonIndex)||0)),lessonCard=lesson[lessonIndex];
  const maxHints=isEnglish?4:2;
- const go=(next)=>{setView(next);setSpeech('');setShowHelp(false);try{window.speechSynthesis?.cancel()}catch{}window.scrollTo({top:0,behavior:'instant'});};
+ const go=(next)=>{setView(next);setSpeech('');setShowHelp(false);stopEnglish();window.scrollTo({top:0,behavior:'instant'});};
  const updateDraft=fn=>setData(d=>({...d,drafts:{...d.drafts,[active]:fn(d.drafts[active])}}));
  function start(s){if(!s||!open(s))return;finishLock.current=false;setActive(s.id);setResult(null);go('difficulty');reactGuide('greet','Scegli la tua sfida, campione!');}
  function beginLevel(level){if(!subject||!open(subject)||!DIFFICULTIES.some(x=>x.id===level))return;finishLock.current=false;
@@ -75,32 +77,47 @@ function App(){
   });go(subject.id==='inglese'?'english-lesson':'quiz');reactGuide('encourage',subject.id==='inglese'?'Guarda, ascolta e ripeti. Impariamo insieme!':'Forza, campione! Una domanda alla volta.');
  }
  function resume(){if(validDraft(draft)){finishLock.current=false;go(isEnglish&&lesson.length&&!draft.lessonSeen?'english-lesson':'quiz');reactGuide('encourage','Eccoci di nuovo! Ripartiamo da dove eri arrivato.');}}
- function speakEnglish(phrase){
-  if(!phrase)return;
-  try{if(!window.speechSynthesis||!window.SpeechSynthesisUtterance)throw Error('audio');
-   window.speechSynthesis.cancel();const u=new window.SpeechSynthesisUtterance(phrase);u.lang='en-GB';u.rate=.74;
-   const voices=window.speechSynthesis.getVoices?.()||[],voice=voices.find(v=>v.localService&&/^en[-_]GB/i.test(v.lang))||voices.find(v=>v.localService&&/^en/i.test(v.lang));if(voice)u.voice=voice;
-   u.onerror=event=>{if(event.error!=='canceled'&&event.error!=='interrupted'){setSpeech('Se non senti la voce, leggi la parola e chiedi a un genitore di pronunciarla.');setShowHelp(true);}};
-   window.speechSynthesis.speak(u);
-  }catch{setSpeech('La pronuncia audio non è disponibile su questo dispositivo. Puoi comunque leggere e ripetere con un genitore.');setShowHelp(true);}
+ function stopEnglish(){
+  const old=englishPlayer.current;englishPlayer.current=null;
+  try{old?.pause();}catch{}
+  try{window.speechSynthesis?.cancel();}catch{}
  }
- function lessonNavigate(i){try{window.speechSynthesis?.cancel()}catch{}updateDraft(d=>({...d,lessonIndex:Math.max(0,Math.min(lesson.length-1,i))}));setSpeech('');setShowHelp(false);}
+ function speechEnglishFallback(phrase){
+  try{if(!window.speechSynthesis||!window.SpeechSynthesisUtterance)throw Error('audio');
+   const u=new window.SpeechSynthesisUtterance(phrase);u.lang='en-GB';u.rate=.74;
+   const voices=window.speechSynthesis.getVoices?.()||[],voice=voices.find(v=>v.localService&&/^en[-_]GB/i.test(v.lang))||voices.find(v=>v.localService&&/^en/i.test(v.lang));if(voice)u.voice=voice;
+   u.onerror=event=>{if(event.error!=='canceled'&&event.error!=='interrupted'){setSpeech('Audio non disponibile. Puoi leggere e ripetere con un genitore.');setShowHelp(true);}};
+   window.speechSynthesis.speak(u);
+  }catch{setSpeech('Audio non disponibile. Puoi leggere e ripetere con un genitore.');setShowHelp(true);}
+ }
+ function speakEnglish(phrase){
+  if(!phrase)return;stopEnglish();
+  const clip=englishAudioPath(phrase);
+  if(!clip||typeof window.Audio!=='function'){speechEnglishFallback(phrase);return;}
+  try{
+   const audio=new window.Audio(clip);englishPlayer.current=audio;audio.preload='auto';let failed=false;
+   const fallback=()=>{if(failed||englishPlayer.current!==audio)return;failed=true;englishPlayer.current=null;speechEnglishFallback(phrase);};
+   audio.addEventListener('error',fallback,{once:true});
+   Promise.resolve(audio.play()).catch(fallback);
+  }catch{speechEnglishFallback(phrase);}
+ }
+ function lessonNavigate(i){stopEnglish();updateDraft(d=>({...d,lessonIndex:Math.max(0,Math.min(lesson.length-1,i))}));setSpeech('');setShowHelp(false);}
  function beginEnglishQuiz(){updateDraft(d=>({...d,lessonSeen:true}));go('quiz');reactGuide('encourage','Bravo! Ora proviamo le parole insieme.');}
  function reviewEnglish(){updateDraft(d=>({...d,lessonIndex:0}));go('english-lesson');}
 
  const choose=j=>{if(!draft)return;const count=Object.keys(draft.answers).length+(Number.isInteger(draft.answers[draft.index])?0:1),isNew=!Number.isInteger(draft.answers[draft.index]);updateDraft(d=>({...d,answers:{...d.answers,[d.index]:j}}));setShowHelp(false);setSpeech('');
  if(isNew&&[3,6,9].includes(count))reactGuide('encourage',count===9?'Ci sei quasi, campione! Ancora una domanda.':`Hai risposto a ${count} domande. Continua così!`);
  };
- const navigateQuestion=i=>{updateDraft(d=>({...d,index:Math.max(0,Math.min(QUESTIONS_PER_MISSION-1,i))}));setSpeech('');setShowHelp(false);};
- function help(){let message,englishAudio=false;
+ const navigateQuestion=i=>{stopEnglish();updateDraft(d=>({...d,index:Math.max(0,Math.min(QUESTIONS_PER_MISSION-1,i))}));setSpeech('');setShowHelp(false);};
+ function help(){let message;
  if(view==='quiz'&&validDraft(draft)){const i=draft.index,n=draft.hints?.[i]||0,q=draft.questions[i];
   if(n>=maxHints)message=`Hai usato i ${maxHints} aiuti. ${isEnglish?'Puoi rivedere le parole con calma.':'Chiedi una mano a un genitore, campione! ❤️'}`;
   else{updateDraft(d=>({...d,hints:{...d.hints,[i]:n+1}}));
-   if(isEnglish){message=n===0?q.hint:q.extraHints?.[n-1]||(n===1?'Leggi lentamente le parole.':n===2?'Ripensa a ciò che hai appena imparato.':`La risposta corretta è: ${q.a[q.ok]}.`);if(n===2&&q.englishText){englishAudio=true;speakEnglish(q.englishText);}}
+   if(isEnglish){message=n===0?q.hint:q.extraHints?.[n-1]||(n===1?'Leggi lentamente le parole.':n===2?'Ripensa a ciò che hai appena imparato.':`La risposta corretta è: ${q.a[q.ok]}.`);if(n===2&&q.englishText){speakEnglish(q.englishText);}}
    else message=n===0?q.hint:'Prenditi il tuo tempo. Leggi la domanda ad alta voce e prova a escludere le risposte che non tornano.';
   }
  }else message=view==='english-lesson'?'Non devi sapere già l’inglese! Guarda l’immagine, ascolta la parola e prova a ripeterla.':view==='result'?'Ogni allenamento ti rende più forte! Guarda le soluzioni, poi riparti.':(view==='solutions'||view==='history-solutions')?'Gli errori sono occasioni per migliorare. Forza, campione!':'Scegli la difficoltà: guadagni 1, 2 o 3 punti per risposta giusta. A 7 risposte conquisti anche una stella!';
- setSpeech(message);setShowHelp(true);reactGuide('hint',null,englishAudio?null:message);}
+ setSpeech(message);setShowHelp(true);reactGuide('hint',null);}
  function finish(){if(finishLock.current||!validDraft(draft)||draft.questions.some((q,i)=>!Number.isInteger(draft.answers[i])))return;finishLock.current=true;
   const correct=draft.questions.reduce((n,q,i)=>n+(draft.answers[i]===q.ok?1:0),0), total=draft.questions.length,pct=Math.round(correct/total*100),won=award(correct,total);
   const difficulty=difficultyOf(draft.difficulty).id;
@@ -115,7 +132,7 @@ function App(){
  const question=validDraft(draft)?draft.questions[draft.index]:null, answered=validDraft(draft)?Object.keys(draft.answers).filter(k=>Number.isInteger(draft.answers[k])).length:0;
  return <div className="app-shell">
  <header className="topbar"><button className="brand" onClick={()=>go('isola')}><span className="brand-mark">🧭</span><span><strong>Piccola Accademia</strong><small>dell’Avventura</small></span></button><div className="top-actions"><button className="progress-pill" onClick={()=>go('progress')}>⭐ {stars} <span className="top-points">· 🪙 {points} pt</span></button><button className="parent-button" onClick={openParents}>🔒 Genitori</button></div></header>
- <AnimatedGuide onHelp={help} event={guideEvent} view={view} helpText={speech} helpVisible={showHelp} onCloseHelp={()=>setShowHelp(false)} voice={data.guideVoice===true} onVoiceChange={v=>setData(d=>({...d,guideVoice:v}))} paused={data.guidePaused===true} onPauseChange={v=>setData(d=>({...d,guidePaused:v}))}/>
+ <AnimatedGuide onHelp={help} event={guideEvent} view={view} helpText={speech} helpVisible={showHelp} onCloseHelp={()=>setShowHelp(false)} paused={data.guidePaused===true} onPauseChange={v=>setData(d=>({...d,guidePaused:v}))}/>
  <main>
  {view==='isola'&&<>
  <section className="welcome"><div className="hero-copy"><p className="eyebrow">L’ARCIPELAGO TI ASPETTA</p><h1>Ciao <em>{data.nickname}!</em></h1><p>Pronto, campione? Dieci sfide, una stella da conquistare e tanti luoghi misteriosi da scoprire.</p><div className="hero-badges"><span>⚽ Allena la mente</span><span>⭐ 7/10 per vincere</span></div></div><div className="hero-portrait">{portrait?<img src={portrait} alt="Ethan, protagonista dell’avventura" />:<div className="portrait-placeholder"><span>⚽</span><b>IL CAMPIONE</b></div>}<span className="portrait-ribbon">CAPITANO ETHAN</span></div></section>
@@ -127,7 +144,7 @@ function App(){
  </div></section>
  <section className="mission-section"><div className="section-heading"><div><p className="eyebrow">IL TUO PERCORSO</p><h2>Le missioni</h2></div><span>{explored}/7 provate</span></div><div className="mission-grid">{subjects.map(s=><button className={'mission-card '+(!open(s)?'disabled':'')} key={s.id} disabled={!open(s)} onClick={()=>start(s)}><span className="mission-icon landmark" style={{'--accent':s.color}}><img src={'/mission-'+s.id+'.webp'} alt="" loading="lazy"/>{!open(s)&&<span className="landmark-lock" aria-hidden="true">🔒</span>}</span><span className="mission-copy"><b>{s.name}</b><small>{!open(s)?`Si sblocca a ${s.unlockStars} ${s.unlockStars===1?'stella':'stelle'}`:validDraft(data.drafts[s.id])?'Riprendi la missione':s.place}</small></span><span className="mission-stars">{data.completed[s.id]?.stars?'⭐ '+data.completed[s.id].stars:'›'}</span></button>)}</div></section></>}
  {view==='difficulty'&&subject&&<section className="quiz-panel level-panel"><button className="back-link" onClick={()=>go('isola')}>← Torna all’arcipelago</button><div className="level-banner"><img src={'/mission-'+subject.id+'.webp'} alt=""/><div><p className="eyebrow">{subject.place}</p><h1>{subject.name}</h1><p>{isEnglish?'Il tuo primo viaggio in inglese. Non devi sapere già niente!':'Preparati alla prossima missione!'}</p></div></div>
- {validDraft(draft)?<div className="resume-card"><h2>Missione in corso</h2><p>{difficultyOf(draft.difficulty).label} · {Object.keys(draft.answers).length}/10 risposte salvate. Riprendi esattamente da dove eri arrivato.</p><button className="primary-button" onClick={resume}>Riprendi la missione →</button></div>:<><h2>Scegli la difficoltà</h2><p className="level-intro">{isEnglish?'Prima impari cinque parole con immagini e pronuncia, poi giochi con dieci domande. Puoi usare quattro aiuti per domanda e ripassare quando vuoi.':'Dieci domande, una stella con almeno 7 risposte giuste. Più la sfida è difficile, più punti puoi conquistare.'}</p><div className="level-grid">{DIFFICULTIES.map(l=><button className={'level-card '+l.id} key={l.id} onClick={()=>beginLevel(l.id)}><span className="level-medal">{l.icon}</span><strong>{l.label}</strong><span>{isEnglish?({facile:'Le tue prime parole, una alla volta.',medio:'Parole dentro frasi molto semplici.',difficile:'Piccole frasi da ascoltare e capire.'}[l.id]):l.description}</span><b>🪙 {l.multiplier} {l.multiplier===1?'punto':'punti'} per risposta</b><small>Fino a {l.multiplier*10} punti</small><span className="level-cta">Inizia →</span></button>)}</div></>}
+ {validDraft(draft)?<div className="resume-card"><h2>Missione in corso</h2><p>{difficultyOf(draft.difficulty).label} · {Object.keys(draft.answers).length}/10 risposte salvate. Riprendi esattamente da dove eri arrivato.</p><button className="primary-button" onClick={resume}>Riprendi la missione →</button></div>:<><h2>Scegli la difficoltà</h2><p className="curriculum-label">{isEnglish?'Inglese: primi passi, attività extra':'Seconda elementare · primo ciclo (Canton Ticino)'}</p><p className="level-intro">{isEnglish?'Prima impari cinque parole con immagini e pronuncia, poi giochi con dieci domande. Puoi usare quattro aiuti per domanda e ripassare quando vuoi.':'Dieci domande, una stella con almeno 7 risposte giuste. Più la sfida è difficile, più punti puoi conquistare.'}</p><div className="level-grid">{DIFFICULTIES.map(l=><button className={'level-card '+l.id} key={l.id} onClick={()=>beginLevel(l.id)}><span className="level-medal">{l.icon}</span><strong>{l.label}</strong><span>{isEnglish?({facile:'Le tue prime parole, una alla volta.',medio:'Parole dentro frasi molto semplici.',difficile:'Piccole frasi da ascoltare e capire.'}[l.id]):l.description}</span><b>🪙 {l.multiplier} {l.multiplier===1?'punto':'punti'} per risposta</b><small>Fino a {l.multiplier*10} punti</small><span className="level-cta">Inizia →</span></button>)}</div></>}
  </section>}
  {view==='progress'&&<section className="parent-dashboard learner-progress"><button className="back-link" onClick={()=>go('isola')}>← Torna all’arcipelago</button><p className="eyebrow">DIARIO DEL CAMPIONE</p><h1>I miei progressi</h1><Journey points={points} explored={explored} compact/><div className="stats-grid"><div><b>{points}</b><small>🪙 Punti conquistati</small></div><div><b>{stars}</b><small>⭐ Stelle</small></div><div><b>{data.attempts.length}</b><small>Missioni completate</small></div></div><h2>Le tue isole</h2><div className="learner-islands">{subjects.map(s=>{const attempts=data.attempts.filter(a=>subjectAttempt(a)===s.id),best=data.completed[s.id]?.best||0,earned=attempts.reduce((n,a)=>n+attemptPoints(a),0);return <div className={'learner-island '+(!open(s)?'unavailable':'')} key={s.id}><img src={'/mission-'+s.id+'.webp'} alt=""/><div><b>{s.name}</b><small>{!open(s)?`🔒 ${s.unlockStars} stelle per sbloccare`:attempts.length?`${attempts.length} missioni · Migliore: ${best}%`:'Pronta da esplorare!'}</small><div className="subject-meter"><i style={{width:Math.min(100,best)+'%'}}/></div></div><strong>🪙 {earned}</strong></div>})}</div><h2>Le ultime conquiste</h2>{data.attempts.length===0?<p>Completa la tua prima missione: il tuo diario si riempirà qui!</p>:<div className="earnings-list">{[...data.attempts].reverse().slice(0,10).map((a,i)=><div key={i}><span>{a.won?'⭐':'✓'} {a.subject} · {difficultyOf(a.difficulty).label} · {a.correct}/{a.total}</span><strong>+{attemptPoints(a)} pt</strong></div>)}</div>}</section>}
  {view==='english-lesson'&&subject&&lessonCard&&<section className="quiz-panel english-lesson"><button className="back-link" onClick={()=>go('isola')}>← Torna all’arcipelago (salva automaticamente)</button><div className="english-heading"><div><p className="eyebrow">PORTO DELLE LINGUE · PRIMI PASSI</p><h1>Impariamo insieme!</h1><p>Guarda, ascolta e ripeti. Non c’è fretta.</p></div><span className="lesson-counter">{lessonIndex+1} / {lesson.length}</span></div>

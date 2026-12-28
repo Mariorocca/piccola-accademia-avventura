@@ -51,3 +51,13 @@ export function generateEnglishQuestions(level,round=0,previous=[]){
  }
  return shuffle(items,rng);
 }
+
+// Bundled local MP3 pronunciation, played only on a user action.
+// Unlike device speech synthesis, this does not need a preinstalled voice.
+export function englishAudioPath(phrase){
+ const text=String(phrase||'').trim().toLowerCase();
+ for(const w of ENGLISH_WORDS){
+  for(const [kind,value] of [['word',w.en],['medium',w.medium],['hard',w.hard]])if(value.toLowerCase()===text)return '/english/audio/'+w.id+'-'+kind+'.mp3';
+ }
+ return null;
+}

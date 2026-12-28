@@ -1,0 +1,63 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {chromium} from 'playwright';
+const browser=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),headless:true});
+const local=process.env.TEST_URL||'http://127.0.0.1:4179/';
+if(!local.startsWith('http://127.0.0.1:')&&!local.startsWith('http://localhost:'))throw Error('Il collaudo usa soltanto una pagina locale isolata, non i dati reali di Ethan.');
+try{
+ const page=await browser.newPage({viewport:{width:1024,height:1366},hasTouch:true,isMobile:true,acceptDownloads:true});
+ await page.addInitScript(()=>{if(!localStorage.getItem('piccola-accademia-v1'))localStorage.setItem('piccola-accademia-v1',JSON.stringify({parentPin:'8675',guideVoice:true}));window.__plays=[];const play=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(){let p=play.call(this);p.then(()=>window.__plays.push(this.currentSrc||this.src)).catch(()=>{});return p};});
+ await page.goto(local);
+ const state=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('piccola-accademia-v1')));
+ const button=(t)=>page.getByRole('button',{name:t,exact:true});
+ const names=[['matematica','Castello dei Numeri'],['italiano','Biblioteca Incantata'],['logica','Grotta degli Enigmi'],['geometria','Isola delle Forme'],['geografia','Monte delle Mappe'],['scienze','Foresta delle Scoperte'],['inglese','Porto delle Lingue']];
+ assert.equal(await page.locator('.map-place:not(.locked)').count(),2);
+ assert.equal(await page.locator('.guide-listen, [aria-label="Attiva voce virtuale"],[aria-label="Disattiva voce virtuale"]').count(),0);
+ assert.equal(await page.locator('[aria-label="Metti in pausa animazioni"]').count(),1);
+ await page.locator('.map-place.locked').first().click();assert.match(await page.locator('.guide-dialog p').innerText(),/si apre/);
+ assert.equal(Object.keys((await state()).drafts).length,0);
+ let total=0,stars=0,attempts=0;
+ for(const [id,label] of names){
+  for(const [level,mult,score] of [['facile',1,8],['medio',2,9],['difficile',3,id==='matematica'?6:7]]){
+   await button(label).click();assert.equal(await page.locator('.level-card').count(),3);await page.locator('.level-card.'+level).click();
+   if(id==='inglese'){
+    assert.equal(await page.locator('.english-study-card').count(),1);
+    await button('🔊 Ascolta la parola').click();
+    await page.waitForFunction(()=>window.__plays.some(x=>x.includes('/english/audio/')&&x.endsWith('.mp3')),{},{timeout:10000});
+    for(let i=0;i<4;i++)await button('Prossima parola →').click();await button('Inizia le 10 domande ✨').click();
+   }else assert.equal(await page.locator('.listen-button, .listen-options').count(),0);
+   const draft=(await state()).drafts[id];assert.equal(draft.questions.length,10);assert.equal(draft.difficulty,level);if(id!=='inglese')assert.ok(new Set(draft.questions.map(q=>q.kind)).size>=3);
+   if(id==='matematica'&&level==='facile'){
+    await page.locator('.answer').nth(draft.questions[0].ok).click();await page.locator('.hint-link').click();await page.locator('.hint-link').click();await page.locator('.hint-link').click();
+    assert.equal((await state()).drafts[id].hints[0],2);
+    await button('Avanti →').click();const saved=(await state()).drafts[id];await page.reload();await button(label).click();await button('Riprendi la missione →').click();assert.deepEqual((await state()).drafts[id],saved);await button('← Indietro').click();
+   }
+   if(id==='inglese'&&level==='facile'){
+    for(let j=0;j<5;j++)await page.locator('.hint-link').click();assert.equal((await state()).drafts[id].hints[0],4);
+    await page.locator('.answer').nth(draft.questions[0].ok).click();const saved=(await state()).drafts[id];await button('📖 Ripassa le 5 parole').click();await button('Torna agli esercizi').click();assert.equal((await state()).drafts[id].answers[0],saved.answers[0]);
+   }
+   for(let i=0;i<10;i++){
+    const q=(await state()).drafts[id].questions[i];await page.locator('.answer').nth(i<score?q.ok:(q.ok+1)%3).click();await button(i===9?'Termina missione ✨':'Avanti →').click();
+   }
+   const s=await state();attempts++;total+=score*mult;if(score>=7)stars++;
+   assert.equal(s.attempts.length,attempts);assert.equal(s.attempts.at(-1).correct,score);assert.equal(s.attempts.at(-1).points,score*mult);assert.equal(s.attempts.at(-1).won,score>=7);assert.equal(s.drafts[id],undefined);
+   assert.equal(Object.values(s.completed).reduce((n,v)=>n+v.stars,0),stars);
+   await button('📖 Soluzioni').click();assert.equal(await page.locator('.solution-option.correct').count(),10);assert.equal(await page.locator('.solution-option.wrong').count(),10-score);
+   await button('← Risultato').click();await button('Torna all’arcipelago').click();
+   assert.equal(await page.locator('.map-place:not(.locked)').count(),Math.min(7,2+stars));
+   console.log('PASS',id,level,score,'correct',total,'pt',stars,'stars');
+  }
+ }
+ assert.equal(attempts,21);assert.equal(total,326);assert.equal(stars,20);
+ await page.locator('.progress-pill').click();assert.match(await page.locator('.point-total').innerText(),/326/);assert.match(await page.locator('.journey h2').innerText(),/Traguardo conquistato/);assert.equal(await page.locator('.learner-island').count(),7);
+ // Parent history and backup.
+ await button('🔒 Genitori').click();await page.locator('input[aria-label="PIN genitori"]').fill('8675');await button('Entra').click();assert.match(await page.locator('.parent-dashboard h1').innerText(),/Diario/);
+ await page.getByRole('button',{name:'Vedi soluzioni'}).first().click();assert.equal(await page.locator('.solution-option.correct').count(),10);await button('← Torna al diario').click();
+ await page.locator('summary').click();const dl=page.waitForEvent('download');await button('Esporta progressi').click();const download=await dl,path=await download.path();const payload=JSON.parse(await readFile(path,'utf8'));assert.equal(payload.data.attempts.length,21);assert.equal(payload.data.parentPin,undefined);assert.equal(payload.data.attempts.reduce((n,a)=>n+a.points,0),326);
+ const fresh=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});await fresh.addInitScript(()=>{if(!localStorage.getItem('piccola-accademia-v1'))localStorage.setItem('piccola-accademia-v1',JSON.stringify({parentPin:'8675'}))});await fresh.goto(local);
+ assert.equal(await fresh.locator('.map-place:not(.locked)').count(),2);await fresh.getByRole('button',{name:'🔒 Genitori',exact:true}).click();await fresh.locator('input[aria-label="PIN genitori"]').fill('8675');await fresh.getByRole('button',{name:'Entra',exact:true}).click();await fresh.locator('summary').click();await fresh.locator('input[type=file]').setInputFiles(path);
+ await fresh.getByText('Backup ripristinato.',{exact:true}).waitFor();const restored=await fresh.evaluate(()=>JSON.parse(localStorage.getItem('piccola-accademia-v1')));assert.equal(restored.attempts.length,21);assert.equal(restored.parentPin,'8675');
+ fresh.once('dialog',d=>d.accept());await fresh.getByRole('button',{name:'Azzera i progressi',exact:true}).click();assert.equal(await fresh.locator('.map-place:not(.locked)').count(),2);assert.equal((await fresh.evaluate(()=>JSON.parse(localStorage.getItem('piccola-accademia-v1')))).attempts.length,0);
+ assert.equal(await fresh.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);
+ console.log('PASS: all 21 combinations, 210 questions, threshold and stars/points, unlock, trophy, solution colors, drafts, parent diary, export/import/reset, MP3 playback, no guide voice, phone layout.');
+}finally{await browser.close()}
