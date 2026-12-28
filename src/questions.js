@@ -1,3 +1,4 @@
+import {generateEnglishQuestions,ENGLISH_LEVEL_COUNT} from './english.js';
 export const QUESTIONS_PER_MISSION = 10;
 const make = (q, correct, wrong1, wrong2, hint) => ({q, a:[String(correct),String(wrong1),String(wrong2)], ok:0, hint});
 const bank = rows => rows.map(row => make(...row));
@@ -337,8 +338,11 @@ const levelBanks={
 };
 const levelDecks=Object.fromEntries(Object.entries(levelBanks).map(([id,levels],i)=>[id,Object.fromEntries(Object.entries(levels).map(([level,items],j)=>[level,shuffled([...new Map(items.map(q=>[q.q,q])).values()],rng(41281+i*907+j*179))]))]));
 export const levelQuestionCounts=Object.fromEntries(Object.entries(levelDecks).map(([id,levels])=>[id,Object.fromEntries(Object.entries(levels).map(([l,q])=>[l,q.length]))]));
+for(const level of DIFFICULTIES)levelQuestionCounts.inglese[level.id]=ENGLISH_LEVEL_COUNT;
 export function generateLevelQuestions(subject,level='facile',round=0,previous=[]){
- const id=typeof subject==='string'?subject:subject.id,selected=difficultyOf(level).id,deck=levelDecks[id]?.[selected];
+ const id=typeof subject==='string'?subject:subject.id,selected=difficultyOf(level).id;
+ if(id==='inglese')return generateEnglishQuestions(selected,round,previous);
+ const deck=levelDecks[id]?.[selected];
  if(!deck||deck.length<20)throw new Error('Banca domande insufficiente');
  const r=Math.max(0,Math.trunc(Number(round)||0)),random=rng(7001+r*523+id.length*102+selected.length*127),excluded=new Set(previous.map(q=>typeof q==='string'?q:q.q));
  const items=[];

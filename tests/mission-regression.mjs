@@ -34,3 +34,5 @@ for (const [subject,levels] of Object.entries(levelQuestionCounts)) {
  }
 }
 console.log('1,050 additional level sheets / 10,500 questions; all 21 subject/level pools checked:',levelQuestionCounts);
+
+await import('./english-regression.mjs');
