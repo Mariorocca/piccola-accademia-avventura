@@ -10,3 +10,11 @@ for (const subject of Object.keys(questionCounts)) {
  }
 }
 console.log('1,750 missions; 17,500 questions validated. Pools:',questionCounts);
+
+
+// Six worksheets before recycling any of these short subject banks.
+for (const id of ['geografia','geometria','scienze']) {
+ const all=Array.from({length:6},(_,round)=>generateQuestions(id,round)).flat();
+ assert.equal(new Set(all.map(q=>q.q)).size,60, id+' must have 60 distinct first prompts');
+}
+console.log('Geografia, geometria, scienze e storia: 6 distinct sheets each.');

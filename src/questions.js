@@ -153,7 +153,92 @@ const inglese=vocabulary.flatMap(([it,en],i)=>{const j=(i+1)%vocabulary.length,k
 const banks={matematica:math,italiano,logica:logic,geometria,geografia,scienze,inglese};
 function rng(seed) {let s=seed>>>0;return ()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296;};}
 function shuffled(array, random){const out=[...array];for(let i=out.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[out[i],out[j]]=[out[j],out[i]];}return out;}
-const decks=Object.fromEntries(Object.entries(banks).map(([id,items],i)=>{const unique=[...new Map(items.map(x=>[x.q,x])).values()];return [id,shuffled(unique,rng(11731+i*433))];}));
+// Supplementary questions are appended after the original shuffled deck so an
+// existing round or draft keeps its original question set wherever possible.
+const extraBanks={
+geografia:bank([
+ ['La biblioteca è a destra della scuola. Dove vai uscendo dalla scuola per raggiungerla?','a destra','a sinistra','all’indietro','Segui la direzione indicata.'],
+ ['L’ingresso è davanti a te e la porta è dietro di te. Per vedere la porta devi …','girarti','alzare lo sguardo','restare immobile','Pensa a qualcosa che non vedi perché è alle tue spalle.'],
+ ['Il ponte è tra la biblioteca e il porto, lungo lo stesso sentiero. Parti dalla biblioteca: cosa incontri prima del porto?','il ponte','la scuola','la grotta','Il luogo cercato è in mezzo.'],
+ ['Dal campo al cancello ci sono 3 passi, dal campo alla panchina 7. Quale posto è più vicino al campo?','cancello','panchina','sono alla stessa distanza','Confronta tre e sette.'],
+ ['Una strada sale dalla valle fino alla cima. Chi la percorre verso la cima va …','in salita','in discesa','sempre in piano','La cima è più alta della valle.'],
+ ['Un paese si trova ai piedi di una montagna. La cima è …','più in alto del paese','più in basso del paese','alla stessa altezza','I piedi della montagna sono in basso.'],
+ ['Un sentiero porta al fiume e poi al bosco. Quale luogo attraversi per primo dopo la partenza?','fiume','bosco','entrambi nello stesso momento','Leggi i due luoghi nell’ordine.'],
+ ['Il negozio è di fronte alla scuola, dall’altro lato della strada. Dove lo cerchi?','sul lato opposto','all’interno della scuola','sul tetto della scuola','Guarda dall’altra parte della strada.'],
+ ['Se una mappa ha una freccia con la lettera N, quale direzione indica?','Nord','Sud','Est','Leggi l’iniziale.'],
+ ['Sulla mappa il Nord è in alto. Quale direzione è a destra?','Est','Ovest','Sud','Immagina una rosa dei venti.'],
+ ['Sulla mappa il Nord è in alto. Quale direzione è a sinistra?','Ovest','Est','Nord','È dalla parte opposta all’Est.'],
+ ['La legenda dice che una croce verde indica una farmacia. Cosa cerchi sulla mappa?','una croce verde','un triangolo blu','un cerchio rosso','Cerca proprio il simbolo descritto dalla legenda.'],
+ ['La linea tratteggiata sulla tua mappa indica un sentiero. Per una passeggiata a piedi, cosa segui?','la linea tratteggiata','un quadrato grigio','il bordo della carta','La legenda spiega il significato dei simboli.'],
+ ['Quale cosa indica la legenda di una mappa?','il significato dei simboli','la temperatura di oggi','il nome di chi la legge','Aiuta a capire colori e segni.'],
+ ['Per disegnare la tua aula come una pianta, da dove la immagini osservando?','dall’alto','dalla porta a occhi chiusi','da sotto il pavimento','È la vista che usano spesso le mappe.'],
+ ['Quale elemento è costruito dalle persone?','strada','nuvola','montagna','Pensa a ciò che si costruisce per spostarsi.'],
+ ['Quale elemento di un paesaggio è naturale?','torrente','parcheggio','palazzo','Si forma senza bisogno di essere costruito.'],
+ ['Una pista ciclabile serve soprattutto a chi si sposta …','in bicicletta','in treno','in aereo','Il nome contiene la parola ciclo.'],
+ ['Per attraversare una montagna senza salire in cima, una strada può passare in …','una galleria','una fontana','un marciapiede','Si scava un passaggio nella roccia.'],
+ ['Quale luogo collega la terraferma alle imbarcazioni?','porto','aeroporto','stazione degli autobus','Lì le barche possono attraccare.'],
+ ['Quale zona ha di solito più edifici e strade vicine?','centro urbano','ghiacciaio','prato alpino','Pensa a una città.'],
+ ['Quale attività si svolge spesso in campagna?','coltivare ortaggi','pilotare un aereo','vendere biglietti del metrò','Serve un terreno da coltivare.'],
+ ['Un altopiano è una zona …','abbastanza piana e sopraelevata','sempre sotto il mare','fatta solo di acqua','Il nome contiene alto e piano.'],
+ ['Come si chiama una grande distesa di terra quasi piatta?','pianura','vetta','baia','Il terreno ha pochi dislivelli.'],
+ ['Come si chiama il lato inclinato di una montagna?','pendio','foce','laguna','È la parte su cui si può salire o scendere.'],
+ ['Dove scorre l’acqua di un torrente per effetto della pendenza?','verso il basso','verso la cima','sempre in un cerchio','L’acqua segue la discesa.'],
+ ['Dove si trova la riva di un lago?','sul bordo tra acqua e terra','sulla cima più alta','nel cielo sopra il lago','È il punto in cui la terra incontra l’acqua.'],
+ ['Una penisola è un pezzo di terra che …','è quasi circondato dall’acqua ma unito ad altra terra','è tutto sommerso','è completamente staccato dalla terra','A differenza di un’isola, resta un collegamento terrestre.'],
+ ['Se guardi una mappa e vuoi sapere quanto è lontano un luogo, quale elemento ti aiuta a stimarlo?','scala della mappa','titolo della canzone','orologio','Confronta la distanza disegnata con quella reale.'],
+ ['Il parco è a metà strada tra casa e scuola. Se vai da casa a scuola, puoi passare …','dal parco','dal punto di partenza dopo l’arrivo','solo attraverso un lago','A metà significa tra i due punti.']
+]),
+scienze:bank([
+ ['Quale parte del corpo sostiene il corpo e protegge molti organi?','scheletro','capelli','pelle delle labbra','È fatto di ossa.'],
+ ['Con quale organo vediamo i colori?','occhi','orecchie','naso','Usiamo il senso della vista.'],
+ ['Quale senso usiamo per capire se una pietra è liscia o ruvida?','tatto','udito','olfatto','Tocchiamo la superficie.'],
+ ['Quale abitudine aiuta a mantenere i denti puliti?','lavarli con lo spazzolino','mangiare solo dolci','non lavarli mai','Rimuove i residui di cibo.'],
+ ['Perché laviamo le mani prima di mangiare?','per togliere sporco e molti microbi','per cambiare il colore delle dita','per far crescere le unghie','Acqua e sapone aiutano a pulirle.'],
+ ['Dopo aver corso, quale parte del corpo batte più velocemente?','cuore','ginocchio','orecchio','Deve portare più sangue ai muscoli.'],
+ ['Quale animale nasce da un uovo?','gallina','cavallo','cane','È un uccello.'],
+ ['Da quale animale giovane nasce poi una farfalla adulta?','bruco','girino','pulcino','Prima si trasforma in crisalide.'],
+ ['Quale piccolo animale diventa una rana?','girino','gattino','bruco','Vive normalmente nell’acqua nelle prime fasi.'],
+ ['Quale animale ha una conchiglia che porta sul corpo?','chiocciola','passero','cavallo','Si muove molto lentamente.'],
+ ['Quale animale ha una pelliccia che lo aiuta a trattenere il calore?','volpe','trota','lucertola','È un mammifero.'],
+ ['Che cosa usa un uccello per prendere il cibo?','becco','corna','pinne','È la parte davanti alla testa.'],
+ ['Quale animale usa le pinne per spostarsi nell’acqua?','carpa','cane','aquila','È un pesce.'],
+ ['Che cosa può nascere da un seme quando trova buone condizioni?','piantina','sassolino','moneta','È l’inizio della crescita di una pianta.'],
+ ['A che cosa possono servire i fiori di una pianta?','alla formazione dei semi','a produrre neve','a far diventare le radici di metallo','Molte piante producono semi dopo la fioritura.'],
+ ['Perché una foglia secca si rompe più facilmente di una fresca?','ha perso molta acqua','è diventata una calamita','ha imparato a piegarsi','Pensa al cambiamento quando si secca.'],
+ ['Che cosa accade se metti acqua nel congelatore abbastanza a lungo?','si trasforma in ghiaccio','si trasforma in sabbia','diventa olio','Il freddo la fa solidificare.'],
+ ['Quale materiale attira normalmente una calamita?','ferro','legno','carta','Molti oggetti di questo metallo sono magnetici.'],
+ ['Quale materiale è spesso trasparente?','vetro pulito','cartone spesso','pietra','Lascia passare la luce.'],
+ ['Quale oggetto opaco produce un’ombra ben visibile davanti a una lampada?','libro opaco','aria della stanza','foglio di plastica trasparente','Serve qualcosa che non lasci passare gran parte della luce.'],
+ ['Di notte, se il cielo è sereno, possiamo spesso osservare …','stelle','arcobaleni diurni','il Sole alto','Sono punti luminosi nel cielo.'],
+ ['Un anno comprende quante stagioni, nel nostro clima?','quattro','due','sei','Primavera, estate, autunno e inverno.'],
+ ['Quale evento avviene per primo: martedì, mercoledì o giovedì della stessa settimana?','martedì','mercoledì','giovedì','Segui l’ordine dei giorni.'],
+ ['Se oggi è venerdì, che giorno era ieri?','giovedì','sabato','lunedì','Vai indietro di un giorno.'],
+ ['Quale oggetto aiuta a mettere in ordine le date di una storia?','calendario','bottiglia','forchetta','Mostra giorni, mesi e anni.'],
+ ['Il nonno mostra un suo disegno di quando aveva sette anni. Che cosa possiamo capire?','che cosa disegnava da bambino','che cosa farà domani con certezza','la misura esatta della scuola di oggi','Il disegno è una traccia del suo passato.'],
+ ['Prima che esistessero le automobili, quale mezzo poteva portare persone sulle strade?','carro trainato da cavalli','elicottero','metropolitana elettrica','Veniva spostato con la forza degli animali.'],
+ ['Quale oggetto appartiene alla storia della scrittura su carta?','penna d’oca','mouse del computer','joystick','Un tempo si intingeva nell’inchiostro.']
+]),
+geometria:bank([
+ ['Quale linea ha una parte curva?','onda','segmento diritto','lato di un quadrato','Cerca quella che si piega senza angoli.'],
+ ['Quale figura è chiusa?','un anello','una linea spezzata aperta','un arco con le estremità separate','Il bordo torna al punto di partenza.'],
+ ['Quale movimento mantiene identica la forma di un triangolo di carta?','girarlo sul tavolo','strappare un angolo','tagliarlo in due','Spostare o ruotare non cambia la forma.'],
+ ['Quale coppia di figure ha la stessa forma anche se di dimensioni diverse?','due cerchi','un triangolo e un quadrato','un rettangolo e un cerchio','La grandezza può cambiare senza cambiare il tipo di figura.'],
+ ['Quante punte ha la forma di una stella a cinque punte?','5','4','6','Conta le punte indicate nel nome.'],
+ ['Quanti diventano i lati di un quadrato se tagli un angolo con un solo taglio diritto?','5','3','4','Il taglio crea un nuovo lato tra due lati esistenti.'],
+ ['Quale figura piana ha tre lati tutti della stessa lunghezza?','triangolo equilatero','quadrato','cerchio','Ha proprio tre lati uguali.'],
+ ['Quale forma ha la faccia piatta della base di un cono gelato?','cerchio','rettangolo','triangolo','È la parte rotonda più larga.'],
+ ['Una scatola a forma di cubo ha quanti vertici?','8','6','12','Quattro angoli sopra e quattro sotto.'],
+ ['Un cubo ha quanti spigoli?','12','8','6','Conta quattro in alto, quattro in basso e quattro verticali.'],
+ ['Quale unità useresti per misurare la lunghezza di un campo da calcio?','metri','millimetri','grammi','È una lunghezza piuttosto grande.'],
+ ['Quale unità useresti per misurare lo spessore di una moneta?','millimetri','chilometri','litri','È una lunghezza molto piccola.'],
+ ['Su un righello, un segmento inizia allo 0 e finisce al 6. Quanto misura?','6 cm','0 cm','7 cm','Leggi la tacca in cui finisce.'],
+ ['Su un righello, un segmento inizia al 2 e finisce al 7. Quanto misura?','5 cm','7 cm','9 cm','Conta gli intervalli tra 2 e 7.'],
+ ['Se percorri tutti i quattro lati di un quadrato di lato 3 cm, qual è la lunghezza totale del percorso?','12 cm','9 cm','6 cm','Somma quattro volte 3.'],
+ ['Pieghi un rettangolo lungo la linea che unisce il centro di due lati opposti. Se le due metà combaciano, quella linea è …','un asse di simmetria','una circonferenza','una diagonale tra vertici','Due parti specchiate si sovrappongono.']
+])
+};
+
+const decks=Object.fromEntries(Object.entries(banks).map(([id,items],i)=>{const unique=[...new Map(items.map(x=>[x.q,x])).values()];const original=shuffled(unique,rng(11731+i*433));const seen=new Set(original.map(x=>x.q));const extra=(extraBanks[id]||[]).filter(q=>!seen.has(q.q));return [id,[...original,...shuffled([...new Map(extra.map(x=>[x.q,x])).values()],rng(32091+i*677))]];}));
 export const questionCounts=Object.fromEntries(Object.entries(decks).map(([id,items])=>[id,items.length]));
 export function generateQuestions(subject, round=0){
  const id=typeof subject==='string'?subject:subject.id;
@@ -162,3 +247,4 @@ export function generateQuestions(subject, round=0){
  const items=Array.from({length:QUESTIONS_PER_MISSION},(_,i)=>deck[(r*QUESTIONS_PER_MISSION+i)%deck.length]);
  return shuffled(items,random).map(item=>{const correct=item.a[item.ok];const a=shuffled(item.a,random);return {...item,a,ok:a.indexOf(correct)};});
 }
+
