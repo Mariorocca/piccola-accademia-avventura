@@ -72,7 +72,7 @@ function App(){
  function beginLevel(level){if(!subject||!open(subject)||!DIFFICULTIES.some(x=>x.id===level))return;finishLock.current=false;
   setData(d=>{if(validDraft(d.drafts[subject.id]))return d;
    const previous=d.attempts.filter(a=>subjectAttempt(a)===subject.id),round=previous.filter(a=>difficultyOf(a.difficulty).id===level).length;
-   const questions=generateLevelQuestions(subject.id,level,round,previous.at(-1)?.questions||[]);
+   const questions=generateLevelQuestions(subject.id,level,round,previous.at(-1)?.questions||[],previous.flatMap(a=>Array.isArray(a.questions)?a.questions:[]));
    return {...d,drafts:{...d.drafts,[subject.id]:{questions,answers:{},hints:{},index:0,difficulty:level,...(subject.id==='inglese'?{lessonIndex:0,lessonSeen:false}:{})}}};
   });go(subject.id==='inglese'?'english-lesson':'quiz');reactGuide('encourage',subject.id==='inglese'?'Guarda, ascolta e ripeti. Impariamo insieme!':'Forza, campione! Una domanda alla volta.');
  }

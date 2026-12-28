@@ -197,4 +197,252 @@ add('scienze','difficile','tempo',[
 
 push('matematica','medio',Q('numeri','Quale numero viene subito dopo 99?',100,98,90,'Conta un numero avanti.'),Q('numeri','Quante decine contiene 100?',10,9,8,'Conta gruppi di dieci fino a cento.'));
 for(let n=60;n<=95;n+=5)push('matematica','difficile',Q('quantità',`Quanti punti mancano da ${n} per arrivare a 100?`,100-n,101-n,99-n,'Conta fino a cento.'));
+// Additional original questions: breadth across six or more missions at each level.
+// Each row has one clear correct choice, two distractors and a short clue.
+function more(s,l,k,lines){
+ add(s,l,k,lines.trim().split('\n').map(line=>line.split('|')));
+}
+more('italiano','facile','lessico',`
+Quale parola indica un veicolo?|bicicletta|pera|tetto|Serve per spostarsi.
+Qual è il contrario di pieno?|vuoto|alto|rosso|Pensa a un bicchiere senza acqua.
+Quale parola fa rima con fiore?|cuore|gatto|cielo|Ascolta il suono finale.
+Quale parola indica una parte del corpo?|gomito|tavolo|casa|Pensa al braccio.
+Qual è il contrario di lento?|veloce|piccolo|morbido|Pensa a chi corre.
+Quale parola indica un indumento?|giacca|piatto|libro|La indossi.
+`);
+more('italiano','medio','lettura',`
+«Nina chiude il rubinetto dopo essersi lavata le mani.» Cosa fa alla fine?|chiude il rubinetto|apre la finestra|si asciuga i capelli|Cerca l’azione dopo il lavaggio.
+«Il gatto si nasconde quando sente un rumore forte.» Quando si nasconde?|quando sente un rumore forte|quando mangia|quando dorme|Cerca quando.
+«In cucina ci sono una pera e due mele.» Quante mele ci sono?|due|una|tre|Conta soltanto le mele.
+«Tom mette il quaderno accanto al dizionario.» Dove lo mette?|accanto al dizionario|sotto il letto|nel frigorifero|Cerca la posizione.
+«Mia porta un fiore alla maestra.» A chi lo porta?|alla maestra|al papà|al vicino|Cerca a chi.
+«Sofia sceglie un libro corto perché ha poco tempo.» Perché?|ha poco tempo|vuole dormire|non sa leggere|Cerca la causa dopo perché.
+`);
+more('italiano','difficile','comprensione',`
+«Ethan sbaglia il tiro. Il compagno gli dice di riprovare.» Come lo aiuta?|lo incoraggia|gli nasconde la palla|gli chiede di smettere|Pensa alle parole del compagno.
+«Lia prepara due bicchieri. Arriva un altro amico, così ne prende un terzo.» Perché?|è arrivato un altro amico|ha perso un bicchiere|ha fame|Collega le due frasi.
+«Il vento ha fatto cadere le foglie. Nina le raccoglie.» Che cosa raccoglie?|le foglie|le nuvole|i rami ancora sull’albero|Cerca a cosa si riferisce le.
+«Il treno sta per partire. Paolo sale subito.» Perché si affretta?|per non perdere il treno|perché il treno è già lontano|perché vuole scendere|Leggi la prima frase.
+«La nonna racconta una storia. Il nipote le fa una domanda.» A chi fa la domanda?|alla nonna|al cane|alla maestra|Collega le alla persona.
+«Il sole tramonta. La famiglia accende una lampada.» Perché accende la lampada?|per avere luce|per scaldare l’acqua|per fare una foto al sole|Pensa a cosa succede quando cala il sole.
+«La scatola era troppo pesante per Leo. Sara lo aiuta a portarla.» Che cosa portano?|la scatola|il banco|lo zaino di Sara|La parola la indica la scatola.
+«Mia trova un riccio nel prato. Lo osserva senza toccarlo.» Che cosa osserva?|il riccio|la sedia|il laghetto|Lo riprende il riccio.
+«La partita comincia alle tre. Ethan arriva prima e si allena.» Che cosa fa prima della partita?|si allena|torna a casa|finisce la partita|Segui l’ordine.
+«Il pane è finito. Luca va al negozio.» Che cosa potrebbe comprare?|pane|un quaderno|una palla|Collega il bisogno al negozio.
+`);
+more('italiano','difficile','frasi',`
+Completa: Le rondini ___ in cielo.|volano|vola|volate|Sono più di una.
+Completa: I fiori sono ___.|gialli|gialla|gialle|Fiori è maschile plurale.
+Quale frase ha senso?|La pioggia bagna il prato.|Il prato beve la scarpa.|La pioggia legge un libro.|Immagina la scena reale.
+Quale frase esprime una richiesta gentile?|Mi presti la matita, per favore?|La matita è rossa.|Ho perso la matita ieri.|Cerca una domanda cortese.
+Completa: Il pesce ___ nell’acqua.|nuota|nuotano|nuotate|Il pesce è uno solo.
+Quale frase ha le parole nell’ordine corretto?|La maestra apre la porta.|Maestra porta la apre la.|Apre la la maestra porta.|Chi fa l’azione?
+Completa: Le scarpe sono ___.|nuove|nuovo|nuovi|Scarpe è femminile plurale.
+Quale frase indica un fatto presente?|Adesso sto leggendo.|Ieri ho letto.|Domani leggerò.|Cerca adesso.
+Completa: Il vento ___ le foglie.|sposta|spostano|spostate|Il vento è uno.
+Quale frase è una domanda sul luogo?|Dove hai messo il libro?|Quando parti?|Che cosa mangi?|Dove chiede un luogo.
+`);
+more('italiano','difficile','ortografia',`
+Completa: Il ca__anello suona.|mp|np|mb|Prima di P usa M.
+Completa: La ta__a è sulla tavola.|zz|z|ss|Ascolta il suono lungo di tazza.
+Quale frase è scritta bene?|La bicicletta è nuova.|la bicicletta è nuova.|La bicicleta è nuova.|Controlla maiuscola, doppia e punto.
+Quale parola indica il frutto ed è scritta correttamente?|ciliegia|cilieggia|cilliegia|Ascolta le sillabe.
+Completa: La nonna cuoce gli spa__etti.|gh|g|gg|Prima di E serve GH per il suono duro.
+Quale frase ha la punteggiatura corretta?|Che bel gol!|Che bel gol?|Che. bel gol|Esprime entusiasmo.
+Come si scrive l’oggetto con cui tagli la carta?|forbici|forbbici|forbichi|Pronuncia lentamente.
+Quale parola è scritta correttamente?|scatola|scattola|schatola|Ascolta una sola T.
+Completa: Il __igno nuota nel lago.|c|ch|k|Pensa alla parola cigno.
+Quale frase separa tutte le parole?|Il sole scalda il mare.|Ilsole scalda il mare.|Il sole scaldail mare.|Osserva gli spazi.
+`);
+more('geometria','facile','forme',`
+Quale forma ricorda una fetta triangolare di pizza?|triangolo|cerchio|quadrato|Ha tre lati.
+Quale forma ricorda un orologio rotondo?|cerchio|rettangolo|triangolo|Non ha angoli.
+Quanti vertici ha un quadrato?|4|3|5|Conta gli angoli.
+Quanti lati dritti ha un rettangolo?|4|2|3|Conta i suoi bordi.
+Quale oggetto ha una forma simile a una sfera?|pallone|libro|foglio|Pensa a una palla.
+Quale forma ha un cartello triangolare?|triangolo|cerchio|quadrato|Osserva i tre lati.
+Quale oggetto può rotolare come una palla?|arancia|quaderno|mattone|Pensa a una forma rotonda.
+Quale forma ha un quadratino di carta?|quadrato|cerchio|triangolo|Quattro lati uguali.
+`);
+more('geometria','medio','forme',`
+Quale figura ha tre angoli e tre lati?|triangolo|quadrato|cerchio|Conta gli angoli.
+Quale oggetto ricorda un cubo?|dado|pallone|foglio|Ha facce quadrate.
+Quale figura può avere due lati lunghi uguali e due corti uguali?|rettangolo|cerchio|triangolo|Pensa a una porta.
+Quale oggetto ha una faccia circolare piatta?|lattina|pallone|quaderno|Guarda la base.
+Quale figura ha esattamente quattro angoli retti e tutti i lati uguali?|quadrato|triangolo|cerchio|Pensa a un quadretto.
+Quale figura non ha nessun lato dritto?|cerchio|quadrato|rettangolo|Il bordo è curvo.
+Quale oggetto assomiglia a una scatola rettangolare?|scatola di scarpe|arancia|pallina|Ha facce piatte.
+Quale coppia di forme ha quattro angoli ciascuna?|quadrato e rettangolo|cerchio e triangolo|triangolo e cerchio|Conta gli angoli.
+`);
+more('geometria','difficile','forme',`
+Affianco due quadrati uguali senza sovrapporli, lungo un lato intero. Che forma ottengo?|rettangolo|cerchio|triangolo|Immagina due quadretti vicini.
+Taglio un rettangolo lungo una diagonale da angolo ad angolo. Che figure ottengo?|due triangoli|due cerchi|due quadrati|La linea unisce angoli opposti.
+Ruoto un quadrato senza deformarlo. Che cosa resta uguale?|la lunghezza dei lati|la posizione nel foglio|il colore del foglio cambia|Ruotare non cambia la forma.
+Per coprire un tavolo rotondo con un pezzo della stessa forma, quale scegli?|cerchio|triangolo|rettangolo lungo|Confronta i bordi.
+Una scatola a cubo viene girata. Quale forma hanno ancora le facce?|quadrata|circolare|triangolare|Girare non modifica una faccia.
+Quale oggetto lascia un’impronta a cerchio se appoggi la base su carta?|un bicchiere a base tonda|una scatola quadrata|un libro rettangolare|Pensa alla forma della base.
+Quale figura ha un angolo in meno di un quadrato?|triangolo|rettangolo|cerchio|Quattro meno uno.
+Un quadrato disegnato su carta viene ingrandito mantenendo la forma. Che cosa resta vero?|ha quattro lati uguali|ha tre lati|non ha angoli|La forma non cambia.
+`);
+for(let n=3;n<=12;n++){
+ push('geometria','facile',Q('misure',`Due strisce misurano ${n} e ${n+2} cm. Quale è più corta?`,`${n} cm`,`${n+2} cm`,'hanno la stessa lunghezza','Confronta le due misure.'));
+ push('geometria','medio',num('misure',`Una matita va dalla tacca ${n} alla tacca ${n+4+n%6} del righello. Quanto è lunga in centimetri?`,4+n%6,'Conta gli intervalli fra le tacche.'));
+ push('geometria','difficile',num('misure',`Hai un nastro di ${n+8+n%7} cm. Ne usi ${n} cm. Quanti centimetri restano?`,8+n%7,'Togli il pezzo usato dalla lunghezza.'));
+}
+const directions=[['↑','→','in alto a destra','in basso a destra','in alto a sinistra'],['↑','←','in alto a sinistra','in basso a sinistra','in alto a destra'],['↓','→','in basso a destra','in alto a destra','in basso a sinistra'],['↓','←','in basso a sinistra','in alto a sinistra','in basso a destra']];
+for(const [a,b,ok,w1,w2] of directions) {
+ push('geometria','medio',Q('spazio',`Su una griglia parti dal centro e fai ${b} poi ${a}. Dove arrivi?`,ok,w1,w2,'Segui le frecce dal punto iniziale.'));
+ push('geometria','difficile',Q('spazio',`Dal centro della griglia fai ${b} ${a} ${b}. In quale zona arrivi?`,ok,w1,w2,'Segui tutti e tre i passi.'));
+}
+more('geometria','difficile','spazio',`
+Sulla griglia fai due passi a destra e uno a sinistra. Dove sei rispetto alla partenza?|un passo a destra|un passo a sinistra|nello stesso punto|Due avanti, uno indietro.
+Su una griglia sali di tre caselle e scendi di due. Dove sei rispetto alla partenza?|una casella sopra|una casella sotto|nella stessa casella|Conta la differenza.
+Il libro è sopra la scatola e la scatola è sopra il tavolo. Dove si trova il libro rispetto al tavolo?|sopra|sotto|dentro|Immagina i tre oggetti impilati.
+`);
+more('geografia','facile','luoghi',`
+Dove puoi consultare tanti libri senza comprarli?|biblioteca|stazione|campo da calcio|Pensa agli scaffali.
+Dove puoi vedere i pesci nuotare all’aperto?|lago|palestra|parcheggio|Cerca l’acqua.
+Dove si aspetta un autobus?|fermata|biblioteca|classe|Pensa al cartello della linea.
+Dove puoi spedire una lettera?|ufficio postale|stadio|piscina|Pensa alla posta.
+Dove si gioca spesso una partita di calcio?|campo sportivo|supermercato|museo|Cerca le porte.
+Dove si comprano normalmente pane e frutta?|negozio alimentare|bosco|stazione|Pensa alla spesa.
+Dove si può vedere un quadro in mostra?|museo|distributore|parco giochi|Pensa all’arte.
+Dove si può attraversare un fiume senza bagnarsi?|ponte|prato|galleria sotto una montagna|Cerca una costruzione sopra l’acqua.
+Dove puoi prendere in prestito un libro?|biblioteca|panetteria|officina|Cerca i libri.
+Dove si trova di solito una pista con le corsie per correre?|impianto sportivo|biblioteca|ufficio postale|Pensa all’atletica.
+`);
+more('geografia','facile','paesaggio',`
+Quale elemento ha acqua che scorre naturalmente?|torrente|marciapiede|strada|Pensa al corso d’acqua.
+Quale elemento è costruito dalle persone?|ponte|roccia|nuvola|Serve ad attraversare.
+Quale elemento è naturale?|bosco|garage|panchina|Ci crescono alberi.
+Quale luogo ha spesso tante case vicine?|centro abitato|cima rocciosa|lago|Pensa a dove vivono molte persone.
+Dove trovi di solito molta sabbia vicino all’acqua?|spiaggia|biblioteca|galleria|Immagina la riva.
+Quale elemento è costruito per illuminare la strada?|lampione|sole|stella|Lo installano le persone.
+Quale elemento naturale può essere coperto di neve in inverno?|montagna|semaforo|parcheggio sotterraneo|Pensa alle cime.
+Quale elemento appartiene a un parco giochi costruito?|scivolo|nuvola|torrente|Serve per giocare.
+Dove c’è più spazio per un sentiero tra gli alberi?|bosco|aula|ascensore|Pensa agli alberi.
+Quale ambiente è ricco di acqua?|lago|piazza asfaltata|garage|Osserva il paesaggio.
+`);
+const mapObjects=[['🏠','casa'],['🌳','albero'],['🏫','scuola'],['📚','biblioteca'],['⛲','fontana'],['🌉','ponte'],['🚏','fermata'],['🏟️','campo'],['🚉','stazione'],['⚓','porto'],['🏪','negozio'],['🛝','parco giochi']];
+for(let i=0;i<12;i++){
+ const [a,b,c,d]=[mapObjects[i],mapObjects[(i+1)%12],mapObjects[(i+4)%12],mapObjects[(i+7)%12]];
+ push('geografia','facile',Q('orientamento',`Da sinistra a destra: ${a[0]} ${a[1]}, ${b[0]} ${b[1]}, ${c[0]} ${c[1]}. Che cosa è a destra di tutto?`,c[1],a[1],b[1],'Guarda l’ultimo luogo.'));
+ push('geografia','medio',Q('percorsi',`Percorso: ${a[1]} → ${b[1]} → ${c[1]} → ${d[1]}. Quale luogo incontri per secondo dopo la partenza?`,c[1],b[1],d[1],'Conta le tappe dopo la partenza.'));
+ push('geografia','medio',Q('mappa',`Mappa: ${a[0]} = ${a[1]}, ${b[0]} = ${b[1]}, ${c[0]} = ${c[1]}. Che luogo indica ${b[0]}?`,b[1],a[1],c[1],'Abbina il simbolo alla parola.'));
+ push('geografia','difficile',Q('percorsi',`Sentiero: ${a[1]} → ${b[1]} → ${c[1]} → ${d[1]}. Parti dall’ultimo luogo e torni indietro di due tappe. Dove arrivi?`,b[1],a[1],c[1],'Segui il sentiero al contrario per due tappe.'));
+ push('geografia','difficile',Q('mappa',`Legenda: ${a[0]} = ${a[1]}, ${b[0]} = ${b[1]}, ${c[0]} = ${c[1]}. Vuoi raggiungere prima «${c[1]}», poi «${a[1]}». Quali simboli segui in ordine?`,`${c[0]} → ${a[0]}`,`${a[0]} → ${c[0]}`,`${b[0]} → ${c[0]}`,'Abbina entrambi i luoghi rispettando l’ordine.'));
+}
+for(let n=3;n<=10;n++){
+ push('geografia','medio',Q('orientamento',`Dalla fontana alla scuola ci sono ${n+5} passi, alla casa ${n}. Quale luogo è più lontano dalla fontana?`,'scuola','casa','stessa distanza','Confronta le distanze.'));
+ push('geografia','difficile',Q('orientamento',`Al parco puoi arrivare dal ponte con ${n+3} passi o dalla piazza con ${n} passi. Da quale punto fai meno passi per arrivare al parco?`,'piazza','ponte','uguale','Confronta i due percorsi.'));
+}
+more('scienze','facile','natura',`
+Quale animale normalmente vive in acqua e respira con le branchie?|trota|gatto|rondine|Pensa a chi nuota sempre.
+Che cosa cade spesso dal cielo in inverno quando fa molto freddo?|neve|foglie di carta|sabbia|È bianca e fredda.
+Quale parte della pianta cresce nel terreno?|radice|foglia|fiore|Assorbe acqua dal suolo.
+Quale animale ha sei zampe?|formica|cane|uccello|Pensa a un insetto.
+Cosa può nascere da un seme di fagiolo?|pianta di fagiolo|sasso|piuma|Pensa alla crescita.
+Quale animale fa un nido sugli alberi?|merlo|cane|cavallo|Ha le ali.
+Quale cosa non è vivente?|sasso|albero|farfalla|Non cresce come un organismo.
+Quale animale è coperto di penne?|passero|coniglio|gatto|Pensa a un uccello.
+Che cosa si forma nel cielo dopo pioggia e sole?|arcobaleno|neve sempre|luna piena sempre|Ha tanti colori.
+Che cosa aiuta una pianta a crescere?|acqua e luce|solo sabbia asciutta|solo plastica|Pensa a ciò che serve alle piante.
+`);
+more('scienze','facile','corpo',`
+Con quale parte del corpo annusi un fiore?|naso|gomito|piede|Pensa all’olfatto.
+Con quale parte del corpo mastichi?|denti|orecchie|ginocchia|Sono in bocca.
+Con quale parte del corpo senti le voci?|orecchie|dita|gomiti|Pensa all’udito.
+Che cosa proteggi con un casco da bici?|testa|mani|ginocchia|Il casco si mette sulla testa.
+Che cosa fai quando hai sete?|bevi acqua|mangi carta|dormi in piedi|Pensa a una bevanda.
+Cosa usi per lavarti le mani?|acqua e sapone|colla|terra|Aiuta a pulire.
+Quale parte del corpo pieghi quando ti siedi?|ginocchia|orecchie|capelli|Pensa alle gambe.
+Quale azione aiuta a riposare il corpo?|dormire|correre tutta la notte|saltare senza sosta|Pensa alla notte.
+Con quale parte del corpo senti se una cosa è morbida?|pelle delle mani|orecchie|occhi chiusi senza toccare|Pensa al tatto.
+Che cosa ti aiuta a proteggerti dal freddo?|un cappotto|un ventilatore acceso|un ghiacciolo|Pensa ai vestiti invernali.
+`);
+more('scienze','facile','tempo',`
+Quale momento viene dopo la mattina?|pomeriggio|notte precedente|alba precedente|Segui la giornata.
+Quale stagione arriva dopo l’inverno?|primavera|autunno|estate|Pensa ai fiori.
+In quale stagione di solito cadono molte foglie?|autunno|primavera|estate|Pensa agli alberi.
+Che cosa usi per vedere i giorni del mese?|calendario|bilancia|righello|Contiene date.
+Quale momento è già accaduto?|ieri|domani|dopodomani|È nel passato.
+Che cosa aiuta a ricordare un evento passato?|una foto dell’evento|un foglio vuoto|un numero casuale|Mostra qualcosa che è successo.
+Chi di solito è più anziano fra questi familiari?|nonno|neonato|bambino di sette anni|Pensa alle età.
+Quale giorno viene prima di venerdì?|giovedì|sabato|domenica|Conta i giorni.
+Quando si vede spesso il sole alto?|di giorno|nel cuore della notte|quando si dorme al buio|Pensa alla luce.
+Che cosa viene prima di diventare adulto?|essere bambino|diventare nonno|tornare neonato dopo essere adulto|Pensa alla crescita.
+`);
+more('scienze','medio','natura',`
+Un cubetto di ghiaccio è lasciato al caldo. Cosa diventa?|acqua liquida|sabbia|metallo|Il ghiaccio si scioglie.
+Quale materiale lascia passare la maggior parte della luce?|vetro trasparente|legno spesso|cartone opaco|Puoi vedere attraverso.
+Una pianta è appassita e il terreno è secco. Di cosa potrebbe avere bisogno?|acqua|vernice|sale grosso|Controlla il terreno.
+Quale animale va cercato in un ambiente con acqua dolce?|trota|gallina|pecora|Cerca il fiume o lago.
+Dopo la pioggia, una pozzanghera al sole diventa più piccola. Perché?|parte dell’acqua evapora|l’acqua diventa sasso|la terra diventa vetro|Pensa al calore.
+Quale materiale è adatto a un asciugamano?|tessuto assorbente|vetro|metallo liscio|Deve assorbire acqua.
+Quale di questi oggetti è attirato da una calamita comune?|graffetta di ferro|matita di legno|pallina di carta|Pensa al ferro.
+Quale organismo produce nuove foglie crescendo?|pianta|sasso|scarpa|Pensa agli esseri viventi.
+Perché una lampada può creare un’ombra dietro una scatola?|la scatola blocca la luce|la luce è fatta di legno|la scatola si illumina da sola|La luce non passa attraverso la scatola.
+Come cambia il terreno quando piove a lungo?|si bagna|si trasforma in vetro|diventa sempre caldo|Immagina il fango.
+`);
+more('scienze','medio','corpo',`
+Perché è utile lavare le mani prima di mangiare?|per rimuovere sporco e molti microbi|per cambiare il colore degli occhi|per crescere subito|Pensa alla pulizia.
+Dopo una corsa respiri più velocemente. Che cosa serve di più al corpo?|aria|sabbia|fogli di carta|Pensa alla respirazione.
+Se senti un rumore molto forte vicino, cosa protegge le orecchie?|allontanarti dal rumore|avvicinarti ancora|urlare più forte|Riduci il rumore che arriva.
+Perché è utile bere durante una lunga attività sportiva?|per reintegrare l’acqua persa|per non usare più i muscoli|per imparare una lingua|Pensa al sudore.
+Per vedere meglio una pagina buia, che cosa puoi fare?|accendere una lampada|coprire gli occhi|chiudere il libro e indovinare|Serve luce.
+Quale abitudine aiuta a mantenere i denti puliti?|lavarli regolarmente|mangiare solo caramelle|non bere mai acqua|Pensa allo spazzolino.
+Perché in bicicletta serve un casco adatto?|protegge la testa in caso di caduta|fa diventare più veloce|protegge le scarpe|Pensa a dove lo indossi.
+Quando fa caldo e sudi molto, cosa è utile fare?|bere acqua e riposare all’ombra|mettere molti cappotti|correre senza bere|Pensa a rinfrescarti.
+Se la pagina è troppo vicina e non la vedi bene, cosa puoi provare?|allontanarla un poco|chiudere gli occhi|coprirla con la mano|Pensa alla distanza.
+Dopo aver giocato nel fango, cosa fai prima della merenda?|lavi le mani|metti il fango nel panino|tocchi tutti i piatti con le mani sporche|Pensa alla pulizia.
+`);
+more('scienze','medio','tempo',`
+Per ricordare la data di una festa, quale strumento è utile?|calendario|termometro|righello|Cerca i giorni del mese.
+Cosa avviene prima: seminare o raccogliere i frutti della stessa pianta?|seminare|raccogliere|sempre contemporaneamente|Segui la crescita.
+Vedi una vecchia foto della scuola. Cosa può mostrarti?|come appariva in passato|cosa succederà domani|il voto di tutti gli studenti|È una traccia del passato.
+Un bambino impara prima ad andare in bici con aiuto e poi da solo. Cosa è successo?|ha imparato una nuova abilità|il tempo si è fermato|è diventato più piccolo|Pensa a cosa ha imparato.
+Il gioco comincia al mattino e finisce nel pomeriggio. Quando inizia?|al mattino|la notte seguente|nel pomeriggio|Leggi l’inizio.
+Quale evento ha luogo nel futuro?|la gita di domani|la cena di ieri|il compleanno dell’anno scorso|Non è ancora accaduto.
+Se oggi è lunedì, quando era domenica?|ieri|domani|tra due giorni|Torna indietro di un giorno.
+Quale stagione viene prima dell’autunno?|estate|inverno|primavera|Pensa all’ordine delle stagioni.
+Per sapere come era una strada tanti anni fa, cosa può aiutare?|una foto d’epoca della strada|un cartone nuovo vuoto|il meteo di domani|Cerca una testimonianza.
+Per preparare il succo, prima lavi la frutta e poi la spremi. Quale azione avviene dopo?|spremere la frutta|lavare la frutta|comprare la bottiglia il giorno dopo|Segui l’ordine.
+`);
+more('scienze','difficile','osservazione',`
+Due piantine uguali ricevono la stessa acqua; una è alla luce, l’altra al buio. Che cosa hai cambiato?|la luce|la quantità d’acqua|il tipo di pianta|Cerca l’unica differenza.
+Due cubetti di ghiaccio uguali: uno al sole, uno all’ombra più fresca. Quale dovrebbe sciogliersi più in fretta?|quello al sole|quello all’ombra più fresca|nessuno può sciogliersi|Pensa al calore.
+Un cucchiaio di metallo e uno di legno restano in acqua tiepida. Cosa puoi confrontare?|come si scaldano i manici|quale pianta crescerà|quale pesa sulla Luna|Osserva gli oggetti nello stesso ambiente.
+Vuoi confrontare due carta assorbenti. Come fai una prova equa?|usi la stessa quantità d’acqua su pezzi della stessa grandezza|usi quantità completamente diverse|ne bagni solo una|Cambia soltanto il tipo di carta.
+Una scatola fa un’ombra. Sposti la lampada. Cosa puoi osservare?|come cambia la posizione dell’ombra|se la scatola diventa un animale|se cambia la stagione|La direzione della luce conta.
+Una graffetta di ferro si avvicina alla calamita, una di plastica no. Che cosa puoi concludere?|la calamita attira la graffetta di ferro|tutta la plastica è attirata|nessun materiale è attirato|Confronta ciò che hai osservato.
+Per sapere se un foglio lascia passare luce, quale prova fai?|metti una lampada dietro e osservi la luce dall’altro lato|ascolti il foglio|lo pesi soltanto|Devi osservare la luce.
+Un seme non è ancora spuntato. Per seguire la crescita cosa puoi fare?|osservarlo ogni giorno e annotare i cambiamenti|osservarlo una sola volta e inventare il resto|toglierlo dal terreno ogni ora|Raccogli osservazioni nel tempo.
+Due bottiglie identiche contengono acqua, una è al sole e una in un luogo fresco. Che cosa puoi confrontare dopo un po’?|la temperatura dell’acqua|il colore del cielo di ieri|il numero di animali nel bosco|Pensa all’effetto del calore.
+Le foglie di un albero cambiano colore mentre passano le settimane. Come documenti il cambiamento?|scatti foto allo stesso albero in giorni diversi|cambi albero ogni giorno senza annotare nulla|usi soltanto una foto di una strada|Segui lo stesso albero.
+`);
+more('scienze','difficile','corpo',`
+Dopo aver corso Ethan respira più velocemente; da seduto il respiro rallenta. Quale attività richiede più sforzo?|correre|stare seduto tranquillo|entrambe sempre uguali|Confronta il respiro.
+Un bambino vede un oggetto e poi lo tocca a occhi chiusi. Quali sensi ha usato?|vista e tatto|olfatto e gusto soltanto|udito e gusto soltanto|Pensa agli occhi e alle mani.
+Marta ha le mani sporche di terra e vuole preparare pane. Che azione deve venire prima?|lavarsi bene le mani|toccare prima il pane|mettere terra nel pane|Pensa all’igiene.
+Un amico sente freddo anche con la giacca aperta. Quale scelta può aiutarlo?|chiudere la giacca|togliere i vestiti|bagnare i vestiti|Pensa a trattenere calore.
+Se vuoi riconoscere una mela rossa e una verde senza toccarle, quale senso è utile?|vista|gusto|udito|Pensa al colore.
+Due amici fanno sport al sole e stanno sudando. Quale pausa è utile?|bere acqua all’ombra|continuare senza mai fermarsi|coprirsi con un cappotto|Pensa a caldo e sudore.
+Senti odore di pane ma non lo vedi. Quale senso ti ha dato l’informazione?|olfatto|vista|tatto|Pensa al naso.
+Una mela è croccante e una banana morbida. Quale azione può aiutarti a notare la differenza?|toccarle e assaggiarle con cura|guardare soltanto un orologio|ascoltare una canzone|Pensa alla consistenza.
+Un compagno ha bisogno di riposo dopo una corsa. Che cosa puoi fare?|dargli tempo per riposare e bere|spingerlo a correre subito ancora|nascondergli l’acqua|Pensa al recupero.
+Per leggere in sicurezza prima di dormire, quale scelta è sensata?|usare una luce adatta e poi riposare|leggere senza luce|restare svegli tutta la notte ogni giorno|Pensa a vista e riposo.
+`);
+more('scienze','difficile','tempo',`
+Una foto è del primo giorno di scuola, una della festa di fine anno. Quale è precedente?|primo giorno di scuola|festa di fine anno|non esiste un ordine|Pensa all’anno scolastico.
+Vuoi capire come un quartiere è cambiato. Quale confronto è più utile?|due mappe dello stesso quartiere di anni diversi|una mappa e un disegno di un luogo diverso|due foto senza luogo né data|Confronta lo stesso posto.
+Hai una foto di una pianta con gemme e una con frutti maturi. Quale fase viene prima?|gemme|frutti maturi|crescita conclusa prima delle gemme|Segui il ciclo della pianta.
+Una persona racconta che da bambina andava a scuola a piedi. Che tipo di informazione è?|un racconto del passato|una misura di lunghezza|una previsione meteo|Ricorda qualcosa della sua infanzia.
+Ethan semina il lunedì, annaffia il martedì e vede un germoglio il venerdì. Qual è l’ultimo evento?|vede il germoglio|semina|annaffia il martedì|Ordina i giorni.
+Una foto della piazza mostra case già esistenti e un terreno senza parco. Oggi c’è un parco. Che cosa è cambiato?|è stato aggiunto il parco|sono sparite tutte le case per forza|la piazza non è mai esistita|Confronta le due informazioni.
+Una festa è sabato e oggi è giovedì. Quanti giorni mancano?|2|1|3|Conta venerdì e sabato.
+Prima impari a leggere parole, poi frasi brevi e infine una storia. Cosa viene dopo le parole?|frasi brevi|la storia prima delle frasi|non c’è nulla dopo|Segui l’ordine indicato.
+Per ricostruire una giornata di scuola quale prova è utile?|un diario scritto quel giorno|una pietra senza informazioni|il menù di domani|Cerca una traccia della giornata.
+Oggi il ponte è aperto; ieri era chiuso per lavori. Che cosa è successo tra ieri e oggi?|il ponte è stato riaperto|il ponte è sempre stato chiuso|oggi è ieri|Confronta prima e dopo.
+`);
+
 export const grade2Banks=Object.fromEntries(Object.entries(grade2).map(([id,levels])=>[id,Object.fromEntries(Object.entries(levels).map(([l,items])=>[l,[...new Map(items.map(q=>[q.q,q])).values()]]))]));

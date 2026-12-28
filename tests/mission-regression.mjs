@@ -12,12 +12,12 @@ for (const subject of Object.keys(questionCounts)) {
 console.log('1,750 missions; 17,500 questions validated. Pools:',questionCounts);
 
 
-// Six worksheets before recycling any of these short subject banks.
+// Legacy engine safety check; active grade-2 engine is covered in grade2-regression.mjs.
 for (const id of ['geografia','geometria','scienze']) {
  const all=Array.from({length:6},(_,round)=>generateQuestions(id,round)).flat();
  assert.equal(new Set(all.map(q=>q.q)).size,60, id+' must have 60 distinct first prompts');
 }
-console.log('Geografia, geometria, scienze e storia: 6 distinct sheets each.');
+console.log('Legacy engine: 6 distinct sheets in Geografia, Geometria and Scienze.');
 
 for (const [subject,levels] of Object.entries(levelQuestionCounts)) {
  for (const level of DIFFICULTIES) {

@@ -59,5 +59,23 @@ try{
  await fresh.getByText('Backup ripristinato.',{exact:true}).waitFor();const restored=await fresh.evaluate(()=>JSON.parse(localStorage.getItem('piccola-accademia-v1')));assert.equal(restored.attempts.length,21);assert.equal(restored.parentPin,'8675');
  fresh.once('dialog',d=>d.accept());await fresh.getByRole('button',{name:'Azzera i progressi',exact:true}).click();assert.equal(await fresh.locator('.map-place:not(.locked)').count(),2);assert.equal((await fresh.evaluate(()=>JSON.parse(localStorage.getItem('piccola-accademia-v1')))).attempts.length,0);
  assert.equal(await fresh.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);
+ // Exercise the production UI's actual history input, after a clean reset.
+ const tap=t=>fresh.getByRole('button',{name:t,exact:true}).click();
+ const read=()=>fresh.evaluate(()=>JSON.parse(localStorage.getItem('piccola-accademia-v1')));
+ const seen=new Set();
+ for(let round=0;round<6;round++){
+  await tap('Biblioteca Incantata');await fresh.locator('.level-card.facile').click();
+  const draft=(await read()).drafts.italiano;
+  assert.equal(draft.questions.length,10);
+  for(const q of draft.questions){assert.ok(!seen.has(q.q),'UI repeated a prompt before exhausting the bank');seen.add(q.q);}
+  for(let i=0;i<10;i++){await fresh.locator('.answer').nth(draft.questions[i].ok).click();await tap(i===9?'Termina missione ✨':'Avanti →');}
+  await tap('Torna all’arcipelago');
+ }
+ assert.equal(seen.size,60);
+ await tap('Biblioteca Incantata');await fresh.locator('.level-card.medio').click();
+ const next=(await read()).drafts.italiano.questions;
+ assert.ok(next.every(q=>!seen.has(q.q)),'UI ignored earlier level history');
+ console.log('PASS: six successive fresh Italian worksheets through the actual UI, then change level without repeats.');
+
  console.log('PASS: all 21 combinations, 210 questions, threshold and stars/points, unlock, trophy, solution colors, drafts, parent diary, export/import/reset, MP3 playback, no guide voice, phone layout.');
 }finally{await browser.close()}

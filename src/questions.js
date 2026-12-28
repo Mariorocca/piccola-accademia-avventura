@@ -341,29 +341,48 @@ const levelDecks=Object.fromEntries(Object.entries(levelBanks).map(([id,levels],
 export const levelQuestionCounts=Object.fromEntries(Object.entries(levelDecks).map(([id,levels])=>[id,Object.fromEntries(Object.entries(levels).map(([l,q])=>[l,q.length]))]));
 for(const [subject,levels] of Object.entries(grade2Banks))for(const [level,items] of Object.entries(levels))levelQuestionCounts[subject][level]=items.length;
 for(const level of DIFFICULTIES)levelQuestionCounts.inglese[level.id]=ENGLISH_LEVEL_COUNT;
-function grade2Mission(id,level,round,previous){
+// Use the complete subject history, not just the latest worksheet. Recycle only
+// when the unused pool cannot fill the sheet, choosing the oldest prompts first.
+function grade2Mission(id,level,round,previous,history){
  const deck=grade2Banks[id]?.[level];if(!deck)throw Error('Materia non riconosciuta');
- const r=Math.max(0,Math.trunc(Number(round)||0)),excluded=new Set(previous.map(q=>typeof q==='string'?q:q.q));
- const kinds=[...new Set(deck.map(q=>q.kind))],items=[],used=new Set();
+ const r=Math.max(0,Math.trunc(Number(round)||0));
+ const prompt=q=>typeof q==='string'?q:q?.q;
+ const excluded=new Set(previous.map(prompt)),lastSeen=new Map();
+ for(const [index,q] of history.entries())if(prompt(q))lastSeen.set(prompt(q),index);
  const seed=45613+id.charCodeAt(0)*421+level.length*733;
- for(let j=0;j<kinds.length;j++){
-  const pool=shuffled(deck.filter(q=>q.kind===kinds[j]),rng(seed+j*113));
-  const quota=Math.floor(QUESTIONS_PER_MISSION/kinds.length)+(j<QUESTIONS_PER_MISSION%kinds.length?1:0);
-  let n=0;for(let k=0;k<pool.length&&n<quota;k++){
-   const q=pool[(r*quota+k)%pool.length];if(excluded.has(q.q)||used.has(q.q))continue;items.push(q);used.add(q.q);n++;
-  }
- }
- if(items.length<QUESTIONS_PER_MISSION){
-  const remaining=shuffled(deck.filter(q=>!excluded.has(q.q)&&!used.has(q.q)),rng(seed+r*17));items.push(...remaining.slice(0,QUESTIONS_PER_MISSION-items.length));
- }
- if(items.length!==QUESTIONS_PER_MISSION)throw Error('Scheda incompleta');
  const random=rng(seed+r*541);
+ const pool=shuffled(deck.filter(q=>!excluded.has(q.q)),random);
+ const items=[],used=new Set(),counts=new Map();
+ const age=q=>lastSeen.has(q.q)?lastSeen.get(q.q):-1;
+ // Spread the skills proportionally to available unseen prompts so small skill
+ // buckets don't run out prematurely. Keep an unseen prompt ahead of any repeat.
+ while(items.length<QUESTIONS_PER_MISSION){
+  const available=pool.filter(q=>!used.has(q.q));
+  const fresh=available.filter(q=>!lastSeen.has(q.q));
+  const candidates=fresh.length?fresh:available;
+  if(!candidates.length)throw Error('Scheda incompleta');
+  const byKind=new Map();
+  for(const q of candidates){if(!byKind.has(q.kind))byKind.set(q.kind,[]);byKind.get(q.kind).push(q);}
+  const groups=[...byKind.values()];
+  groups.sort((a,b)=>{
+   const ac=counts.get(a[0].kind)||0,bc=counts.get(b[0].kind)||0;
+   if(!fresh.length){
+    // On recycling, first include multiple skills; then take least-recently-used.
+    if((ac===0)!==(bc===0)&&counts.size<3)return ac===0?-1:1;
+    return Math.min(...a.map(age))-Math.min(...b.map(age));
+   }
+   if((ac===0)!==(bc===0)&&counts.size<3)return ac===0?-1:1;
+   return b.length/(bc+1)-a.length/(ac+1);
+  });
+  const chosen=groups[0].reduce((old,q)=>age(q)<age(old)?q:old);
+  items.push(chosen);used.add(chosen.q);counts.set(chosen.kind,(counts.get(chosen.kind)||0)+1);
+ }
  return shuffled(items,random).map(q=>{const a=shuffled(q.a,random);return {...q,a,ok:a.indexOf(q.a[q.ok])};});
 }
-export function generateLevelQuestions(subject,level='facile',round=0,previous=[]){
+export function generateLevelQuestions(subject,level='facile',round=0,previous=[],history=previous){
  const id=typeof subject==='string'?subject:subject.id,selected=difficultyOf(level).id;
  if(id==='inglese')return generateEnglishQuestions(selected,round,previous);
- if(grade2Banks[id])return grade2Mission(id,selected,round,previous);
+ if(grade2Banks[id])return grade2Mission(id,selected,round,previous,history);
  const deck=levelDecks[id]?.[selected];
  if(!deck||deck.length<20)throw new Error('Banca domande insufficiente');
  const r=Math.max(0,Math.trunc(Number(round)||0)),random=rng(7001+r*523+id.length*102+selected.length*127),excluded=new Set(previous.map(q=>typeof q==='string'?q:q.q));
