@@ -270,3 +270,13 @@ body:has(.quiz-panel:not(.result-card)){background:#eef5f6}
 @keyframes life-sail{0%,100%{transform:translateX(-8px) rotate(-3deg)}50%{transform:translateX(10px) rotate(3deg)}}
 .island-life-paused *{animation-play-state:paused!important}
 @media(prefers-reduced-motion:reduce){.island-life-layer *{animation:none!important}}
+
+/* Produzione scritta: mai proporre le alternative o indicare la correttezza
+   prima della consegna. Una tastiera numerica è sufficiente per i calcoli. */
+.written-response{display:grid;gap:9px;max-width:640px;margin:15px 0 20px;padding:clamp(12px,2.6vw,22px);border:1px solid #a7bbc4;border-radius:20px;background:#f2f7fa}
+.written-response label{font-size:15px;font-weight:850;color:#224d62}
+.written-answer{width:100%;min-height:58px;border:2px solid #789aa8;border-radius:14px;background:#fff;color:#143e52;font-size:clamp(20px,3.4vw,29px);font-weight:750;padding:13px 15px;outline-offset:3px}
+.written-answer::placeholder{color:#66818d;font-size:18px;font-weight:500}
+.written-answer:focus{border-color:#1e5b87;outline:3px solid #a9d2f1;outline-offset:2px}
+.written-tip{font-size:12px;color:#345967;font-weight:700}
+.solution-option>span{overflow-wrap:anywhere;word-break:break-word}

@@ -49,3 +49,6 @@ isolato (`npm install --no-save --package-lock=false playwright`,
 I test usano esclusivamente dati sintetici locali e non contattano il
 sito produttivo o TEST condiviso. Totale atteso: 21 schede, 210 domande,
 20 stelle, 326 punti, trofeo; esportazione/ripristino e reset verificati.
+
+## Produzione di risposte scritte
+Oltre alla scelta di tre alternative, le nuove schede comprendono domande brevi e con soluzione univoca da digitare senza alternative visibili. Italiano: 3 facili, 4 medie o difficili per ogni missione di 10; ortografia, completamento, plurali e comprensione con risposta breve. Matematica, Logica e Geometria: 2; Geografia e Scienze: 1; Inglese introduttivo rimane visivo e a scelta nel livello facile, con una parola da scrivere nei livelli medio/difficile. Le consegne numeriche chiedono solo il numero, senza unità. Il sistema ignora maiuscole/spazi esterni, normalizza apostrofi tipografici, ma conserva gli accenti quando l'ortografia è rilevante. Corregge con feedback esplicito, senza mostrare le alternative prima della consegna. I risultati e le bozze precedenti rimangono compatibili; le banche scritte e a scelta privilegiano ciascuna domande mai viste, preservando almeno sei fogli iniziali distinti.

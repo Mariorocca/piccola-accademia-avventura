@@ -1,5 +1,7 @@
 import {grade2Banks} from './grade2.js';
-import {generateEnglishQuestions,ENGLISH_LEVEL_COUNT} from './english.js';
+import {generateEnglishQuestions,ENGLISH_LEVEL_COUNT,englishWord} from './english.js';
+import {writtenBanks,writtenCount} from './written-bank.js';
+import {isWritten} from './answer.js';
 export const QUESTIONS_PER_MISSION = 10;
 const make = (q, correct, wrong1, wrong2, hint) => ({q, a:[String(correct),String(wrong1),String(wrong2)], ok:0, hint});
 const bank = rows => rows.map(row => make(...row));
@@ -339,24 +341,25 @@ const levelBanks={
 };
 const levelDecks=Object.fromEntries(Object.entries(levelBanks).map(([id,levels],i)=>[id,Object.fromEntries(Object.entries(levels).map(([level,items],j)=>[level,shuffled([...new Map(items.map(q=>[q.q,q])).values()],rng(41281+i*907+j*179))]))]));
 export const levelQuestionCounts=Object.fromEntries(Object.entries(levelDecks).map(([id,levels])=>[id,Object.fromEntries(Object.entries(levels).map(([l,q])=>[l,q.length]))]));
-for(const [subject,levels] of Object.entries(grade2Banks))for(const [level,items] of Object.entries(levels))levelQuestionCounts[subject][level]=items.length;
+for(const [subject,levels] of Object.entries(grade2Banks))for(const [level,items] of Object.entries(levels))levelQuestionCounts[subject][level]=items.length+writtenBanks[subject][level].length;
 for(const level of DIFFICULTIES)levelQuestionCounts.inglese[level.id]=ENGLISH_LEVEL_COUNT;
 // Use the complete subject history, not just the latest worksheet. Recycle only
 // when the unused pool cannot fill the sheet, choosing the oldest prompts first.
 function grade2Mission(id,level,round,previous,history){
- const deck=grade2Banks[id]?.[level];if(!deck)throw Error('Materia non riconosciuta');
+ const deck=grade2Banks[id]?.[level],writing=writtenBanks[id]?.[level];if(!deck||!writing)throw Error('Materia non riconosciuta');
  const r=Math.max(0,Math.trunc(Number(round)||0));
  const prompt=q=>typeof q==='string'?q:q?.q;
  const excluded=new Set(previous.map(prompt)),lastSeen=new Map();
  for(const [index,q] of history.entries())if(prompt(q))lastSeen.set(prompt(q),index);
  const seed=45613+id.charCodeAt(0)*421+level.length*733;
  const random=rng(seed+r*541);
- const pool=shuffled(deck.filter(q=>!excluded.has(q.q)),random);
+ const pools=[shuffled(writing.filter(q=>!excluded.has(q.q)),random),shuffled(deck.filter(q=>!excluded.has(q.q)),random)];
  const items=[],used=new Set(),counts=new Map();
  const age=q=>lastSeen.has(q.q)?lastSeen.get(q.q):-1;
- // Spread the skills proportionally to available unseen prompts so small skill
- // buckets don't run out prematurely. Keep an unseen prompt ahead of any repeat.
- while(items.length<QUESTIONS_PER_MISSION){
+ // Preserve both formats and prioritize unseen prompts within each pool.
+ // Share skill counts so the ten-item mixed sheet remains varied.
+ for(const [phase,pool] of pools.entries()){const target=phase===0?writtenCount(id,level):QUESTIONS_PER_MISSION;
+ while(items.length<target){
   const available=pool.filter(q=>!used.has(q.q));
   const fresh=available.filter(q=>!lastSeen.has(q.q));
   const candidates=fresh.length?fresh:available;
@@ -376,12 +379,22 @@ function grade2Mission(id,level,round,previous,history){
   });
   const chosen=groups[0].reduce((old,q)=>age(q)<age(old)?q:old);
   items.push(chosen);used.add(chosen.q);counts.set(chosen.kind,(counts.get(chosen.kind)||0)+1);
- }
- return shuffled(items,random).map(q=>{const a=shuffled(q.a,random);return {...q,a,ok:a.indexOf(q.a[q.ok])};});
+ }}
+ return shuffled(items,random).map(q=>{if(isWritten(q))return {...q};const a=shuffled(q.a,random);return {...q,a,ok:a.indexOf(q.a[q.ok])};});
 }
 export function generateLevelQuestions(subject,level='facile',round=0,previous=[],history=previous){
  const id=typeof subject==='string'?subject:subject.id,selected=difficultyOf(level).id;
- if(id==='inglese')return generateEnglishQuestions(selected,round,previous);
+ if(id==='inglese'){
+  const sheet=generateEnglishQuestions(selected,round,previous);
+  if(!writtenCount(id,selected))return sheet;
+  const at=sheet.findIndex(q=>q.answerLanguage==='en'&&englishWord(q.wordId));
+  if(at<0)return sheet;
+  const {a,ok,correct,extraHints,...old}=sheet[at],w=englishWord(old.wordId);
+  const prompt=`Scrivi in inglese la parola «${w.it}» (solo la parola imparata).`;
+  sheet[at]={...old,q:prompt,responseMode:'written',inputKind:'text',correctText:w.en,englishText:w.en,italianText:w.it,audioPrompt:null,hint:'Ripensa alla parola che hai ascoltato nella lezione.',extraHints:[`Inizia con «${w.en[0].toUpperCase()}».`,'Ascolta e ripeti la parola.',`La risposta è «${w.en}».`]};
+  return sheet;
+ }
+
  if(grade2Banks[id])return grade2Mission(id,selected,round,previous,history);
  const deck=levelDecks[id]?.[selected];
  if(!deck||deck.length<20)throw new Error('Banca domande insufficiente');

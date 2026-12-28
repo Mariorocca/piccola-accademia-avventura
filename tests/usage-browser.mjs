@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import {answerInBrowser} from './answer-browser-helper.mjs';
+import {isWritten} from '../src/answer.js';
 import {chromium} from 'playwright';
 import {newBudget,TIME_KEY} from '../src/usage-time.js';
 const base=process.env.TEST_URL||'http://127.0.0.1:4179/';
@@ -15,7 +17,7 @@ try{
  await page.waitForTimeout(1200);const before=(await timer()).remaining;assert.ok(before<1200000);
  await page.reload();assert.ok((await timer()).remaining<=before);
  await page.getByRole('button',{name:'Castello dei Numeri',exact:true}).click();await page.locator('.level-card.facile').click();
- const draft=(await account()).drafts.matematica;await page.locator('.answer').nth(draft.questions[0].ok).click();await page.getByRole('button',{name:'Avanti →',exact:true}).click();
+ const draft=(await account()).drafts.matematica;await answerInBrowser(page,draft.questions[0]);await page.getByRole('button',{name:'Avanti →',exact:true}).click();
  const saved=(await account()).drafts.matematica;
  // Isolated short-time fixture represents the last seconds of the daily allowance.
  const budget={...newBudget(Date.now()),remaining:1450};

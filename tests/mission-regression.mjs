@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import {validQuestion,answerCorrect,correctAnswer,isWritten} from '../src/answer.js';
+import {writtenCount} from '../src/written-bank.js';
 import {generateQuestions,questionCounts,QUESTIONS_PER_MISSION,generateLevelQuestions,levelQuestionCounts,DIFFICULTIES} from '../src/questions.js';
 for (const subject of Object.keys(questionCounts)) {
  for(let r=0;r<250;r++) {
@@ -27,7 +29,7 @@ for (const [subject,levels] of Object.entries(levelQuestionCounts)) {
    const sheet=generateLevelQuestions(subject,level.id,round,prior);
    assert.equal(sheet.length,10);assert.equal(new Set(sheet.map(x=>x.q)).size,10);
    assert.deepEqual(sheet,generateLevelQuestions(subject,level.id,round,prior));
-   assert.ok(sheet.every(q=>q.ok>=0&&q.ok<3&&new Set(q.a).size===3&&q.hint));
+   assert.ok(sheet.every(q=>validQuestion(q)&&answerCorrect(q,isWritten(q)?correctAnswer(q):q.ok)));assert.equal(sheet.filter(isWritten).length,writtenCount(subject,level.id));
    assert.ok(sheet.every(q=>!prior.some(p=>p.q===q.q)));
    prior=sheet;
   }
@@ -42,3 +44,5 @@ await import('./grade2-regression.mjs');
 await import('./passport-regression.mjs');
 
 await import('./usage-regression.mjs');
+
+await import('./written-regression.mjs');

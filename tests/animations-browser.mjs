@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import {answerInBrowser} from './answer-browser-helper.mjs';
+import {isWritten} from '../src/answer.js';
 import {chromium} from 'playwright';
 const base=process.env.TEST_URL||'http://127.0.0.1:4179/';
 if(!base.startsWith('http://127.0.0.1:')&&!base.startsWith('http://localhost:'))throw Error('Local fixture only');
@@ -18,8 +20,8 @@ try {
  const state=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('piccola-accademia-v1')));
  const draft=(await state()).drafts.matematica;
  for(let i=0;i<10;i++){
-  await page.locator('.answer').nth(draft.questions[i].ok).click();
-  assert.equal(await page.locator('.answer.selected').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(229, 240, 251)');
+  await answerInBrowser(page,draft.questions[i]);
+  if(!isWritten(draft.questions[i]))assert.equal(await page.locator('.answer.selected').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(229, 240, 251)');
   await page.getByRole('button',{name:i===9?'Termina missione ✨':'Avanti →',exact:true}).click();
  }
  assert.equal(await page.locator('.cr7-celebration').count(),1);
