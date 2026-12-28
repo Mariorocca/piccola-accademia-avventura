@@ -248,3 +248,101 @@ export function generateQuestions(subject, round=0){
  return shuffled(items,random).map(item=>{const correct=item.a[item.ok];const a=shuffled(item.a,random);return {...item,a,ok:a.indexOf(correct)};});
 }
 
+
+// Difficulty is independent of the island and of its unlocking stars.  Each
+// level has its own deterministic rotating pool; a draft saves exact questions.
+export const DIFFICULTIES=[
+ {id:'facile',label:'Facile',multiplier:1,description:'Scalda la mente con domande semplici.',icon:'🌱'},
+ {id:'medio',label:'Medio',multiplier:2,description:'Ragiona un po’ di più, passo dopo passo.',icon:'⚡'},
+ {id:'difficile',label:'Difficile',multiplier:3,description:'Sfide da vero campione dell’arcipelago.',icon:'🏆'}
+];
+export const difficultyOf=id=>DIFFICULTIES.find(x=>x.id===id)||DIFFICULTIES[0];
+const pick=(arr,indices)=>indices.map(i=>arr[i]).filter(Boolean);
+const numeric=(q,n,h)=>make(q,n,n+1,n>0?n-1:n+2,h);
+const easyMath=[],mediumMath=[],hardMath=[],easyLogic=[],mediumLogic=[],hardLogic=[];
+for(let a=1;a<=10;a++)for(let b=1;b<=10;b++){
+ easyMath.push(numeric(`Quanto fa ${a} + ${b}?`,a+b,'Conta in avanti.'));
+ easyMath.push(numeric(`Quanto fa ${a+b} − ${b}?`,a,'Conta indietro.'));
+ mediumMath.push(numeric(`Quanto fa ${a*5+7} + ${b+10}?`,a*5+b+17,'Somma prima le decine, poi le unità.'));
+ mediumMath.push(numeric(`Quanto fa ${a*5+b+17} − ${b+10}?`,a*5+7,'Togli prima le decine, poi le unità.'));
+ hardMath.push(numeric(`Ethan ha ${a*3+15} figurine, ne trova ${b+3} e ne regala ${a+1}. Quante ne ha alla fine?`,a*2+b+17,'Prima aggiungi, poi togli.'));
+ hardMath.push(numeric(`In campo ci sono ${a*2+25} bambini. ${b+2} escono, poi entrano ${a+3}. Quanti bambini ci sono ora?`,a*3-b+26,'Togli chi esce e aggiungi chi entra.'));
+}
+for(let n=1;n<=30;n++){
+ easyLogic.push(numeric(`Completa: ${n}, ${n+1}, ${n+2}, …`,n+3,'Aggiungi uno.'));
+ easyLogic.push(numeric(`Quale numero manca? ${n}, …, ${n+2}`,n+1,'Conta un numero alla volta.'));
+ for(let step=2;step<=5;step++){
+  mediumLogic.push(numeric(`Completa la serie: ${n}, ${n+step}, ${n+step*2}, …`,n+step*3,'Cerca il passo che si ripete.'));
+  hardLogic.push(numeric(`Completa: ${n}, ${n+step}, ${n+step+1}, ${n+step*2+1}, ${n+step*2+2}, …`,n+step*3+2,`Alterna un salto di ${step} e uno di 1.`));
+ }
+}
+easyLogic.push(...logic.slice(-20));
+mediumLogic.push(...logic.slice(0,176));
+const italianHard=bank([
+ ['«Il pallone rotolò sotto la panchina.» Dove si trova il pallone?','sotto la panchina','sopra il tavolo','dentro lo zaino','Leggi la posizione nella frase.'],
+ ['«Luca ha prestato il libro a Sara.» Chi ha ricevuto il libro?','Sara','Luca','il maestro','Chi riceve qualcosa è indicato dopo “a”.'],
+ ['«Ethan corre perché è in ritardo.» Per quale motivo corre?','è in ritardo','ha freddo','vuole dormire','La parola “perché” introduce il motivo.'],
+ ['«Prima faccio i compiti, poi gioco.» Che cosa faccio per primo?','i compiti','il gioco','la merenda','Cerca la parola prima.'],
+ ['Qual è la frase con le parole nell’ordine corretto?','La rana salta nel prato.','Prato la rana nel salta.','Salta nel la prato rana.','Chi? Che cosa fa? Dove?'],
+ ['Completa: «I bambini ___ nel cortile.»','giocano','gioca','giocate','I bambini sono più di uno.'],
+ ['Completa: «La bambina ___ una storia.»','legge','leggono','leggete','La bambina è una sola.'],
+ ['Completa: «Le mele sono ___.»','rosse','rosso','rossa','Mele è femminile plurale.'],
+ ['Completa: «Il gatto è ___.»','nero','nere','neri','Gatto è maschile singolare.'],
+ ['Quale parola significa quasi la stessa cosa di felice?','contento','stanco','triste','Pensa a come ti senti quando vinci.'],
+ ['Quale parola significa quasi la stessa cosa di iniziare?','cominciare','finire','dormire','È il primo momento di un’attività.'],
+ ['«La strada è bagnata, perciò cammino piano.» Perché cammino piano?','la strada è bagnata','la strada è asciutta','devo correre','Leggi la prima parte della frase.'],
+ ['Quale frase è una domanda?','Dove vai?','Vado a casa.','Che bel giorno!','Cerca il punto interrogativo.'],
+ ['Quale frase esprime una sorpresa?','Che meraviglia!','Dove vai?','Oggi è lunedì.','Il punto esclamativo può esprimere emozione.'],
+ ['Quale parola ha una doppia consonante?','palla','cane','sole','Cerca due lettere uguali vicine.'],
+ ['Quale parola ha la doppia T?','gatto','gato','gallo','Ascolta il suono lungo della T.'],
+ ['Quale frase descrive qualcosa accaduto ieri?','Ieri ho giocato.','Domani giocherò.','Ora gioco.','Cerca il momento passato.'],
+ ['Quale frase descrive qualcosa che accadrà domani?','Domani andrò al parco.','Ieri ero al parco.','Ora sono al parco.','Domani indica il futuro.'],
+ ['In «Il cane rincorre la palla», quale parola indica l’azione?','rincorre','cane','palla','Cerca il verbo.'],
+ ['In «La grande nave parte», quale parola dice com’è la nave?','grande','nave','parte','Cerca la parola che descrive.'],
+ ['«Marta non ha sete.» Che cosa significa?','Marta non vuole bere perché non ha sete','Marta ha molta sete','Marta sta bevendo sicuramente','La parola non nega il fatto.'],
+ ['Quale frase ha il punto al posto giusto?','Oggi c’è il sole.','Oggi. c’è il sole','Oggi c’è. il sole','Il punto chiude la frase completa.']
+]);
+const hardGeometry=[];
+for(let n=2;n<=16;n++){
+ hardGeometry.push(numeric(`Qual è la lunghezza del contorno di un quadrato con lato ${n} cm?`,n*4,'Somma i suoi quattro lati.'));
+ hardGeometry.push(numeric(`Un rettangolo ha lati di ${n} cm e ${n+2} cm. Quanto misura il contorno?`,n*4+4,'Somma i due lati lunghi e i due corti.'));
+ hardGeometry.push(numeric(`Un segmento va dalla tacca ${n} alla tacca ${n+5} del righello. Quanti centimetri misura?`,5,'Sottrai il numero iniziale da quello finale.'));
+}
+const geoHard=extraBanks.geografia.filter(q=>/mappa|sentiero|strada|penisola|altopiano|fondovalle|pendio|torrente|parco|porta|ponte|scuola|centro urbano|campagna|galleria|porto|pianura|riva/i.test(q.q));
+const scienceHard=extraBanks.scienze.filter(q=>/perché|dopo|prima|accade|futuro|ieri|giorno|settimana|ombra|calamita|trasparente|seme|fiori|foglia|nasce|diventa|nonno|calendario|scrittura|antich|congelatore/i.test(q.q));
+const englishHard=[];
+for(const [it,en] of vocabulary.slice(0,30)){
+ const article=/^[aeiou]/i.test(en)?'an':'a';
+ if(['water','milk','bread','sun','moon','star'].includes(en))continue;
+ englishHard.push(make(`Che cosa significa “I have ${article} ${en}”?`,`Ho ${it==='auto'?'un’auto':(['mela','banana','palla','matita','sedia','porta','finestra','scarpa','casa'].includes(it)?'una':'un')+' '+it}`,'Non ho niente','Vado a scuola','“I have” significa “io ho”.'));
+}
+englishHard.push(...bank([
+ ['Che cosa significa “I am happy”?','Sono felice','Ho fame','Sono stanco','Happy significa felice.'],
+ ['Che cosa significa “Open the door”?','Apri la porta','Chiudi la finestra','Bevi l’acqua','Door significa porta.'],
+ ['Che cosa significa “The ball is red”?','La palla è rossa','Il libro è blu','La palla è verde','Ball è palla, red è rosso.'],
+ ['Quale frase significa “Mi piace il calcio”?','I like football','I am tired','I have a book','I like significa mi piace.'],
+ ['Che cosa significa “Good night”?','Buonanotte','Buongiorno','Per favore','Night significa notte.'],
+ ['Che cosa significa “Thank you very much”?','Grazie mille','Scusa','Ciao','Thank you significa grazie.']
+]));
+// Explicit pedagogical groupings: basics, recognition/application, and
+// reasoning in context.  At least twenty distinct prompts per subject/level.
+const levelBanks={
+ matematica:{facile:easyMath,medio:mediumMath,difficile:hardMath},
+ logica:{facile:easyLogic,medio:mediumLogic,difficile:hardLogic},
+ italiano:{facile:[...pick(italiano,Array.from({length:20},(_,i)=>2*i)),...italiano.slice(42,44),...italiano.slice(50,59)],medio:[...pick(italiano,Array.from({length:20},(_,i)=>2*i+1)),...italiano.slice(40,42),...italiano.slice(44,50),...italiano.slice(59)],difficile:italianHard},
+ geometria:{facile:pick(geometria,[0,1,2,5,6,7,8,11,12,13,14,15,16,17,18,19,20,23,24,26,27]),medio:[...pick(geometria,[3,4,9,10,21,22,25,28,29]),...geometria.slice(30),...extraBanks.geometria.slice(0,5)],difficile:[...hardGeometry,...extraBanks.geometria.slice(5)]},
+ geografia:{facile:pick(geografia,[0,1,2,3,4,6,11,12,13,14,15,16,17,18,19,23,24,25,26,27,28,29]),medio:[...geografia.slice(5,11),...geografia.slice(20,23),...extraBanks.geografia.slice(7,23)],difficile:geoHard},
+ scienze:{facile:pick(scienze,[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,19,20,21,22,23,24]),medio:[...scienze.slice(16),...extraBanks.scienze.slice(0,14)],difficile:[...scienceHard,...scienze.slice(25,32)]},
+ inglese:{facile:inglese.filter((_,i)=>i%2===0),medio:[...inglese.filter((_,i)=>i%2===1),...inglese.slice(-12)],difficile:englishHard}
+};
+const levelDecks=Object.fromEntries(Object.entries(levelBanks).map(([id,levels],i)=>[id,Object.fromEntries(Object.entries(levels).map(([level,items],j)=>[level,shuffled([...new Map(items.map(q=>[q.q,q])).values()],rng(41281+i*907+j*179))]))]));
+export const levelQuestionCounts=Object.fromEntries(Object.entries(levelDecks).map(([id,levels])=>[id,Object.fromEntries(Object.entries(levels).map(([l,q])=>[l,q.length]))]));
+export function generateLevelQuestions(subject,level='facile',round=0,previous=[]){
+ const id=typeof subject==='string'?subject:subject.id,selected=difficultyOf(level).id,deck=levelDecks[id]?.[selected];
+ if(!deck||deck.length<20)throw new Error('Banca domande insufficiente');
+ const r=Math.max(0,Math.trunc(Number(round)||0)),random=rng(7001+r*523+id.length*102+selected.length*127),excluded=new Set(previous.map(q=>typeof q==='string'?q:q.q));
+ const items=[];
+ for(let i=0;i<deck.length&&items.length<QUESTIONS_PER_MISSION;i++){const q=deck[(r*QUESTIONS_PER_MISSION+i)%deck.length];if(!excluded.has(q.q))items.push(q);}
+ if(items.length!==QUESTIONS_PER_MISSION)throw new Error('Scheda incompleta');
+ return shuffled(items,random).map(q=>{const a=shuffled(q.a,random);return {...q,a,ok:a.indexOf(q.a[q.ok])};});
+}
