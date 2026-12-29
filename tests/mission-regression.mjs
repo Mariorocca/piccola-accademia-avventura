@@ -48,3 +48,5 @@ await import('./usage-regression.mjs');
 await import('./written-regression.mjs');
 
 await import('./storage-regression.mjs');
+
+await import('./reading-regression.mjs');

@@ -16,7 +16,7 @@ export default function AnimatedGuide({onHelp,event,view,helpText,helpVisible,on
   const messageTimer=window.setTimeout(()=>setAnnouncement(null),event.kind==='greet'?12500:9000);
   return()=>{window.clearTimeout(messageTimer)};
  },[event]);
- const manual=helpVisible&&view!=='quiz',message=view==='quiz'?null:manual?helpText:announcement;
+ const manual=helpVisible&&view!=='quiz',message=view==='quiz'?null:manual?helpText:view==='reading'?null:announcement;
  const motion='idle';
  function close(){if(manual)onCloseHelp();else setAnnouncement(null);}
  return <aside className="guide animated-guide" aria-label="Guida virtuale CR7">
