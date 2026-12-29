@@ -21,3 +21,21 @@ for(const [s,levels] of Object.entries(writtenBanks)){
  }
 }
 console.log(total+' original written prompts; numeric, case, accent, punctuation, alternatives, old selection and mixed answer persistence verified.');
+
+// Natural Italian articles in non-language subjects are accepted, but not
+// impossible articles (nor misspellings in Italian orthography).
+for(const level of ['facile','medio','difficile']){
+ const places=writtenBanks.geografia[level];
+ const school=places.find(q=>q.correctText==='scuola');
+ assert.ok(school);
+ assert.equal(answerCorrect(school,'la scuola'),true);
+ assert.equal(answerCorrect(school,'il scuola'),false);
+ assert.equal(answerCorrect(school,"l'scuola"),false);
+ for(const season of ['primavera','estate','autunno','inverno']){
+  const q=writtenBanks.scienze[level].find(q=>q.correctText===season);
+  assert.ok(q);
+  assert.equal(answerCorrect(q,season==='primavera'?'la primavera':"l'"+season),true);
+  assert.equal(answerCorrect(q,season==='primavera'?"l'primavera":'la '+season),false);
+ }
+}
+console.log('Natural and invalid articles checked in geography and science at all levels.');

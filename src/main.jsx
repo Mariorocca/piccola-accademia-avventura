@@ -9,10 +9,11 @@ import UsageTimer from './usage-timer.jsx';
 import IslandLife from './island-life.jsx';
 import Celebration from './celebration.jsx';
 import {isWritten,answerPresent,answerCorrect,validQuestion,countAnswers,correctAnswer} from './answer.js';
+import {storageKeys,LEGACY_PROGRESS_KEY} from './storage-keys.js';
 import {START_ISLANDS,hasStamp,stampIds,normalizePassport,passportAfterMission} from './passport.js';
 import './style.css';
 
-const KEY='piccola-accademia-v1';
+const STORAGE=storageKeys(),KEY=STORAGE.progress;
 const subjects=[
  {id:'matematica',name:'Matematica',icon:'🏰',place:'Castello dei Numeri',color:'#ffd57b',x:21,y:27},
  {id:'italiano',name:'Italiano',icon:'📚',place:'Biblioteca Incantata',color:'#f0a6ab',x:17,y:56},
@@ -25,7 +26,20 @@ const subjects=[
 const empty=()=>({completed:{},rounds:{},attempts:[],rewards:[],drafts:{},nickname:'Ethan',parentPin:'1239',lastVisit:null,guidePaused:false,passportUnlocked:[...START_ISLANDS],tutorialSeen:false});
 const own=(x)=>x&&typeof x==='object'&&!Array.isArray(x)?x:{};
 function normalize(data){const {guideVoice:removedGuideVoice,...d}=own(data);const clean={...empty(),...d,completed:own(d.completed),rounds:own(d.rounds),drafts:own(d.drafts),attempts:Array.isArray(d.attempts)?d.attempts:[],rewards:Array.isArray(d.rewards)?d.rewards:[],parentPin:/^[0-9]{4,8}$/.test(String(d.parentPin??''))?String(d.parentPin):empty().parentPin,tutorialSeen:d.tutorialSeen===true};return {...clean,passportUnlocked:normalizePassport({...clean,passportUnlocked:d.passportUnlocked})};}
-function load(){try{return normalize(JSON.parse(localStorage.getItem(KEY)||'null'))}catch{return empty()}}
+function load(){
+ try{
+  const current=localStorage.getItem(KEY);
+  if(current!==null)return normalize(JSON.parse(current));
+  // The clean launch resets learning progress, not a parent's chosen PIN.
+  // Keep the old record intact; copy only a valid existing PIN, never attempts,
+  // stars, drafts, rewards, unlocked islands, tutorial state or daily time.
+  if(STORAGE.production){
+   const pin=JSON.parse(localStorage.getItem(LEGACY_PROGRESS_KEY)||'null')?.parentPin;
+   if(/^[0-9]{4,8}$/.test(String(pin??'')))return {...empty(),parentPin:String(pin)};
+  }
+  return empty();
+ }catch{return empty()}
+}
 function validDraft(d){return d&&Array.isArray(d.questions)&&d.questions.length===QUESTIONS_PER_MISSION&&d.questions.every(validQuestion)&&d.answers&&typeof d.answers==='object';}
 const award=(correct,total)=>correct/total>=.7;
 const POINT_GOAL=300;

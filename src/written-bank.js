@@ -64,24 +64,27 @@ for(const [fig,n] of [['triangolo',3],['quadrato',4],['rettangolo',4],['cerchio'
  number('geometria','medio','forme',`Scrivi il numero di angoli di un ${fig}.`,n,'Conta gli angoli della figura.');
 }
 const places=['casa','scuola','biblioteca','fontana','ponte','parco','stazione','porto','negozio','campo','fermata','bosco'];
+const placeArticles={casa:'la',scuola:'la',biblioteca:'la',fontana:'la',ponte:'il',parco:'il',stazione:'la',porto:'il',negozio:'il',campo:'il',fermata:'la',bosco:'il'};
 for(let i=0;i<places.length;i++){
  const [a,b,c,d]=[places[i],places[(i+1)%12],places[(i+3)%12],places[(i+6)%12]];
- const alts=w=>['il '+w,'la '+w,'lo '+w,"l'"+w];
+ const alts=w=>[placeArticles[w]+' '+w];
  word('geografia','facile','orientamento',`Da sinistra a destra: ${a} – ${b} – ${c}. Scrivi il luogo al centro.`,b,'Leggi il secondo luogo.',alts(b));
  word('geografia','medio','percorsi',`Segui il percorso: ${a} → ${b} → ${c} → ${d}. Scrivi la prima tappa dopo la partenza.`,b,'Segui la prima freccia.',alts(b));
  word('geografia','difficile','percorsi',`Sentiero: ${a} → ${b} → ${c} → ${d}. Parti dall’ultimo luogo e torna indietro di due tappe. Scrivi il luogo in cui arrivi.`,b,'Conta due frecce al contrario.',alts(b));
 }
 const days=['lunedì','martedì','mercoledì','giovedì','venerdì','sabato','domenica'];
+const dayWithArticle=day=>(day==='domenica'?'la ':'il ')+day;
 for(let i=0;i<days.length;i++){
- word('scienze','facile','tempo',`Oggi è ${days[i]}. Scrivi il giorno di domani.`,days[(i+1)%7],'Vai avanti di un giorno.');
- word('scienze','medio','tempo',`Oggi è ${days[i]}. Scrivi il giorno di ieri.`,days[(i+6)%7],'Torna indietro di un giorno.');
- word('scienze','difficile','tempo',`Oggi è ${days[i]}. La gita sarà fra due giorni. Scrivi il giorno della gita.`,days[(i+2)%7],'Conta due giorni dopo oggi.');
+ word('scienze','facile','tempo',`Oggi è ${days[i]}. Scrivi il giorno di domani.`,days[(i+1)%7],'Vai avanti di un giorno.',[dayWithArticle(days[(i+1)%7])]);
+ word('scienze','medio','tempo',`Oggi è ${days[i]}. Scrivi il giorno di ieri.`,days[(i+6)%7],'Torna indietro di un giorno.',[dayWithArticle(days[(i+6)%7])]);
+ word('scienze','difficile','tempo',`Oggi è ${days[i]}. La gita sarà fra due giorni. Scrivi il giorno della gita.`,days[(i+2)%7],'Conta due giorni dopo oggi.',[dayWithArticle(days[(i+2)%7])]);
 }
 const seasons=['primavera','estate','autunno','inverno'];
+const seasonWithArticle=season=>season==='primavera'?'la primavera':'l’'+season;
 for(let i=0;i<seasons.length;i++){
- word('scienze','facile','tempo',`Scrivi il nome della stagione che viene dopo ${seasons[i]}.`,seasons[(i+1)%4],'Pensa al ciclo delle stagioni.',['l’'+seasons[(i+1)%4],'la '+seasons[(i+1)%4]]);
- word('scienze','medio','tempo',`Scrivi il nome della stagione che viene prima di ${seasons[i]}.`,seasons[(i+3)%4],'Pensa al ciclo delle stagioni.',['l’'+seasons[(i+3)%4],'la '+seasons[(i+3)%4]]);
- word('scienze','difficile','tempo',`Se siamo in ${seasons[i]}, quale stagione avremo dopo due cambi di stagione? Scrivi il nome.`,seasons[(i+2)%4],'Conta due stagioni in avanti.');
+ word('scienze','facile','tempo',`Scrivi il nome della stagione che viene dopo ${seasons[i]}.`,seasons[(i+1)%4],'Pensa al ciclo delle stagioni.',[seasonWithArticle(seasons[(i+1)%4])]);
+ word('scienze','medio','tempo',`Scrivi il nome della stagione che viene prima di ${seasons[i]}.`,seasons[(i+3)%4],'Pensa al ciclo delle stagioni.',[seasonWithArticle(seasons[(i+3)%4])]);
+ word('scienze','difficile','tempo',`Se siamo in ${seasons[i]}, quale stagione avremo dopo due cambi di stagione? Scrivi il nome.`,seasons[(i+2)%4],'Conta due stagioni in avanti.',[seasonWithArticle(seasons[(i+2)%4])]);
 }
 for(const l of levels){
  word('scienze',l,'corpo',`Scrivi il nome dell’organo con cui annusiamo un fiore (${l==='facile'?'una parte del viso':l==='medio'?'il senso dell’olfatto':'ci aiuta a riconoscere gli odori'}).`,'naso','Pensa a come senti il profumo.',['il naso']);

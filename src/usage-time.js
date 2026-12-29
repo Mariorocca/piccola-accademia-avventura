@@ -1,6 +1,7 @@
 // Local, foreground usage budget. A daily budget cannot be renewed by a reload,
 // reopening the page, a second tab, or importing/resetting mission progress.
-export const TIME_KEY='piccola-accademia-time-v1';
+import {storageKeys} from './storage-keys.js';
+export const TIME_KEY=storageKeys().time;
 export const DAILY_MS=20*60*1000;
 export const EXTENSIONS=[5,10,15];
 const HEARTBEAT_MS=3000;
