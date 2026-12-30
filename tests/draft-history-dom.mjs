@@ -19,6 +19,7 @@ const view=(s)=>d.querySelector(s);
 const buttons=(s)=>[...d.querySelectorAll('button')].filter(e=>e.textContent.trim()===s);
 const click=async(e)=>{assert.ok(e,'missing control');await act(async()=>{e.click()})};
 const byText=async(s)=>click(buttons(s)[0]);
+await click(view('button[aria-label="ETHAN"]'));
 await click(view('button[aria-label="Castello dei Numeri"]'));
 assert.equal(d.querySelectorAll('.level-card').length,3);
 await click(view('.level-card.facile'));

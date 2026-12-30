@@ -8,7 +8,7 @@ const browser=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePa
 try {
  const page=await browser.newPage({viewport:{width:1024,height:1366},isMobile:true,hasTouch:true});
  await page.addInitScript(()=>{if(!localStorage.getItem('piccola-accademia-v1'))localStorage.setItem('piccola-accademia-v1',JSON.stringify({tutorialSeen:true,passportUnlocked:['matematica','italiano','logica','geometria','geografia','scienze','inglese']}));});
- await page.goto(base);
+ await page.goto(base);await page.getByRole('button',{name:'ETHAN',exact:true}).click();
  assert.equal(await page.locator('.island-life').count(),7);
  assert.equal(await page.locator('.life-cave').count(),1);assert.equal(await page.locator('.life-sailing').count(),1);
  assert.equal(await page.locator('.island-life-layer').evaluate(el=>getComputedStyle(el).pointerEvents),'none');

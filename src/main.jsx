@@ -13,6 +13,8 @@ import {storageKeys,LEGACY_PROGRESS_KEY} from './storage-keys.js';
 import {generateReadingMission,readingStory} from './reading.js';
 import {START_ISLANDS,hasStamp,stampIds,normalizePassport,passportAfterMission} from './passport.js';
 import './style.css';
+import LittleWorld,{FamilySelector} from './family.jsx';
+import {FAMILY_PROFILES} from './family-profiles.js';
 
 const STORAGE=storageKeys(),KEY=STORAGE.progress;
 const subjects=[
@@ -84,7 +86,7 @@ function StoryCard({story,compact=false}){
  </article>
 }
 
-function App(){
+function App({onExit}){
  const [data,setData]=useState(load),[view,setView]=useState('isola'),[active,setActive]=useState(null),[result,setResult]=useState(null);
  const [italianMode,setItalianMode]=useState('exercises');
  const [timerLocked,setTimerLocked]=useState(false),[timeRequest,setTimeRequest]=useState(0),[celebration,setCelebration]=useState(null);
@@ -196,8 +198,9 @@ function App(){
  function exportBackup(){const payload={app:'piccola-accademia-avventura',schemaVersion:1,exportedAt:new Date().toISOString(),data:{...data,parentPin:undefined}};const url=URL.createObjectURL(new Blob([JSON.stringify(payload)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='piccola-accademia-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);setNotice('Backup scaricato.');}
  async function importBackup(file){if(!file)return;try{const p=JSON.parse(await file.text());if(p.app!=='piccola-accademia-avventura'||p.schemaVersion!==1||!p.data||!Array.isArray(p.data.attempts))throw Error();setData(normalize({...p.data,parentPin:data.parentPin}));setNotice('Backup ripristinato.');}catch{setNotice('File non valido.');}}
  const question=validDraft(draft)?draft.questions[draft.index]:null, answered=validDraft(draft)?countAnswers(draft):0,passage=isReading?readingStory(draft,question):null;
- return <div className="app-shell">
- <header className="topbar"><button className="brand" onClick={()=>go('isola')}><span className="brand-mark">🧭</span><span><strong>Piccola Accademia</strong><small>dell’Avventura</small></span></button><div className="top-actions"><UsageTimer parentPin={data.parentPin} request={timeRequest} onLockedChange={setTimerLocked}/><button className="progress-pill" onClick={()=>go('progress')}>⭐ {stars} <span className="top-points">· 🪙 {points} pt</span></button><button className="rules-button" onClick={openTutorial} aria-label="Rivedi le regole">❔ <span>Regole</span></button><button className="parent-button" onClick={openParents}>🔒 Genitori</button></div></header>
+ return <div className="app-shell" data-profile="ethan">
+ <div className="family-switch-row"><button className="family-back" aria-label="Cambia bambino" onClick={onExit}>🏠 Cambia bambino</button></div>
+ <header className="topbar"><button className="brand" onClick={()=>go('isola')}><span className="brand-mark">🧭</span><span><strong>Piccola Accademia</strong><small>dell’Avventura</small></span></button><div className="top-actions"><UsageTimer parentPin={data.parentPin} request={timeRequest} onLockedChange={setTimerLocked} onExit={onExit}/><button className="progress-pill" onClick={()=>go('progress')}>⭐ {stars} <span className="top-points">· 🪙 {points} pt</span></button><button className="rules-button" onClick={openTutorial} aria-label="Rivedi le regole">❔ <span>Regole</span></button><button className="parent-button" onClick={openParents}>🔒 Genitori</button></div></header>
  <AnimatedGuide onHelp={help} event={guideEvent} view={view} helpText={speech} helpVisible={showHelp} onCloseHelp={()=>setShowHelp(false)} paused={data.guidePaused===true} onPauseChange={v=>setData(d=>({...d,guidePaused:v}))}/>
  <main>
  {view==='isola'&&<>
@@ -241,5 +244,12 @@ function App(){
  {parentOpen&&<div className="modal-backdrop" role="dialog" aria-modal="true" aria-label="Area genitori"><div className="pin-modal"><button className="modal-close" onClick={()=>setParentOpen(false)}>×</button><h2>🔒 Area genitori</h2><p>Inserisci il PIN.</p><input aria-label="PIN genitori" type="password" inputMode="numeric" autoComplete="off" maxLength={8} value={pin} onChange={e=>setPin(e.target.value)} onKeyDown={e=>e.key==='Enter'&&checkPin()}/>{pinError&&<p className="error">{pinError}</p>}<button className="primary-button" onClick={checkPin}>Entra</button></div></div>}
  </div>
 }
-createRoot(document.getElementById('root')).render(<App/>);
+function FamilyApp(){
+ const [profile,setProfile]=useState(null);
+ const navigate=id=>{setProfile(id);window.scrollTo({top:0,behavior:'instant'})};
+ if(!profile)return <FamilySelector onSelect={navigate}/>;
+ if(profile==='ethan')return <App onExit={()=>navigate(null)} />;
+ return <LittleWorld key={profile} profile={FAMILY_PROFILES.find(p=>p.id===profile)} onExit={()=>navigate(null)}/>;
+}
+createRoot(document.getElementById('root')).render(<FamilyApp/>);
 

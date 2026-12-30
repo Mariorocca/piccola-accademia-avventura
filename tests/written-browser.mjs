@@ -9,7 +9,7 @@ const browser=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePa
 try{
  const page=await browser.newPage({viewport:{width:1024,height:1366},hasTouch:true,isMobile:true});
  await page.addInitScript(()=>{if(!localStorage.getItem('piccola-accademia-v1'))localStorage.setItem('piccola-accademia-v1',JSON.stringify({tutorialSeen:true,parentPin:'8675'}));});
- await page.goto(base);
+ await page.goto(base);await page.getByRole('button',{name:'ETHAN',exact:true}).click();
  const read=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('piccola-accademia-v1')));
  const button=t=>page.getByRole('button',{name:t,exact:true});
  await button('Biblioteca Incantata').click();await page.locator('.level-card.medio').click();
@@ -26,7 +26,7 @@ try{
  const before=(await read()).drafts.italiano;
  assert.equal(typeof before.answers[first],'string');
  if(process.env.SCREENSHOT_DIR)await page.screenshot({path:process.env.SCREENSHOT_DIR+'/written-italiano.png'});
- await page.reload();await button('Biblioteca Incantata').click();await button('Riprendi la missione →').click();
+ await page.reload();await page.getByRole('button',{name:'ETHAN',exact:true}).click();await button('Biblioteca Incantata').click();await button('Riprendi la missione →').click();
  assert.deepEqual((await read()).drafts.italiano,before);
  assert.equal(await field.inputValue(),before.answers[first]);
  const incorrect=[wrong,...draft.questions.map((q,i)=>!isWritten(q)?i:-1).filter(i=>i>=0).slice(0,2)];
@@ -54,7 +54,7 @@ try{
  const legacy=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
  const old={questions:grade2Banks.italiano.facile.slice(0,10),answers:{0:0},hints:{},index:1,difficulty:'facile'};
  await legacy.addInitScript(d=>{if(!localStorage.getItem('piccola-accademia-v1'))localStorage.setItem('piccola-accademia-v1',JSON.stringify({tutorialSeen:true,drafts:{italiano:d}}));},old);
- await legacy.goto(base);await legacy.getByRole('button',{name:'Biblioteca Incantata',exact:true}).click();await legacy.getByRole('button',{name:'Riprendi la missione →',exact:true}).click();
+ await legacy.goto(base);await legacy.getByRole('button',{name:'ETHAN',exact:true}).click();await legacy.getByRole('button',{name:'Biblioteca Incantata',exact:true}).click();await legacy.getByRole('button',{name:'Riprendi la missione →',exact:true}).click();
  const oldRead=()=>legacy.evaluate(()=>JSON.parse(localStorage.getItem('piccola-accademia-v1')));
  assert.deepEqual((await oldRead()).drafts.italiano,old);
  for(let i=1;i<10;i++){await answerInBrowser(legacy,old.questions[i]);await legacy.getByRole('button',{name:i===9?'Termina missione ✨':'Avanti →',exact:true}).click();}

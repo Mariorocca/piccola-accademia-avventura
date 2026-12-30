@@ -8,7 +8,7 @@ const browser=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePa
 try{
  const page=await browser.newPage({viewport:{width:1024,height:1366},hasTouch:true,isMobile:true});
  await page.addInitScript(()=>{if(!localStorage.getItem('piccola-accademia-v1'))localStorage.setItem('piccola-accademia-v1',JSON.stringify({tutorialSeen:true,parentPin:'8675'}));});
- await page.goto(base);
+ await page.goto(base);await page.getByRole('button',{name:'ETHAN',exact:true}).click();
  const read=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('piccola-accademia-v1'))),button=t=>page.getByRole('button',{name:t,exact:true});
  const toItalian=()=>button('Biblioteca Incantata').click();
  // The ordinary worksheet remains independently resumable.
@@ -33,7 +33,7 @@ try{
    if(i===5){assert.equal(await page.locator('.reading-panel').count(),1);await button('Ho letto, iniziamo! →').click();}
    await answerInBrowser(page,d.questions[i],i<score);
    if(i===3&&level==='facile'){
-    const saved=(await read()).drafts['italiano-lettura'];await page.reload();await toItalian();await page.getByRole('button',{name:/^📖 Lettura/}).click();await button('Riprendi la missione →').click();
+    const saved=(await read()).drafts['italiano-lettura'];await page.reload();await page.getByRole('button',{name:'ETHAN',exact:true}).click();await toItalian();await page.getByRole('button',{name:/^📖 Lettura/}).click();await button('Riprendi la missione →').click();
     assert.deepEqual((await read()).drafts['italiano-lettura'],saved);
    }
    await button(i===9?'Termina missione ✨':'Avanti →').click();
@@ -49,7 +49,7 @@ try{
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);
  // Phone layout and independent regular draft preserved.
  const phone=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
- await phone.addInitScript(()=>{if(!localStorage.getItem('piccola-accademia-v1'))localStorage.setItem('piccola-accademia-v1',JSON.stringify({tutorialSeen:true}));});await phone.goto(base);
+ await phone.addInitScript(()=>{if(!localStorage.getItem('piccola-accademia-v1'))localStorage.setItem('piccola-accademia-v1',JSON.stringify({tutorialSeen:true}));});await phone.goto(base);await phone.getByRole('button',{name:'ETHAN',exact:true}).click();
  await phone.getByRole('button',{name:'Biblioteca Incantata',exact:true}).click();await phone.getByRole('button',{name:/^📖 Lettura/}).click();await phone.locator('.level-card.facile').click();
  assert.equal(await phone.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);
  if(process.env.SCREENSHOT_DIR)await phone.screenshot({path:process.env.SCREENSHOT_DIR+'/reading-phone.png',fullPage:true});

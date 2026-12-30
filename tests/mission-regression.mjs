@@ -50,3 +50,5 @@ await import('./written-regression.mjs');
 await import('./storage-regression.mjs');
 
 await import('./reading-regression.mjs');
+
+await import('./family-regression.mjs');

@@ -1,6 +1,6 @@
 # Piccola Accademia dell'Avventura
 
-Versione di prova per Ethan: un percorso educativo per la scuola primaria, ambientato in un'isola illustrata da esplorare.
+Versione TEST del 30 dicembre 2026: ingresso comune ai tre fratelli. Ethan conserva integralmente il suo arcipelago di seconda elementare; Ryan e Jason hanno percorsi ludici di scuola dell’infanzia (4 anni). Vedi [Famiglia](docs/FAMIGLIA.md). Il rilascio pubblico precedente non viene modificato da questo ramo.
 
 ## Avvio locale
 ```bash
@@ -16,9 +16,9 @@ npm run build
 ## Funzioni della versione di prova
 - Sette aree: matematica, italiano, logica, geometria, geografia, scienze/storia e inglese introduttivo.
 - Isola illustrata con mare, spiagge, colline, foresta, laguna, cascata, barca e bussola.
-- Percorso guidato: due luoghi iniziali e nuove zone sbloccate progressivamente con le stelle.
-- Quattro domande per missione, con due suggerimenti per ciascuna domanda.
-- La stella viene assegnata solo con un risultato strettamente superiore all'80%.
+- Percorso Ethan: due luoghi iniziali e nuove zone sbloccate progressivamente con i timbri delle materie distinte.
+- Ethan: dieci domande per missione, tre difficoltà, due suggerimenti (quattro in inglese). Ryan e Jason: sei giochi visuali da cinque sfide.
+- Ethan: stella con almeno 7 risposte corrette su 10. Ryan e Jason conquistano una stella completando un gioco, con tentativi liberi.
 - Area genitori con riepilogo, risposte da ripassare, ricompense e modifica del PIN.
 - Salvataggio automatico locale, esportazione e ripristino dei progressi tramite file JSON.
 - Interfaccia responsive e comandi utilizzabili con touch e tastiera.

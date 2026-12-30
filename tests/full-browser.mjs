@@ -9,7 +9,7 @@ if(!local.startsWith('http://127.0.0.1:')&&!local.startsWith('http://localhost:'
 try{
  const page=await browser.newPage({viewport:{width:1024,height:1366},hasTouch:true,isMobile:true,acceptDownloads:true});
  await page.addInitScript(()=>{if(!localStorage.getItem('piccola-accademia-v1'))localStorage.setItem('piccola-accademia-v1',JSON.stringify({parentPin:'8675',guideVoice:true}));window.__plays=[];const play=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(){let p=play.call(this);p.then(()=>window.__plays.push(this.currentSrc||this.src)).catch(()=>{});return p};});
- await page.goto(local);
+ await page.goto(local);await page.getByRole('button',{name:'ETHAN',exact:true}).click();
  const state=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('piccola-accademia-v1')));
  const button=(t)=>page.getByRole('button',{name:t,exact:true});
  const names=[['matematica','Castello dei Numeri'],['italiano','Biblioteca Incantata'],['logica','Grotta degli Enigmi'],['geometria','Isola delle Forme'],['geografia','Monte delle Mappe'],['scienze','Foresta delle Scoperte'],['inglese','Porto delle Lingue']];
@@ -21,7 +21,7 @@ try{
  await button('Avanti →').click();await page.getByRole('button',{name:'💡 Prova il pulsante Aiuto'}).click();assert.match(await page.locator('.tutorial-example').innerText(),/Leggi con calma/);
  await button('Avanti →').click();await button('2').click();assert.equal(await button('Inizia l’avventura! →').isEnabled(),false);await button('3').click();await button('Inizia l’avventura! →').click();
  assert.equal((await state()).tutorialSeen,true);assert.equal((await state()).attempts.length,0);assert.equal((await state()).passportUnlocked.length,2);
- await page.reload();assert.equal(await page.locator('.academy-tutorial[open]').count(),0);
+ await page.reload();await page.getByRole('button',{name:'ETHAN',exact:true}).click();assert.equal(await page.locator('.academy-tutorial[open]').count(),0);
  await page.getByRole('button',{name:'Rivedi le regole'}).click();await page.getByRole('button',{name:'Salta tutorial'}).click();
  assert.equal(await page.locator('.academy-tutorial[open]').count(),0);
  await button('🔊 Prime parole inglesi').click();assert.match(await page.locator('.study-words').innerText(),/rabbit/);await button('🔊 Ascolta la parola').click();
@@ -50,7 +50,7 @@ try{
    if(id==='matematica'&&level==='facile'){
     await answerInBrowser(page,draft.questions[0]);await page.locator('.hint-link').click();await page.locator('.hint-link').click();await page.locator('.hint-link').click();
     assert.equal((await state()).drafts[id].hints[0],2);
-    await button('Avanti →').click();const saved=(await state()).drafts[id];await page.reload();await button(label).click();await button('Riprendi la missione →').click();assert.deepEqual((await state()).drafts[id],saved);await button('← Indietro').click();
+    await button('Avanti →').click();const saved=(await state()).drafts[id];await page.reload();await page.getByRole('button',{name:'ETHAN',exact:true}).click();await button(label).click();await button('Riprendi la missione →').click();assert.deepEqual((await state()).drafts[id],saved);await button('← Indietro').click();
    }
    if(id==='inglese'&&level==='facile'){
     for(let j=0;j<5;j++)await page.locator('.hint-link').click();assert.equal((await state()).drafts[id].hints[0],4);
@@ -84,7 +84,7 @@ try{
  await button('🔒 Genitori').click();await page.locator('input[aria-label="PIN genitori"]').fill('8675');await button('Entra').click();assert.match(await page.locator('.parent-dashboard h1').innerText(),/Diario/);
  await page.getByRole('button',{name:'Vedi soluzioni'}).first().click();assert.equal(await page.locator('.solution-option.correct').count(),10);await button('← Torna al diario').click();
  await page.locator('summary').click();const dl=page.waitForEvent('download');await button('Esporta progressi').click();const download=await dl,path=await download.path();const payload=JSON.parse(await readFile(path,'utf8'));assert.equal(payload.data.attempts.length,21);assert.equal(payload.data.parentPin,undefined);assert.equal(payload.data.attempts.reduce((n,a)=>n+a.points,0),326);
- const fresh=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});await fresh.addInitScript(()=>{if(!localStorage.getItem('piccola-accademia-v1'))localStorage.setItem('piccola-accademia-v1',JSON.stringify({parentPin:'8675'}))});await fresh.goto(local);await fresh.getByRole('button',{name:'Salta tutorial'}).click();
+ const fresh=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});await fresh.addInitScript(()=>{if(!localStorage.getItem('piccola-accademia-v1'))localStorage.setItem('piccola-accademia-v1',JSON.stringify({parentPin:'8675'}))});await fresh.goto(local);await fresh.getByRole('button',{name:'ETHAN',exact:true}).click();await fresh.getByRole('button',{name:'Salta tutorial'}).click();
  assert.equal(await fresh.locator('.map-place:not(.locked)').count(),2);await fresh.getByRole('button',{name:'🔒 Genitori',exact:true}).click();await fresh.locator('input[aria-label="PIN genitori"]').fill('8675');await fresh.getByRole('button',{name:'Entra',exact:true}).click();await fresh.locator('summary').click();await fresh.locator('input[type=file]').setInputFiles(path);
  await fresh.getByText('Backup ripristinato.',{exact:true}).waitFor();const restored=await fresh.evaluate(()=>JSON.parse(localStorage.getItem('piccola-accademia-v1')));assert.equal(restored.attempts.length,21);assert.equal(restored.parentPin,'8675');assert.equal(restored.passportUnlocked.length,7);
  fresh.once('dialog',d=>d.accept());await fresh.getByRole('button',{name:'Azzera i progressi',exact:true}).click();await fresh.getByRole('button',{name:'Salta tutorial'}).click();assert.equal(await fresh.locator('.map-place:not(.locked)').count(),2);assert.equal((await fresh.evaluate(()=>JSON.parse(localStorage.getItem('piccola-accademia-v1')))).attempts.length,0);

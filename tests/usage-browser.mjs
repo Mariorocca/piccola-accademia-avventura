@@ -12,10 +12,10 @@ try{
  await page.addInitScript(()=>{if(!localStorage.getItem('piccola-accademia-v1'))localStorage.setItem('piccola-accademia-v1',JSON.stringify({parentPin:'8675',tutorialSeen:true}));});
  const timer=()=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)),TIME_KEY);
  const account=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('piccola-accademia-v1')));
- await page.goto(base);
+ await page.goto(base);await page.getByRole('button',{name:'ETHAN',exact:true}).click();
  assert.match(await page.locator('[data-testid=usage-time]').innerText(),/^20:00|^19:59/);
  await page.waitForTimeout(1200);const before=(await timer()).remaining;assert.ok(before<1200000);
- await page.reload();assert.ok((await timer()).remaining<=before);
+ await page.reload();await page.getByRole('button',{name:'ETHAN',exact:true}).click();assert.ok((await timer()).remaining<=before);
  await page.getByRole('button',{name:'Castello dei Numeri',exact:true}).click();await page.locator('.level-card.facile').click();
  const draft=(await account()).drafts.matematica;await answerInBrowser(page,draft.questions[0]);await page.getByRole('button',{name:'Avanti →',exact:true}).click();
  const saved=(await account()).drafts.matematica;
@@ -28,8 +28,8 @@ try{
  await page.keyboard.press('Escape');assert.equal(await page.locator('.usage-dialog[open]').count(),1);
  assert.equal(await page.locator('.usage-extension-options button').count(),0);
  if(process.env.SCREENSHOT_DIR)await page.screenshot({path:process.env.SCREENSHOT_DIR+'/usage-lock.png'});
- await page.reload();await page.locator('.usage-dialog[open]').waitFor();assert.equal(await page.locator('[data-testid=usage-time]').innerText(),'00:00');
- const second=await context.newPage();await second.goto(base);await second.locator('.usage-dialog[open]').waitFor();assert.equal(await second.locator('[data-testid=usage-time]').innerText(),'00:00');await second.close();
+ await page.reload();await page.getByRole('button',{name:'ETHAN',exact:true}).click();await page.locator('.usage-dialog[open]').waitFor();assert.equal(await page.locator('[data-testid=usage-time]').innerText(),'00:00');
+ const second=await context.newPage();await second.goto(base);await second.getByRole('button',{name:'ETHAN',exact:true}).click();await second.locator('.usage-dialog[open]').waitFor();assert.equal(await second.locator('[data-testid=usage-time]').innerText(),'00:00');await second.close();
  const input=page.getByRole('textbox',{name:'PIN genitori per il tempo'}); // password inputs have no textbox role in some engines
  const field=page.locator('#usage-parent-pin');await field.fill('0000');await page.getByRole('button',{name:'Conferma PIN'}).click();
  assert.match(await page.getByRole('alert').innerText(),/non corretto/);assert.equal(await page.locator('.usage-extension-options button').count(),0);

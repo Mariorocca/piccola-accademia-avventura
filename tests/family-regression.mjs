@@ -1,0 +1,20 @@
+import assert from 'node:assert/strict';
+import {makeGame,familyKeys,ACTIVITIES,GAME_LENGTH,COLORS,cleanPreschool} from '../src/family-profiles.js';
+import {storageKeys,PRODUCTION_HOST} from '../src/storage-keys.js';
+for(const host of ['',PRODUCTION_HOST]){
+ const entries=['ethan','ryan','jason'].map(id=>familyKeys(id,host));
+ assert.equal(new Set(entries.flatMap(p=>[p.progress,p.time])).size,6);
+ assert.deepEqual(entries[0],storageKeys(host));
+}
+for(const id of ['ryan','jason'])for(const a of ACTIVITIES){
+ let prev;
+ for(let i=0;i<100;i++){
+  const game=makeGame(id,a.id,i);assert.deepEqual(game,makeGame(id,a.id,i));assert.equal(game.length,GAME_LENGTH);assert.equal(new Set(game.map(q=>q.id)).size,GAME_LENGTH);
+  const values=game.map(q=>q.choices[q.ok].value);assert.equal(new Set(values).size,GAME_LENGTH);
+  for(const q of game){assert.equal(q.choices.length,3);assert.equal(new Set(q.choices.map(x=>x.value)).size,3);assert.equal(q.choices[q.ok].value,a.id==='patterns'?q.cue.value[1]:q.cue.value);if(a.id==='numbers')assert.ok(q.cue.value>=1&&q.cue.value<=5);if(a.id==='colors')assert.ok(COLORS[q.cue.value]);}
+  // Tests use the actual choices as well as target, not only identifiers.
+  const signature=JSON.stringify(game.map(({cue,choices,ok})=>({cue,choices,ok})));assert.notEqual(signature,prev);prev=signature;
+ }
+}
+assert.deepEqual(cleanPreschool({version:1,rounds:{colors:3,evil:100},drafts:{colors:{round:3,index:2,misses:1,solved:false}},attempts:[{activity:'colors',round:2,misses:0,date:'2026-12-30'}]}),{version:1,rounds:{colors:3},drafts:{colors:{round:3,index:2,misses:1,ready:false,solved:false,lastWrong:null}},attempts:[{activity:'colors',round:2,misses:0,date:'2026-12-30'}]});
+console.log('PASS test/prod key isolation and 1,200 preschool games / 6,000 questions: deterministic, valid, varied.');

@@ -27,7 +27,7 @@ async function fixture(host,seed){
   if(localStorage.getItem(timeKey)===null)localStorage.setItem(timeKey,JSON.stringify(oldTime));
  },seed);
  const page=await context.newPage();
- await page.goto('https://'+host+'/');
+ await page.goto('https://'+host+'/');await page.getByRole('button',{name:'ETHAN',exact:true}).click();
  return {context,page};
 }
 try{
@@ -54,7 +54,7 @@ try{
   await page.getByRole('button',{name:'Domanda '+(index+1),exact:true}).click();
   await page.getByRole('textbox',{name:'Risposta scritta'}).fill(correctAnswer(draft.questions[index]));
   const saved=(await read(prod.progress)).drafts.italiano;
-  await page.reload();assert.equal(await page.locator('.academy-tutorial[open]').count(),0);
+  await page.reload();await page.getByRole('button',{name:'ETHAN',exact:true}).click();assert.equal(await page.locator('.academy-tutorial[open]').count(),0);
   await page.getByRole('button',{name:'Biblioteca Incantata',exact:true}).click();await page.getByRole('button',{name:'Riprendi la missione →',exact:true}).click();
   assert.deepEqual((await read(prod.progress)).drafts.italiano,saved);
   assert.equal(await page.getByRole('textbox',{name:'Risposta scritta'}).inputValue(),saved.answers[index]);
