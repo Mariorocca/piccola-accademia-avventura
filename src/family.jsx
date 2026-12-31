@@ -9,14 +9,17 @@ import {storyFor,STORIES} from './preschool-stories.js';
 import UsageTimer from './usage-timer.jsx';
 import './family.css';
 
-export function FamilySelector({onSelect}){
+function ProfilePortrait({profile}){
  const [portrait,setPortrait]=useState(null);
- useEffect(()=>{let ended=false,url;privatePortrait().then(s=>{url=s;if(s&&!ended)setPortrait(s);else if(s)URL.revokeObjectURL(s);});return()=>{ended=true;if(url)URL.revokeObjectURL(url)}},[]);
+ useEffect(()=>{let ended=false,url;setPortrait(null);privatePortrait(profile.id).then(s=>{url=s;if(s&&!ended)setPortrait(s);else if(s)URL.revokeObjectURL(s);});return()=>{ended=true;if(url)URL.revokeObjectURL(url)}},[profile.id]);
+ return portrait?<img src={portrait} alt="" draggable="false" data-portrait={profile.id}/>:<span aria-hidden="true">{profile.symbol}</span>;
+}
+export function FamilySelector({onSelect}){
  return <main className="family-select" aria-label="Scegli il tuo profilo">
   <span className="family-logo" aria-hidden="true">🧭</span><p className="eyebrow">PICCOLA ACCADEMIA DELL’AVVENTURA</p>
   <h1>Tre fratelli, tre avventure!</h1><p>Tocca la tua icona per iniziare.</p>
   <div className="family-cards">{FAMILY_PROFILES.map(p=><button key={p.id} className={'family-card '+p.theme} aria-label={p.name.toUpperCase()} onClick={()=>onSelect(p.id)}>
-   <span className="family-avatar">{p.id==='ethan'&&portrait?<img src={portrait} alt="" draggable="false"/>:<span aria-hidden="true">{p.symbol}</span>}</span>
+   <span className="family-avatar"><ProfilePortrait key={p.id} profile={p}/></span>
    <strong>{p.name.toUpperCase()}</strong><b>{p.world}</b><span className="family-enter" aria-hidden="true">▶</span>
   </button>)}</div>
   <p className="family-foot">I tuoi progressi restano solo nel tuo mondo. 🌟</p>
@@ -65,7 +68,7 @@ export default function LittleWorld({profile,onExit}){
   <header className="little-header"><button className="family-back" onClick={onExit} aria-label="Cambia bambino">🏠 <span>Bambini</span></button><span className="little-name">{profile.symbol} <b>{profile.name.toUpperCase()}</b></span><UsageTimer storageKey={keys.time} parentPin={parentPin()} request={request} onLockedChange={setLocked} onExit={onExit}/><button className="family-back" onClick={()=>{setAuth(false);setPin('');setPinError(false);go('pin')}} aria-label="Genitori">🔒 <span>Genitori</span></button></header>
   <main className="little-main">
   {storageError&&<p role="alert">Non è possibile salvare i progressi su questo browser.</p>}
-  {view==='home'&&<><section className="little-hero"><span className="little-hero-icon" aria-hidden="true">{profile.symbol}</span><div><p className="eyebrow">LA TUA AVVENTURA</p><h1>Ciao, {profile.name}!</h1><p>{profile.world}</p></div><div className="little-stars" aria-label={total+' stelle'}>⭐ <strong>{total}</strong></div></section>
+  {view==='home'&&<><section className="little-hero"><span className="little-hero-icon junior-portrait" aria-hidden="true"><ProfilePortrait key={profile.id} profile={profile}/></span><div><p className="eyebrow">LA TUA AVVENTURA</p><h1>Ciao, {profile.name}!</h1><p>{profile.world}</p></div><div className="little-stars" aria-label={total+' stelle'}>⭐ <strong>{total}</strong></div></section>
    <PreschoolMap profile={profile} data={data} onStart={start}/>
    <Practical locked={locked}/>
    </>}
