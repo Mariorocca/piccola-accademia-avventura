@@ -20,3 +20,6 @@ Timer locale di 20 minuti/giorno, per profilo; torna al selettore dalla home o d
 
 ## Area genitori unificata (TEST)
 Pulsante Area genitori dal selettore comune, stesso PIN locale dei tre profili; scheda Gestione nonni inclusa anche nelle aree genitori individuali. Prima associazione con precedente link privato, poi PIN; dettagli di autorizzazione e album su [NONNI.md](NONNI.md). Production invariata.
+
+## Aiutanti fissi — 31.12.2026
+Taz e Sam usano direttamente le due immagini di riferimento fornite dal genitore, inquadrate a figura intera senza modificare i file sorgente. Sono memorizzate soltanto come ciphertext AES-256-GCM con nonce distinti (`junior-avatar-taz.bin`, `junior-avatar-sam.bin`); stessa chiave privata del link familiare e fallback vettoriale in assenza della chiave. Il dock segue lo schermo sempre in basso a destra, statico a riposo; al tocco indica la missione e riproduce l'audio. Il pulsante audio rimane ampio e separato dentro il gioco. Su tablet lo spazio a destra e su smartphone una fascia a fondo schermo riservano spazio al dock, senza nascondere i pulsanti del gioco. Le celebrazioni animate esistenti di Taz e Sam restano attive; la rappresentazione originale del genitore è usata per l'aiutante quotidiano. Area PIN e impostazioni senza avatar.

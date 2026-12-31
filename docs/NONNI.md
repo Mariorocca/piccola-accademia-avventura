@@ -7,3 +7,5 @@
 - Link genitore e link nonni non devono mai essere pubblici o copiati nel repository, nei documenti o nei log. I link TEST non si trasferiscono alla produzione. Per PROD servirà autorizzazione esplicita e archivio privato separato, invito nuovo e test di autorizzazione e cancellazione; non importare i dati TEST.
 - Test: `node tests/nonni-security.mjs`, `npm run build && CHROMIUM_PATH=... node tests/nonni-portal-browser.mjs`. Verificati pairing, rifiuto del solo link famiglia, PIN errato e limiti, scadenza/revoca sessione, cambio PIN, integrazione in tutte e tre le aree genitori e schermata selettore, caricamento/approvazione foto, revoca nonni. Nessun secret nei test.
 - Riferimenti: https://vercel.com/docs/vercel-blob/private-storage, https://vercel.com/docs/vercel-blob/using-blob-sdk, https://vercel.com/docs/vercel-blob/usage-and-pricing.
+
+Gli aggiornamenti condizionali del manifest usano l'ETag dell'API di gestione Blob, verificando i metadati prima e dopo la lettura privata senza cache e ritentando i conflitti. Verificato online il percorso associazione, blocco, PIN errato, riapertura e nuovo blocco senza modificare i progressi o l'album.

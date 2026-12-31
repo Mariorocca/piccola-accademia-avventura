@@ -1,4 +1,4 @@
-import React,{useEffect,useState} from 'react';
+import React,{useEffect,useRef,useState} from 'react';
 import {ACTIVITIES,FAMILY_PROFILES,COLORS,GAME_LENGTH,familyKeys,makeGame,readPreschool,emptyPreschool,cleanPreschool} from './family-profiles.js';
 import {privatePortrait} from './portrait.js';
 import Practical,{WorkedExample} from './preschool-practical.jsx';
@@ -48,11 +48,12 @@ function Visual({v}){
 }
 function parentPin(){try{const p=JSON.parse(localStorage.getItem(familyKeys('ethan').progress)||'null')?.parentPin;return /^[0-9]{4,8}$/.test(String(p??''))?String(p):'1239'}catch{return '1239'}}
 export default function LittleWorld({profile,onExit}){
- const keys=familyKeys(profile.id);
+ const keys=familyKeys(profile.id),mainRef=useRef(null);
  const [data,setData]=useState(()=>readPreschool(keys.progress,profile.id)),[activity,setActivity]=useState(null),[view,setView]=useState('home');
  const [locked,setLocked]=useState(false),[request,setRequest]=useState(0),[pin,setPin]=useState(''),[auth,setAuth]=useState(false),[pinError,setPinError]=useState(false),[storageError,setStorageError]=useState(false),[notice,setNotice]=useState('');
  useEffect(()=>{try{localStorage.setItem(keys.progress,JSON.stringify(data));setStorageError(false)}catch{setStorageError(true)}},[data,keys.progress]);
  useEffect(()=>{if(locked){setAuth(false);setPin('');if(view==='parent'||view==='pin')setView('home')}},[locked,view]);
+ useEffect(()=>{mainRef.current?.scrollTo({top:0,behavior:'instant'});},[view]);
  const selected=ACTIVITIES.find(a=>a.id===activity),draft=activity?data.drafts[activity]:null,game=draft&&activity!=='memory'?makeGame(profile.id,activity,draft.round):null,question=draft&&game?.[draft.index];
  useProgressSync(profile.id,data);
  const total=data.attempts.length;
@@ -75,7 +76,7 @@ export default function LittleWorld({profile,onExit}){
  async function importData(f){if(!auth||!f)return;try{const p=JSON.parse(await f.text());if(p.app!=='piccola-accademia-junior'||p.profile!==profile.id||p.data?.version!==1||!Array.isArray(p.data.attempts))throw Error();setData(cleanPreschool(p.data,profile.id));setNotice('Progressi ripristinati.')}catch{setNotice('Backup non valido per questo profilo. ')}}
  return <div className={'little-world '+profile.theme} data-profile={profile.id}>
   <header className="little-header"><button className="family-back" onClick={onExit} aria-label="Cambia bambino">🏠 <span>Bambini</span></button><span className="little-name">{profile.symbol} <b>{profile.name.toUpperCase()}</b></span><UsageTimer storageKey={keys.time} parentPin={parentPin()} request={request} onLockedChange={setLocked} onExit={onExit}/><button className="family-back" onClick={()=>{setAuth(false);setPin('');setPinError(false);go('pin')}} aria-label="Genitori">🔒 <span>Genitori</span></button></header>
-  <main className="little-main">
+  <main className="little-main" ref={mainRef}>
   {storageError&&<p role="alert">Non è possibile salvare i progressi su questo browser.</p>}
   {view==='home'&&<><section className="little-hero"><span className="little-hero-icon junior-portrait" aria-hidden="true"><ProfilePortrait key={profile.id} profile={profile}/></span><div><p className="eyebrow">LA TUA AVVENTURA</p><h1>Ciao, {profile.name}!</h1><p>{profile.world}</p></div><div className="little-stars" aria-label={total+' stelle'}>⭐ <strong>{total}</strong></div></section>
    <div className="junior-home-guide"><JuniorGuide profile={profile} locked={locked}/></div>
@@ -83,7 +84,7 @@ export default function LittleWorld({profile,onExit}){
    <AlbumButton onClick={()=>go('nonni')} locked={locked}/>
    <Practical locked={locked}/>
    </>}
-  {view==='nonni'&&<FamilyAlbum onBack={()=>go('home')} locked={locked}/>}
+  {view==='nonni'&&<><FamilyAlbum onBack={()=>go('home')} locked={locked}/><JuniorGuide profile={profile} activity="album" locked={locked}/></>}
   {view==='themes'&&<MemoryPicker profile={profile} onPick={pickMemory} onBack={()=>go('home')} locked={locked}/>}
   {view==='memory'&&draft&&<MemoryGame key={profile.id+'-'+draft.round+'-'+draft.theme} profile={profile} draft={draft} locked={locked} onUpdate={update} onFinish={finishMemory} onBack={()=>go('home')} onThemes={()=>go('themes')}/>}
   {view==='play'&&question&&<section className="little-play" aria-label={selected.title}><button className="back-link" onClick={()=>go('home')}>← Isole</button><h1>{selected.icon} {selected.title}</h1>
@@ -98,7 +99,7 @@ export default function LittleWorld({profile,onExit}){
      {draft.solved&&<button className="little-next" onClick={next}>{draft.index===GAME_LENGTH-1?'⭐ Conquista la stella!':'Avanti ➜'}</button>}
     </>}
    </section>}
-  {view==='done'&&<section className="little-done"><JuniorCelebration profile={profile} locked={locked}/><h1>Bravo, {profile.name}!</h1><p>Hai conquistato una stella!</p><strong>{total} ⭐</strong><button className="little-next" onClick={()=>start(selected)}>🔁 Gioca ancora</button><button className="family-back" onClick={()=>go('home')}>🏠 Altri giochi</button></section>}
+  {view==='done'&&<section className="little-done"><JuniorGuide profile={profile} activity="done" locked={locked}/><JuniorCelebration profile={profile} locked={locked}/><h1>Bravo, {profile.name}!</h1><p>Hai conquistato una stella!</p><strong>{total} ⭐</strong><button className="little-next" onClick={()=>start(selected)}>🔁 Gioca ancora</button><button className="family-back" onClick={()=>go('home')}>🏠 Altri giochi</button></section>}
   {view==='pin'&&<section className="little-parent"><button className="back-link" onClick={()=>go('home')}>← Giochi</button><h1>🔒 Genitori · {profile.name}</h1><form onSubmit={check}><label>PIN genitori<input type="password" inputMode="numeric" maxLength={8} aria-label="PIN genitori" value={pin} onChange={e=>setPin(e.target.value)}/></label>{pinError&&<p role="alert">PIN non corretto.</p>}<button type="submit" className="primary-button">Entra</button></form></section>}
   {view==='parent'&&auth&&<section className="little-parent"><button className="back-link" onClick={()=>{setAuth(false);go('home')}}>← Giochi</button><h1>Progressi di {profile.name}</h1><ParentNonni pin={parentPin()}/><p>{total} giochi completati · {total} stelle</p>{ACTIVITIES.map(a=><div className="parent-row" key={a.id}><span>{a.icon} {a.title}</span><b>{data.rounds[a.id]||0} ⭐</b></div>)}
    <p>Proponi brevi giochi insieme; nessun punteggio negativo o confronto fra fratelli. Le stelle registrano le attività esplorate, non misurano il valore del bambino. Le attività con oggetti veri sono importanti quanto i giochi digitali.</p><button className="secondary-button" onClick={()=>setRequest(n=>n+1)}>⏱ Prolunga il tempo</button>

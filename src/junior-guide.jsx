@@ -1,5 +1,6 @@
-import React,{useEffect,useRef,useState} from 'react';
+import React,{useEffect,useId,useRef,useState} from 'react';
 import Listen from './preschool-audio.jsx';
+import {privatePortrait} from './portrait.js';
 import './junior-guide.css';
 const HELP={
  colors:'Guarda il colore grande. Cerca quello uguale.',
@@ -9,7 +10,7 @@ const HELP={
  patterns:'Guarda come si ripete la fila. Quale manca?',
  memory:'Gira due carte e ricorda dove sono. Cerca due figure uguali.',
  stories:'Riascolta la fiaba o la domanda. Poi scegli una figura.',
- home:'Scegli l’isola che vuoi esplorare!'
+ home:'Scegli l’isola che vuoi esplorare!',album:'Guarda le foto insieme ai nonni!',done:'Bravissimo! Scegli un altro gioco quando vuoi.'
 };
 export const guideName=id=>id==='ryan'?'Taz':'Sam';
 function Taz({pose='idle'}){
@@ -59,19 +60,31 @@ function Sam({pose='idle'}){
   {spray&&<g className="sam-extinguisher" transform="translate(0 2)"><rect x="111" y="147" width="30" height="50" rx="11" fill="#da4136" stroke="#8a3028" strokeWidth="3"/><path d="M120 148v-10h15v9M122 137h16" fill="none" stroke="#303b43" strokeWidth="4" strokeLinecap="round"/><rect x="117" y="166" width="18" height="15" rx="3" fill="#fff1d3"/><path d="M135 140Q160 133 165 151L187 149" fill="none" stroke="#28353e" strokeWidth="5" strokeLinecap="round"/><path d="M186 145L204 146V154L186 154Z" fill="#344652" stroke="#182b35" strokeWidth="2"/></g>}
  </svg>
 }
-export function JuniorCharacter({id,pose}){return id==='ryan'?<Taz pose={pose}/>:<Sam pose={pose}/>}
+function ReferenceAvatar({id,pose='idle'}){
+ const [image,setImage]=useState(null),isTaz=id==='ryan',clipId=useId().replace(/:/g,'');
+ useEffect(()=>{let stopped=false,url;setImage(null);privatePortrait(isTaz?'taz':'sam').then(value=>{url=value;if(value&&!stopped)setImage(value);else if(value)URL.revokeObjectURL(value)});return()=>{stopped=true;if(url)URL.revokeObjectURL(url)}},[isTaz]);
+ if(!image)return isTaz?<Taz pose={pose}/>:<Sam pose={pose}/>;
+ // The owner's reference is displayed in its original image form. A viewBox
+ // frames the character rather than the page background or surrounding marks.
+ return <svg className={'junior-character junior-reference-character '+(isTaz?'taz-character':'sam-character')} viewBox={isTaz?'126 54 710 916':'42 23 245 477'} aria-hidden="true"><defs><clipPath id={clipId}><rect x={isTaz?126:42} y={isTaz?54:23} width={isTaz?710:245} height={isTaz?916:477}/></clipPath></defs><image href={image} width={isTaz?977:484} height={isTaz?1200:500} preserveAspectRatio="none" clipPath={'url(#'+clipId+')'}/></svg>;
+}
+export function JuniorCharacter({id,pose='idle'}){
+ if(pose==='idle'||pose==='hint')return <ReferenceAvatar id={id} pose={pose}/>;
+ return id==='ryan'?<Taz pose={pose}/>:<Sam pose={pose}/>;
+}
 export function JuniorGuide({profile,activity='home',locked=false,src,fallback,onHelp}){
  const [active,setActive]=useState(false),timer=useRef(null),audioBox=useRef(null),name=guideName(profile.id);
  useEffect(()=>()=>clearTimeout(timer.current),[]);
  useEffect(()=>{if(locked){clearTimeout(timer.current);setActive(false)}},[locked]);
  function show(){if(locked)return;clearTimeout(timer.current);setActive(true);onHelp?.();timer.current=setTimeout(()=>setActive(false),2800);}
  function help(){if(locked)return;show();const button=audioBox.current?.querySelector('button');if(button&&!button.disabled)button.click();}
- return <aside className={'junior-helper '+(active?'helping':'')} data-guide={profile.id} aria-label={'Aiutante '+name}>
-  <button className="junior-guide-button" onClick={help} disabled={locked} aria-label={'Aiutami, '+name}><JuniorCharacter id={profile.id} pose={active?'hint':'idle'}/><span>{name} · Aiutami</span></button>
-  <div className="junior-helper-copy"><strong>{active?'👆 '+HELP[activity]:activity==='home'?'Esploriamo insieme!':'Sono qui per aiutarti!'}</strong>
-   {src&&<div ref={audioBox}><Listen src={src} fallback={fallback||HELP[activity]} disabled={locked} onStart={show}/></div>}
-  </div>
- </aside>
+ return <>
+  {src&&<div className="junior-instruction-audio" ref={audioBox}><Listen src={src} fallback={fallback||HELP[activity]} disabled={locked} onStart={show}/></div>}
+  <aside className={'junior-helper '+(active?'helping':'')} data-guide={profile.id} aria-label={'Aiutante '+name}>
+   {active&&<div className="junior-guide-hint" role="status">💡 {HELP[activity]}</div>}
+   <button className="junior-guide-button" onClick={help} disabled={locked} aria-label={'Aiutami, '+name}><JuniorCharacter id={profile.id} pose={active?'hint':'idle'}/><span className="junior-guide-name">{name}</span><b>💬 AIUTO</b></button>
+  </aside>
+ </>
 }
 export function JuniorCelebration({profile,locked=false}){
  const isTaz=profile.id==='ryan',[phase,setPhase]=useState(()=>window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches?'done':'action');

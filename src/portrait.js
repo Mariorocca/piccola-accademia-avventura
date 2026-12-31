@@ -1,6 +1,6 @@
 // The portrait is encrypted at rest. The capability is a random 256-bit key in a URL fragment,
 // which browsers do not send to the HTTP server. Never commit or log the capability.
-const PORTRAITS=Object.freeze({ethan:'/family-portrait.bin',ryan:'/family-portrait-ryan.bin',jason:'/family-portrait-jason.bin'});
+const PORTRAITS=Object.freeze({ethan:'/family-portrait.bin',ryan:'/family-portrait-ryan.bin',jason:'/family-portrait-jason.bin',taz:'/junior-avatar-taz.bin',sam:'/junior-avatar-sam.bin'});
 export async function privatePortrait(profile='ethan') {
  const asset=Object.hasOwn(PORTRAITS,profile)?PORTRAITS[profile]:null;
  if(!asset)return null;

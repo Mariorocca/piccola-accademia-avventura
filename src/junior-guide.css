@@ -31,3 +31,33 @@
 .sam-ok-mark{position:absolute;right:16%;top:25%;font-size:clamp(36px,7vw,64px);animation:sam-turn .4s ease-out}
 @media(max-width:520px){.junior-helper{gap:6px;padding:7px;min-height:86px}.junior-guide-button{width:73px;font-size:10px;min-height:74px}.junior-guide-button .junior-character{width:58px;height:66px}.junior-celebration{min-height:205px}.junior-celebration>.junior-character,.sam-celebration-character,.sam-celebration-character .junior-character{height:205px}.sam-flame{width:45px;height:56px;right:6%}.sam-flame i{width:32px;height:42px}.sam-flame b{width:14px;height:29px;left:15px}.sam-ok-mark{right:8%}.sam-foam span{animation-name:sam-foam-small}@keyframes sam-foam-small{from{transform:translate(0,0) scale(.55);opacity:.8}to{transform:translate(60px,10px) scale(2);opacity:.1}}}
 @media(prefers-reduced-motion:reduce){.junior-helper.helping .junior-character,.taz-swirl,.taz-whirl-body,.taz-speed,.sam-ok-arm,.sam-ok-mark,.celebrate-sam.done .sam-celebration-character,.sam-foam span,.sam-flame{animation:none!important;transition:none!important}.sam-flame{display:none}}
+
+/* Floating full-body help dock: always in the lower-right corner, with a
+   separate, large inline audio instruction so children know what to tap. */
+.junior-helper,.junior-home-guide .junior-helper{position:fixed;z-index:15;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));width:auto;min-height:0;margin:0;padding:0;border:0;background:transparent!important;display:flex;flex-direction:column;align-items:flex-end;gap:8px;pointer-events:none;box-shadow:none}
+.junior-helper.helping{border:0;background:transparent}
+.junior-guide-button{pointer-events:auto;width:104px;min-height:0;padding:6px 5px 8px;border:2px solid #f4d077;border-radius:19px;color:white;background:linear-gradient(145deg,#25583e,#154b54);box-shadow:0 4px 0 #a47a2e,0 7px 18px #123c4b3d;gap:3px}
+.jason .junior-guide-button{background:linear-gradient(150deg,#244a68,#203c56)}
+.junior-guide-button .junior-character{width:90px;height:128px;display:block;filter:drop-shadow(0 2px 3px #102a38aa)}
+.junior-guide-button .junior-reference-character{border-radius:11px;background:#fff0d5;overflow:hidden;filter:none}
+.jason .junior-guide-button .junior-reference-character{background:#fff}
+.junior-guide-button .junior-guide-name{font-size:13px;font-weight:950;color:#ffe6a3;letter-spacing:.05em}
+.junior-guide-button b{font-size:10px;color:#244a43;background:#ffe49b;border-radius:7px;padding:5px 7px;white-space:nowrap}
+.junior-guide-hint{max-width:min(230px,78vw);padding:11px 13px;border-radius:14px;border:2px solid #e7c56d;background:#fff5d3;color:#214b42;font-size:14px;font-weight:800;line-height:1.35;text-align:left;box-shadow:0 4px 15px #193b4c28;pointer-events:none}
+.junior-instruction-audio{display:flex;justify-content:center;margin:8px auto 10px}
+.junior-instruction-audio .junior-listen{max-width:100%;margin:0}
+.junior-instruction-audio .junior-audio{min-height:52px;font-size:clamp(15px,2.7vw,20px);padding:10px 19px}
+.junior-home-guide{margin:0;min-height:0}
+.junior-celebration>.junior-reference-character{border-radius:15px;overflow:hidden}
+@media(min-width:701px) and (max-width:1190px){.little-world:has(.junior-helper){padding-right:132px}}
+@media(min-width:1191px){.junior-helper,.junior-home-guide .junior-helper{right:max(20px,calc((100vw - 1160px)/2))}}
+@media(max-width:700px){
+ .little-world:has(.junior-helper){height:100dvh;display:flex;flex-direction:column;padding-bottom:calc(136px + env(safe-area-inset-bottom,0px));overflow:hidden}
+ .little-world:has(.junior-helper) .little-main{min-height:0;flex:1;overflow-y:auto;overscroll-behavior:contain;padding-bottom:10px;scroll-padding-bottom:15px}
+ .junior-helper,.junior-home-guide .junior-helper{right:max(10px,env(safe-area-inset-right));bottom:max(8px,env(safe-area-inset-bottom))}
+ .junior-guide-button{width:72px;padding:3px 4px 5px;gap:1px;border-radius:13px}
+ .junior-guide-button .junior-character{width:60px;height:77px}
+ .junior-guide-button .junior-guide-name{font-size:10px}
+ .junior-guide-button b{font-size:9px;padding:3px 5px}
+ .junior-guide-hint{max-width:min(220px,84vw);font-size:13px;padding:9px 10px}
+}
