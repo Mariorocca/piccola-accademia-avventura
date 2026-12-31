@@ -2,7 +2,8 @@ import React,{useEffect,useState} from 'react';
 import {ACTIVITIES,FAMILY_PROFILES,COLORS,GAME_LENGTH,familyKeys,makeGame,readPreschool,emptyPreschool,cleanPreschool} from './family-profiles.js';
 import {privatePortrait} from './portrait.js';
 import Practical,{WorkedExample} from './preschool-practical.jsx';
-import FamilyAlbum,{AlbumButton,useProgressSync} from './family-album.jsx';
+import ParentNonni from './parent-nonni.jsx';
+import FamilyAlbum,{AlbumButton,useProgressSync,albumEnabled} from './family-album.jsx';
 import {JuniorGuide,JuniorCelebration} from './junior-guide.jsx';
 import PreschoolMap from './preschool-map.jsx';
 import MemoryGame,{MemoryPicker} from './preschool-memory-view.jsx';
@@ -17,6 +18,9 @@ function ProfilePortrait({profile}){
  return portrait?<img src={portrait} alt="" draggable="false" data-portrait={profile.id}/>:<span aria-hidden="true">{profile.symbol}</span>;
 }
 export function FamilySelector({onSelect}){
+ const [parentView,setParentView]=useState(false),[pinOpen,setPinOpen]=useState(false),[pin,setPin]=useState(''),[error,setError]=useState('');
+ function check(e){e.preventDefault();if(pin===parentPin()){setPin('');setError('');setPinOpen(false);setParentView(true);}else{setError('PIN non corretto.');setPin('');}}
+ if(parentView)return <main className="family-parent-hub"><button className="back-link" onClick={()=>setParentView(false)}>← Torna ai bambini</button><p className="eyebrow">AREA GENITORI</p><h1>🔒 Area genitori</h1><ParentNonni pin={parentPin()}/><p>Per visualizzare i compiti, il tempo e i progressi locali entra nel profilo del bambino e apri Genitori.</p></main>;
  return <main className="family-select" aria-label="Scegli il tuo profilo">
   <span className="family-logo" aria-hidden="true">🧭</span><p className="eyebrow">PICCOLA ACCADEMIA DELL’AVVENTURA</p>
   <h1>Tre fratelli, tre avventure!</h1><p>Tocca la tua icona per iniziare.</p>
@@ -25,6 +29,8 @@ export function FamilySelector({onSelect}){
    <strong>{p.name.toUpperCase()}</strong><b>{p.world}</b><span className="family-enter" aria-hidden="true">▶</span>
   </button>)}</div>
   <p className="family-foot">I tuoi progressi restano solo nel tuo mondo. 🌟</p>
+  {albumEnabled()&&<button className="parent-button family-parent-entry" onClick={()=>{setPin('');setError('');setPinOpen(true)}}>🔒 Area genitori</button>}
+  {pinOpen&&<div className="modal-backdrop" role="dialog" aria-modal="true" aria-label="Area genitori"><form className="pin-modal" onSubmit={check}><button type="button" className="modal-close" onClick={()=>{setPinOpen(false);setPin('')}}>×</button><h2>🔒 Area genitori</h2><p>Inserisci il PIN.</p><input type="password" aria-label="PIN genitori" inputMode="numeric" autoComplete="off" maxLength={8} value={pin} onChange={e=>setPin(e.target.value)}/>{error&&<p role="alert" className="error">{error}</p>}<button className="primary-button" type="submit">Entra</button></form></div>}
  </main>
 }
 const shapes={
@@ -94,7 +100,7 @@ export default function LittleWorld({profile,onExit}){
    </section>}
   {view==='done'&&<section className="little-done"><JuniorCelebration profile={profile} locked={locked}/><h1>Bravo, {profile.name}!</h1><p>Hai conquistato una stella!</p><strong>{total} ⭐</strong><button className="little-next" onClick={()=>start(selected)}>🔁 Gioca ancora</button><button className="family-back" onClick={()=>go('home')}>🏠 Altri giochi</button></section>}
   {view==='pin'&&<section className="little-parent"><button className="back-link" onClick={()=>go('home')}>← Giochi</button><h1>🔒 Genitori · {profile.name}</h1><form onSubmit={check}><label>PIN genitori<input type="password" inputMode="numeric" maxLength={8} aria-label="PIN genitori" value={pin} onChange={e=>setPin(e.target.value)}/></label>{pinError&&<p role="alert">PIN non corretto.</p>}<button type="submit" className="primary-button">Entra</button></form></section>}
-  {view==='parent'&&auth&&<section className="little-parent"><button className="back-link" onClick={()=>{setAuth(false);go('home')}}>← Giochi</button><h1>Progressi di {profile.name}</h1><p>{total} giochi completati · {total} stelle</p>{ACTIVITIES.map(a=><div className="parent-row" key={a.id}><span>{a.icon} {a.title}</span><b>{data.rounds[a.id]||0} ⭐</b></div>)}
+  {view==='parent'&&auth&&<section className="little-parent"><button className="back-link" onClick={()=>{setAuth(false);go('home')}}>← Giochi</button><h1>Progressi di {profile.name}</h1><ParentNonni pin={parentPin()}/><p>{total} giochi completati · {total} stelle</p>{ACTIVITIES.map(a=><div className="parent-row" key={a.id}><span>{a.icon} {a.title}</span><b>{data.rounds[a.id]||0} ⭐</b></div>)}
    <p>Proponi brevi giochi insieme; nessun punteggio negativo o confronto fra fratelli. Le stelle registrano le attività esplorate, non misurano il valore del bambino. Le attività con oggetti veri sono importanti quanto i giochi digitali.</p><button className="secondary-button" onClick={()=>setRequest(n=>n+1)}>⏱ Prolunga il tempo</button>
    <h2>Backup del profilo</h2><button className="secondary-button" onClick={exportData}>Esporta progressi</button><label className="backup-import">Ripristina da file<input type="file" accept=".json,application/json" onChange={e=>{importData(e.target.files?.[0]);e.target.value=''}}/></label><button className="danger-button" onClick={()=>{if(confirm('Azzera solo i progressi di '+profile.name+'?')){setData(emptyPreschool());setNotice('Progressi azzerati.')}}}>Azzera i progressi di {profile.name}</button>{notice&&<p role="status">{notice}</p>}<p className="fine-print">Salvataggio locale, distinto per bambino e dispositivo. Il PIN è lo stesso di Ethan su questo browser. Il PIN non è un’autenticazione di sicurezza.</p></section>}
   </main>

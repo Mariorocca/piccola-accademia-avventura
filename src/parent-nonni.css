@@ -1,0 +1,14 @@
+.parent-nonni{margin:18px 0;padding:18px;border:1px solid #c6ddd0;border-radius:20px;background:#f4faf4;color:#244d45;min-width:0;text-align:left}
+.parent-nonni-heading{display:flex;gap:12px;align-items:center;margin-bottom:13px}
+.parent-nonni-icon{font-size:34px;line-height:1.2}
+.parent-nonni h2{font-size:clamp(20px,3vw,26px);margin:0 0 4px}
+.parent-nonni p{margin:4px 0 12px;line-height:1.5}
+.parent-nonni-heading p{margin:0;color:#4a6860;font-size:14px}
+.parent-nonni input{display:block;width:100%;max-width:100%;margin:8px 0 12px;padding:12px;border:1px solid #9bbcb0;border-radius:10px;font-size:16px;background:white;color:#244d45}
+.parent-nonni label{font-weight:700}
+.parent-nonni-toolbar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 8px;font-size:13px;font-weight:700}
+.parent-nonni iframe{width:100%;max-width:100%;border:0;display:block;background:transparent}
+.family-parent-entry{margin:18px auto 0;display:block}
+.family-parent-hub{max-width:960px;margin:24px auto;padding:18px;text-align:left;color:#244d45}
+.family-parent-hub h1{font-size:clamp(28px,4vw,42px)}
+@media(max-width:480px){.parent-nonni{padding:11px}.parent-nonni-icon{font-size:25px}.family-parent-hub{padding:10px;margin:10px auto}}
