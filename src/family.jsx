@@ -2,6 +2,7 @@ import React,{useEffect,useState} from 'react';
 import {ACTIVITIES,FAMILY_PROFILES,COLORS,GAME_LENGTH,familyKeys,makeGame,readPreschool,emptyPreschool,cleanPreschool} from './family-profiles.js';
 import {privatePortrait} from './portrait.js';
 import Practical,{WorkedExample} from './preschool-practical.jsx';
+import FamilyAlbum,{AlbumButton,useProgressSync} from './family-album.jsx';
 import {JuniorGuide,JuniorCelebration} from './junior-guide.jsx';
 import PreschoolMap from './preschool-map.jsx';
 import MemoryGame,{MemoryPicker} from './preschool-memory-view.jsx';
@@ -47,6 +48,7 @@ export default function LittleWorld({profile,onExit}){
  useEffect(()=>{try{localStorage.setItem(keys.progress,JSON.stringify(data));setStorageError(false)}catch{setStorageError(true)}},[data,keys.progress]);
  useEffect(()=>{if(locked){setAuth(false);setPin('');if(view==='parent'||view==='pin')setView('home')}},[locked,view]);
  const selected=ACTIVITIES.find(a=>a.id===activity),draft=activity?data.drafts[activity]:null,game=draft&&activity!=='memory'?makeGame(profile.id,activity,draft.round):null,question=draft&&game?.[draft.index];
+ useProgressSync(profile.id,data);
  const total=data.attempts.length;
  function go(v){setView(v);window.scrollTo({top:0,behavior:'instant'})}
  function start(a){if(locked)return;setActivity(a.id);if(a.id==='memory'){go(data.drafts.memory?'memory':'themes');return;}setData(d=>d.drafts[a.id]?d:{...d,drafts:{...d.drafts,[a.id]:{round:d.rounds[a.id]||0,index:0,misses:0,ready:false,solved:false,lastWrong:null}}});go('play')}
@@ -72,8 +74,10 @@ export default function LittleWorld({profile,onExit}){
   {view==='home'&&<><section className="little-hero"><span className="little-hero-icon junior-portrait" aria-hidden="true"><ProfilePortrait key={profile.id} profile={profile}/></span><div><p className="eyebrow">LA TUA AVVENTURA</p><h1>Ciao, {profile.name}!</h1><p>{profile.world}</p></div><div className="little-stars" aria-label={total+' stelle'}>⭐ <strong>{total}</strong></div></section>
    <div className="junior-home-guide"><JuniorGuide profile={profile} locked={locked}/></div>
    <PreschoolMap profile={profile} data={data} onStart={start}/>
+   <AlbumButton onClick={()=>go('nonni')} locked={locked}/>
    <Practical locked={locked}/>
    </>}
+  {view==='nonni'&&<FamilyAlbum onBack={()=>go('home')} locked={locked}/>}
   {view==='themes'&&<MemoryPicker profile={profile} onPick={pickMemory} onBack={()=>go('home')} locked={locked}/>}
   {view==='memory'&&draft&&<MemoryGame key={profile.id+'-'+draft.round+'-'+draft.theme} profile={profile} draft={draft} locked={locked} onUpdate={update} onFinish={finishMemory} onBack={()=>go('home')} onThemes={()=>go('themes')}/>}
   {view==='play'&&question&&<section className="little-play" aria-label={selected.title}><button className="back-link" onClick={()=>go('home')}>← Isole</button><h1>{selected.icon} {selected.title}</h1>
