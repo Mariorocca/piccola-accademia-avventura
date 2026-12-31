@@ -1,0 +1,33 @@
+.junior-helper{display:flex;align-items:center;justify-content:center;gap:12px;width:min(100%,440px);margin:10px auto 12px;padding:8px 12px;border:1px solid #d4dfcd;border-radius:20px;background:#f6fbf3;min-height:102px;transition:border-color .2s;position:relative}
+.jason .junior-helper{background:#fff7e9;border-color:#dfcead}
+.junior-guide-button{width:95px;flex:none;display:flex;flex-direction:column;align-items:center;padding:3px 3px 0;border:0;border-radius:13px;background:transparent;color:var(--shade);font-weight:900;font-size:12px;min-height:92px}
+.junior-guide-button .junior-character{width:75px;height:81px;display:block;filter:drop-shadow(0 3px 3px #16364520)}
+.junior-helper-copy{display:grid;gap:3px;justify-content:center;align-items:center;flex:1;color:var(--shade);font-size:clamp(13px,2vw,17px);text-align:center;min-width:0}
+.junior-helper-copy .junior-listen{margin:4px 0}.junior-helper-copy .junior-audio{min-height:49px;font-size:clamp(12px,2.4vw,17px);padding:6px 11px}
+.junior-helper-copy .junior-audio span{font-size:23px}.junior-helper.helping{border:2px solid #c28c2f;background:#fff8df}.junior-helper.helping .junior-character{animation:junior-gesture .65s ease-in-out 2;transform-origin:bottom center}
+@keyframes junior-gesture{0%,100%{transform:rotate(0)}50%{transform:rotate(-7deg) translateY(-3px)}}
+.little-play:has(.junior-helper.helping) .little-cue,.little-play:has(.junior-helper.helping) .memory-board,.little-play:has(.junior-helper.helping) .junior-story,.little-play:has(.junior-helper.helping) .memory-themes{outline:4px solid #e9bc4d;outline-offset:5px;border-radius:18px}
+.junior-home-guide{display:flex;justify-content:flex-end;margin:8px 0 12px}.junior-home-guide .junior-helper{margin:0;width:min(100%,345px);min-height:88px}
+.junior-home-guide:has(.helping)+.junior-map-panel{outline:4px solid #e9bc4d;outline-offset:4px}
+.junior-celebration{min-height:245px;width:min(100%,480px);margin:8px auto 2px;border-radius:25px;background:radial-gradient(ellipse at center,#fff8bd,#dff4cd 65%,#f7fbf2);position:relative;display:grid;place-items:center;overflow:hidden}
+.celebrate-sam{background:radial-gradient(ellipse at center,#fff3d5,#e4f2fc 75%,#fcfbf3)}
+.junior-celebration>.junior-character{width:clamp(175px,37vw,242px);height:244px}
+.junior-celebration-caption{font-weight:950;font-size:clamp(17px,4vw,25px);color:var(--shade);margin:-2px 0 12px;text-align:center}
+.taz-swirl{animation:taz-swirl .14s linear infinite;transform-origin:110px 165px}
+.taz-whirl-body{animation:taz-whirl .16s linear infinite;transform-origin:110px 85px}.taz-speed{animation:taz-speed .19s ease-in-out infinite alternate;transform-origin:center}
+@keyframes taz-whirl{0%,100%{transform:translate(0,-14px) scaleX(1) rotate(-5deg)}50%{transform:translate(0,-14px) scaleX(.47) rotate(5deg)}}
+@keyframes taz-swirl{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.68) translateY(3px)}}
+@keyframes taz-speed{from{transform:translateX(-5px)}to{transform:translateX(5px)}}
+.sam-celebration-character{width:clamp(165px,35vw,222px);z-index:2;display:grid;justify-items:center;align-content:center;height:244px}
+.sam-celebration-character .junior-character{width:100%;height:244px}.celebrate-sam.action .sam-celebration-character{transform:translateX(-24%)}.celebrate-sam.done .sam-celebration-character{animation:sam-turn .4s ease-out both}.sam-ok-arm{transform-box:fill-box;transform-origin:bottom left;animation:sam-wave .75s ease-out 2}
+@keyframes sam-turn{from{transform:translateX(-24%) scaleX(.3)}to{transform:translateX(0) scaleX(1)}}@keyframes sam-wave{0%,100%{transform:rotate(0)}50%{transform:rotate(12deg)}}
+.sam-fire-scene{position:absolute;inset:0;pointer-events:none}.sam-foam{position:absolute;left:57%;top:51%;width:35%;height:21%;z-index:3}
+.sam-foam span{position:absolute;left:0;top:40%;width:20px;height:12px;border-radius:50%;background:#fff;box-shadow:0 0 2px #5ca1c5aa;animation:sam-foam .65s ease-out infinite;transform-origin:left}
+.sam-foam span:nth-child(2){animation-delay:.13s;top:30%}.sam-foam span:nth-child(3){animation-delay:.26s;top:47%}.sam-foam span:nth-child(4){animation-delay:.39s;top:55%}.sam-foam span:nth-child(5){animation-delay:.51s;top:39%}
+@keyframes sam-foam{from{transform:translate(0,0) scale(.55);opacity:.8}to{transform:translate(100px,10px) scale(2.5);opacity:.1}}
+.sam-flame{position:absolute;right:6%;top:54%;width:60px;height:70px;background:#e75e37;border-radius:70% 18% 50% 50%;transform:rotate(25deg);transform-origin:center bottom;animation:sam-fire-out 2.2s ease-out forwards;box-shadow:0 3px 12px #dc893a66}
+.sam-flame i,.sam-flame b,.sam-flame em{position:absolute;display:block;border-radius:70% 18% 50% 50%}.sam-flame i{background:#f7a63b;width:42px;height:53px;left:8px;bottom:0;transform:rotate(-4deg)}.sam-flame b{background:#ffe277;width:22px;height:38px;left:18px;bottom:0;transform:rotate(12deg)}.sam-flame em{background:#e8752c;width:19px;height:36px;left:6px;top:-6px;transform:rotate(-36deg)}
+@keyframes sam-fire-out{0%,15%{transform:rotate(25deg) scale(1);opacity:1}88%{transform:rotate(10deg) scale(.1);opacity:.4}100%{transform:scale(0);opacity:0}}
+.sam-ok-mark{position:absolute;right:16%;top:25%;font-size:clamp(36px,7vw,64px);animation:sam-turn .4s ease-out}
+@media(max-width:520px){.junior-helper{gap:6px;padding:7px;min-height:86px}.junior-guide-button{width:73px;font-size:10px;min-height:74px}.junior-guide-button .junior-character{width:58px;height:66px}.junior-celebration{min-height:205px}.junior-celebration>.junior-character,.sam-celebration-character,.sam-celebration-character .junior-character{height:205px}.sam-flame{width:45px;height:56px;right:6%}.sam-flame i{width:32px;height:42px}.sam-flame b{width:14px;height:29px;left:15px}.sam-ok-mark{right:8%}.sam-foam span{animation-name:sam-foam-small}@keyframes sam-foam-small{from{transform:translate(0,0) scale(.55);opacity:.8}to{transform:translate(60px,10px) scale(2);opacity:.1}}}
+@media(prefers-reduced-motion:reduce){.junior-helper.helping .junior-character,.taz-swirl,.taz-whirl-body,.taz-speed,.sam-ok-arm,.sam-ok-mark,.celebrate-sam.done .sam-celebration-character,.sam-foam span,.sam-flame{animation:none!important;transition:none!important}.sam-flame{display:none}}

@@ -3,8 +3,8 @@ import {MEMORY_THEMES,memoryDeck} from './preschool-memory.js';
 import {storageKeys} from './storage-keys.js';
 export const FAMILY_PROFILES=[
  {id:'ethan',name:'Ethan',symbol:'⚽',world:'L’isola dell’esploratore',subtitle:'L’arcipelago delle meraviglie',theme:'ethan'},
- {id:'ryan',name:'Ryan',symbol:'🐬',world:'Il mare delle scoperte',subtitle:'Piccolo esploratore · 4 anni',theme:'ryan'},
- {id:'jason',name:'Jason',symbol:'🏎️',world:'La pista delle scoperte',subtitle:'Piccolo esploratore · 4 anni',theme:'jason'},
+ {id:'ryan',name:'Ryan',symbol:'🐬',world:'Le isole selvagge di Taz',subtitle:'Piccolo esploratore · 4 anni',theme:'ryan'},
+ {id:'jason',name:'Jason',symbol:'🏎️',world:'L’arcipelago dei soccorsi',subtitle:'Piccolo esploratore · 4 anni',theme:'jason'},
 ];
 export function familyKeys(id,hostname){
  const base=storageKeys(hostname);
