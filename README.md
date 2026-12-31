@@ -1,6 +1,6 @@
 # Piccola Accademia dell'Avventura
 
-Versione TEST del 30 dicembre 2026: ingresso comune ai tre fratelli. Ethan conserva integralmente il suo arcipelago di seconda elementare; Ryan e Jason hanno percorsi ludici di scuola dell’infanzia (4 anni). Vedi [Famiglia](docs/FAMIGLIA.md). Il rilascio pubblico precedente non viene modificato da questo ramo.
+Versione TEST del 31 dicembre 2026: ingresso comune ai tre fratelli. Ethan conserva integralmente il suo arcipelago di seconda elementare; Ryan e Jason hanno percorsi ludici di scuola dell’infanzia (4 anni). Vedi [Famiglia](docs/FAMIGLIA.md). Il rilascio pubblico precedente non viene modificato da questo ramo.
 
 ## Avvio locale
 ```bash
@@ -17,7 +17,7 @@ npm run build
 - Sette aree: matematica, italiano, logica, geometria, geografia, scienze/storia e inglese introduttivo.
 - Isola illustrata con mare, spiagge, colline, foresta, laguna, cascata, barca e bussola.
 - Percorso Ethan: due luoghi iniziali e nuove zone sbloccate progressivamente con i timbri delle materie distinte.
-- Ethan: dieci domande per missione, tre difficoltà, due suggerimenti (quattro in inglese). Ryan e Jason: sei giochi visuali da cinque sfide.
+- Ethan: dieci domande per missione, tre difficoltà, due suggerimenti (quattro in inglese). Ryan e Jason: sette isole: cinque giochi visivi, Memory a tre coppie e fiabe narrate; proposte di vita pratica fuori dallo schermo.
 - Ethan: stella con almeno 7 risposte corrette su 10. Ryan e Jason conquistano una stella completando un gioco, con tentativi liberi.
 - Area genitori con riepilogo, risposte da ripassare, ricompense e modifica del PIN.
 - Salvataggio automatico locale, esportazione e ripristino dei progressi tramite file JSON.

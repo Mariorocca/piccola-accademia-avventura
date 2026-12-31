@@ -1,6 +1,8 @@
+import {storyFor} from './preschool-stories.js';
+import {MEMORY_THEMES,memoryDeck} from './preschool-memory.js';
 import {storageKeys} from './storage-keys.js';
 export const FAMILY_PROFILES=[
- {id:'ethan',name:'Ethan',symbol:'⚽',world:'L’isola di Ethan',subtitle:'L’arcipelago delle meraviglie',theme:'ethan'},
+ {id:'ethan',name:'Ethan',symbol:'⚽',world:'L’isola dell’esploratore',subtitle:'L’arcipelago delle meraviglie',theme:'ethan'},
  {id:'ryan',name:'Ryan',symbol:'🐬',world:'Il mare delle scoperte',subtitle:'Piccolo esploratore · 4 anni',theme:'ryan'},
  {id:'jason',name:'Jason',symbol:'🏎️',world:'La pista delle scoperte',subtitle:'Piccolo esploratore · 4 anni',theme:'jason'},
 ];
@@ -16,7 +18,8 @@ export const ACTIVITIES=[
  {id:'numbers',title:'Contiamo',icon:'🔢',instruction:'Tocca il gruppo con la stessa quantità.'},
  {id:'pairs',title:'Gemelli',icon:'🧩',instruction:'Trova l’oggetto uguale.'},
  {id:'patterns',title:'Sequenze',icon:'🌈',instruction:'Quale viene dopo?'},
- {id:'memory',title:'Memoria',icon:'💡',instruction:'Guarda, ricorda, poi trova.'},
+ {id:'memory',title:'Memory',icon:'🃏',instruction:'Gira due carte e trova tutte le coppie uguali.'},
+ {id:'stories',title:'Fiabe',icon:'📖',instruction:'Ascolta la storia e scegli le figure giuste.'},
 ];
 export const GAME_LENGTH=5;
 export const COLORS=[{value:'#d63e38',label:'rosso'},{value:'#f4cf36',label:'giallo'},{value:'#209963',label:'verde'},{value:'#287fcb',label:'blu'},{value:'#9b5ad1',label:'viola'}];
@@ -32,6 +35,8 @@ const object=v=>({kind:'object',value:v});
 const visual=(kind,value)=>({kind,value});
 export function makeGame(id,activity,round=0){
  if(!OBJECTS[id]||!ACTIVITIES.some(a=>a.id===activity)||!Number.isSafeInteger(round)||round<0)throw Error('Missione non valida');
+ if(activity==='stories'){const story=storyFor(round);const r=rng(hash(id+'-stories-'+round));return story.questions.map((q,i)=>{const choices=shuffle([q.answer,...q.wrong],r).map(object);return {id:'stories-'+round+'-'+i,prompt:q.prompt,choices,ok:choices.findIndex(v=>v.value===q.answer),cue:null};});}
+ if(activity==='memory')throw Error('Usa il mazzo Memory');
  const r=rng(hash(id+'-'+activity+'-'+round)),items=OBJECTS[id],kind=activity==='colors'?'color':activity==='shapes'?'shape':activity==='numbers'?'count':'object';
  const bank=kind==='color'?[0,1,2,3,4]:kind==='shape'?[...SHAPES]:kind==='count'?[1,2,3,4,5]:items;
  const targets=shuffle(bank,r).slice(0,GAME_LENGTH);
@@ -46,13 +51,14 @@ export function makeGame(id,activity,round=0){
  });
 }
 export function emptyPreschool(){return {version:1,rounds:{},attempts:[],drafts:{}};}
-export function readPreschool(key){try{return cleanPreschool(JSON.parse(localStorage.getItem(key)||'null'));}catch{return emptyPreschool()}}
-export function cleanPreschool(raw){
+export function readPreschool(key,profile){try{return cleanPreschool(JSON.parse(localStorage.getItem(key)||'null'),profile);}catch{return emptyPreschool()}}
+export function cleanPreschool(raw,profile){
  const data=emptyPreschool();
  if(raw?.version!==1)return data;
  for(const a of ACTIVITIES){
   const n=raw.rounds?.[a.id];if(Number.isSafeInteger(n)&&n>=0)data.rounds[a.id]=n;
   const d=raw.drafts?.[a.id];
+  if(a.id==='memory'){if(d&&d.round===(data.rounds.memory||0)&&MEMORY_THEMES.some(t=>t.id===d.theme)&&Array.isArray(d.matched)&&Number.isInteger(d.misses)&&d.misses>=0){const matched=[...new Set(d.matched.filter(i=>Number.isInteger(i)&&i>=0&&i<6))];const deck=memoryDeck(profile||'ryan',d.theme,d.round);const valid=matched.every(i=>matched.some(j=>i!==j&&deck[i]===deck[j]));data.drafts.memory={round:d.round,theme:d.theme,matched:valid?matched:[],misses:d.misses};}continue;}
   if(d&&Number.isSafeInteger(d.round)&&d.round>=0&&d.round===(data.rounds[a.id]||0)&&Number.isInteger(d.index)&&d.index>=0&&d.index<GAME_LENGTH&&Number.isInteger(d.misses)&&d.misses>=0){
    data.drafts[a.id]={round:d.round,index:d.index,misses:d.misses,ready:d.ready===true,solved:d.solved===true,lastWrong:Number.isInteger(d.lastWrong)&&d.lastWrong>=0&&d.lastWrong<3?d.lastWrong:null};
   }

@@ -1,6 +1,11 @@
 import React,{useEffect,useState} from 'react';
 import {ACTIVITIES,FAMILY_PROFILES,COLORS,GAME_LENGTH,familyKeys,makeGame,readPreschool,emptyPreschool,cleanPreschool} from './family-profiles.js';
 import {privatePortrait} from './portrait.js';
+import Practical,{WorkedExample} from './preschool-practical.jsx';
+import PreschoolMap from './preschool-map.jsx';
+import MemoryGame,{MemoryPicker} from './preschool-memory-view.jsx';
+import Listen from './preschool-audio.jsx';
+import {storyFor,STORIES} from './preschool-stories.js';
 import UsageTimer from './usage-timer.jsx';
 import './family.css';
 
@@ -33,19 +38,21 @@ function Visual({v}){
 function parentPin(){try{const p=JSON.parse(localStorage.getItem(familyKeys('ethan').progress)||'null')?.parentPin;return /^[0-9]{4,8}$/.test(String(p??''))?String(p):'1239'}catch{return '1239'}}
 export default function LittleWorld({profile,onExit}){
  const keys=familyKeys(profile.id);
- const [data,setData]=useState(()=>readPreschool(keys.progress)),[activity,setActivity]=useState(null),[view,setView]=useState('home');
+ const [data,setData]=useState(()=>readPreschool(keys.progress,profile.id)),[activity,setActivity]=useState(null),[view,setView]=useState('home');
  const [locked,setLocked]=useState(false),[request,setRequest]=useState(0),[pin,setPin]=useState(''),[auth,setAuth]=useState(false),[pinError,setPinError]=useState(false),[storageError,setStorageError]=useState(false),[notice,setNotice]=useState('');
  useEffect(()=>{try{localStorage.setItem(keys.progress,JSON.stringify(data));setStorageError(false)}catch{setStorageError(true)}},[data,keys.progress]);
  useEffect(()=>{if(locked){setAuth(false);setPin('');if(view==='parent'||view==='pin')setView('home')}},[locked,view]);
- const selected=ACTIVITIES.find(a=>a.id===activity),draft=activity?data.drafts[activity]:null,game=draft?makeGame(profile.id,activity,draft.round):null,question=draft&&game?.[draft.index];
+ const selected=ACTIVITIES.find(a=>a.id===activity),draft=activity?data.drafts[activity]:null,game=draft&&activity!=='memory'?makeGame(profile.id,activity,draft.round):null,question=draft&&game?.[draft.index];
  const total=data.attempts.length;
  function go(v){setView(v);window.scrollTo({top:0,behavior:'instant'})}
- function start(a){if(locked)return;setActivity(a.id);setData(d=>d.drafts[a.id]?d:{...d,drafts:{...d.drafts,[a.id]:{round:d.rounds[a.id]||0,index:0,misses:0,ready:false,solved:false,lastWrong:null}}});go('play')}
+ function start(a){if(locked)return;setActivity(a.id);if(a.id==='memory'){go(data.drafts.memory?'memory':'themes');return;}setData(d=>d.drafts[a.id]?d:{...d,drafts:{...d.drafts,[a.id]:{round:d.rounds[a.id]||0,index:0,misses:0,ready:false,solved:false,lastWrong:null}}});go('play')}
+ function pickMemory(theme){if(locked)return;setActivity('memory');setData(d=>({...d,drafts:{...d.drafts,memory:{round:d.rounds.memory||0,theme,matched:[],misses:0}}}));go('memory')}
+ function finishMemory(){if(locked||draft?.matched?.length!==6)return;setData(d=>{const entry=d.drafts.memory;if(entry?.matched?.length!==6)return d;const drafts={...d.drafts};delete drafts.memory;return {...d,drafts,rounds:{...d.rounds,memory:entry.round+1},attempts:[...d.attempts,{activity:'memory',round:entry.round,misses:entry.misses,date:new Date().toISOString()}]}});go('done')}
  function update(fn){setData(d=>{const entry=d.drafts[activity];if(!entry)return d;return {...d,drafts:{...d.drafts,[activity]:fn(entry)}}})}
- function choose(i){if(locked||!question||draft.solved||(activity==='memory'&&!draft.ready))return;update(d=>d.solved?d:(i===question.ok?{...d,solved:true,lastWrong:null}:{...d,misses:d.misses+1,lastWrong:i}));}
+ function choose(i){if(locked||!question||draft.solved||(activity==='stories'&&!draft.ready))return;update(d=>d.solved?d:(i===question.ok?{...d,solved:true,lastWrong:null}:{...d,misses:d.misses+1,lastWrong:i}));}
  function next(){
   if(locked||!draft?.solved)return;
-  if(draft.index<GAME_LENGTH-1){update(d=>d.solved&&d.index===draft.index?{...d,index:d.index+1,ready:false,solved:false,lastWrong:null}:d);return;}
+  if(draft.index<GAME_LENGTH-1){update(d=>d.solved&&d.index===draft.index?{...d,index:d.index+1,ready:activity==='stories',solved:false,lastWrong:null}:d);return;}
   setData(d=>{const entry=d.drafts[activity];if(!entry?.solved||entry.index!==GAME_LENGTH-1)return d;
    const drafts={...d.drafts};delete drafts[activity];
    return {...d,drafts,rounds:{...d.rounds,[activity]:entry.round+1},attempts:[...d.attempts,{activity,round:entry.round,misses:entry.misses,date:new Date().toISOString()}]};
@@ -53,31 +60,33 @@ export default function LittleWorld({profile,onExit}){
  }
  function check(e){e.preventDefault();if(pin===parentPin()){setAuth(true);setPinError(false);setPin('');go('parent')}else{setPinError(true);setPin('')}}
  function exportData(){const u=URL.createObjectURL(new Blob([JSON.stringify({app:'piccola-accademia-junior',profile:profile.id,data})],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download='accademia-'+profile.id+'-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
- async function importData(f){if(!auth||!f)return;try{const p=JSON.parse(await f.text());if(p.app!=='piccola-accademia-junior'||p.profile!==profile.id||p.data?.version!==1||!Array.isArray(p.data.attempts))throw Error();setData(cleanPreschool(p.data));setNotice('Progressi ripristinati.')}catch{setNotice('Backup non valido per questo profilo. ')}}
+ async function importData(f){if(!auth||!f)return;try{const p=JSON.parse(await f.text());if(p.app!=='piccola-accademia-junior'||p.profile!==profile.id||p.data?.version!==1||!Array.isArray(p.data.attempts))throw Error();setData(cleanPreschool(p.data,profile.id));setNotice('Progressi ripristinati.')}catch{setNotice('Backup non valido per questo profilo. ')}}
  return <div className={'little-world '+profile.theme} data-profile={profile.id}>
   <header className="little-header"><button className="family-back" onClick={onExit} aria-label="Cambia bambino">🏠 <span>Bambini</span></button><span className="little-name">{profile.symbol} <b>{profile.name.toUpperCase()}</b></span><UsageTimer storageKey={keys.time} parentPin={parentPin()} request={request} onLockedChange={setLocked} onExit={onExit}/><button className="family-back" onClick={()=>{setAuth(false);setPin('');setPinError(false);go('pin')}} aria-label="Genitori">🔒 <span>Genitori</span></button></header>
   <main className="little-main">
   {storageError&&<p role="alert">Non è possibile salvare i progressi su questo browser.</p>}
   {view==='home'&&<><section className="little-hero"><span className="little-hero-icon" aria-hidden="true">{profile.symbol}</span><div><p className="eyebrow">LA TUA AVVENTURA</p><h1>Ciao, {profile.name}!</h1><p>{profile.world}</p></div><div className="little-stars" aria-label={total+' stelle'}>⭐ <strong>{total}</strong></div></section>
-   <h2 className="little-title">A cosa giochiamo?</h2>
-   <div className="little-games">{ACTIVITIES.map(a=><button className="little-game" key={a.id} data-game={a.id} onClick={()=>start(a)}><span aria-hidden="true">{a.icon}</span><b>{a.title}</b><small>{data.drafts[a.id]?'Riprendi ▶':(data.rounds[a.id]||0)>0?'⭐ '+data.rounds[a.id]:'▶ Gioca'}</small></button>)}</div>
-   <aside className="little-offline"><span>🤸</span><div><b>Piccola sfida fuori dallo schermo</b><p>{profile.id==='ryan'?'Trova tre cose blu nella stanza e mostrale a un grande.':'Fai una pista con 5 oggetti e contali con un grande.'}</p></div></aside>
+   <PreschoolMap profile={profile} data={data} onStart={start}/>
+   <Practical locked={locked}/>
    </>}
-  {view==='play'&&question&&<section className="little-play" aria-label={selected.title}><button className="back-link" onClick={()=>go('home')}>← Giochi</button><h1>{selected.icon} {selected.title}</h1>
+  {view==='themes'&&<MemoryPicker onPick={pickMemory} onBack={()=>go('home')} locked={locked}/>}
+  {view==='memory'&&draft&&<MemoryGame key={profile.id+'-'+draft.round+'-'+draft.theme} profile={profile} draft={draft} locked={locked} onUpdate={update} onFinish={finishMemory} onBack={()=>go('home')} onThemes={()=>go('themes')}/>}
+  {view==='play'&&question&&<section className="little-play" aria-label={selected.title}><button className="back-link" onClick={()=>go('home')}>← Isole</button><h1>{selected.icon} {selected.title}</h1>
+   <Listen key={activity+'-help-'+draft.index} src={'/junior-audio/'+activity+'.mp3'} fallback={selected.instruction} disabled={locked}/>
+   <WorkedExample key={activity} activity={activity}/>
    <div className="little-steps" role="progressbar" aria-label="Sfide completate" aria-valuenow={draft.index+(draft.solved?1:0)} aria-valuemin={0} aria-valuemax={GAME_LENGTH}>{Array.from({length:GAME_LENGTH},(_,i)=><span key={i} className={i<draft.index||(i===draft.index&&draft.solved)?'complete':i===draft.index?'current':''}>{i<draft.index||(i===draft.index&&draft.solved)?'★':'☆'}</span>)}</div>
-   <p className="little-instruction">{selected.instruction}</p>
-   {activity==='memory'&&!draft.ready?<><div className="little-cue"><Visual v={question.cue}/></div><button className="little-next" onClick={()=>update(d=>({...d,ready:true}))}>👀 Sono pronto!</button></>:
-    <><div className="little-cue">{activity==='memory'?<span className="little-object" role="img" aria-label="Ricorda l’oggetto">❔</span>:<Visual v={question.cue}/>}</div>
+   {activity==='stories'&&!draft.ready?<div className="junior-story"><h2>{storyFor(draft.round).title}</h2><div className="story-art" aria-hidden="true">{storyFor(draft.round).art.map((x,i)=><span key={i}>{x}</span>)}</div><Listen src={'/junior-audio/story-'+(draft.round%STORIES.length)+'.mp3'} label="Ascolta la fiaba" fallback={storyFor(draft.round).text} disabled={locked}/><p>{storyFor(draft.round).text}</p><button className="little-next" onClick={()=>update(d=>({...d,ready:true}))}>▶ Giochiamo!</button></div>:
+    <><p className="little-instruction">{activity==='stories'?question.prompt:selected.instruction}</p>
+     {activity==='stories'?<><Listen key={question.id} src={'/junior-audio/story-'+(draft.round%STORIES.length)+'-q'+draft.index+'.mp3'} label="Ascolta la domanda" fallback={question.prompt} disabled={locked}/><button className="back-link" onClick={()=>update(d=>({...d,ready:false}))}>📖 Ascolta ancora la fiaba</button></>:<div className="little-cue"><span className="cue-badge">{activity==='patterns'?'Completa la sequenza':'👀 CERCA QUESTA FIGURA'}</span><Visual v={question.cue}/><span className="cue-arrow" aria-hidden="true">↓</span></div>}
      <div className="little-choices">{question.choices.map((v,i)=><button key={i} data-choice={i} aria-label={label(v)} className={'little-choice '+(draft.solved&&i===question.ok?'right':draft.lastWrong===i?'retry':'')} disabled={draft.solved||locked} onClick={()=>choose(i)}><Visual v={v}/>{draft.solved&&i===question.ok&&<span className="choice-check">✓</span>}</button>)}</div>
      <div className="little-feedback" role="status">{draft.solved?'🌟 Bravissimo!':draft.lastWrong!==null?'💛 Riprova con calma!':'Tocca una figura 👆'}</div>
      {draft.solved&&<button className="little-next" onClick={next}>{draft.index===GAME_LENGTH-1?'⭐ Conquista la stella!':'Avanti ➜'}</button>}
-     {activity==='memory'&&!draft.solved&&<button className="back-link" onClick={()=>update(d=>({...d,ready:false,lastWrong:null}))}>👀 Guarda ancora</button>}
     </>}
    </section>}
   {view==='done'&&<section className="little-done"><span aria-hidden="true">⭐</span><h1>Bravo, {profile.name}!</h1><p>Hai conquistato una stella!</p><strong>{total} ⭐</strong><button className="little-next" onClick={()=>start(selected)}>🔁 Gioca ancora</button><button className="family-back" onClick={()=>go('home')}>🏠 Altri giochi</button></section>}
   {view==='pin'&&<section className="little-parent"><button className="back-link" onClick={()=>go('home')}>← Giochi</button><h1>🔒 Genitori · {profile.name}</h1><form onSubmit={check}><label>PIN genitori<input type="password" inputMode="numeric" maxLength={8} aria-label="PIN genitori" value={pin} onChange={e=>setPin(e.target.value)}/></label>{pinError&&<p role="alert">PIN non corretto.</p>}<button type="submit" className="primary-button">Entra</button></form></section>}
   {view==='parent'&&auth&&<section className="little-parent"><button className="back-link" onClick={()=>{setAuth(false);go('home')}}>← Giochi</button><h1>Progressi di {profile.name}</h1><p>{total} giochi completati · {total} stelle</p>{ACTIVITIES.map(a=><div className="parent-row" key={a.id}><span>{a.icon} {a.title}</span><b>{data.rounds[a.id]||0} ⭐</b></div>)}
-   <p>Proponi brevi giochi insieme; nessun punteggio negativo o confronto fra fratelli.</p><button className="secondary-button" onClick={()=>setRequest(n=>n+1)}>⏱ Prolunga il tempo</button>
+   <p>Proponi brevi giochi insieme; nessun punteggio negativo o confronto fra fratelli. Le stelle registrano le attività esplorate, non misurano il valore del bambino. Le attività con oggetti veri sono importanti quanto i giochi digitali.</p><button className="secondary-button" onClick={()=>setRequest(n=>n+1)}>⏱ Prolunga il tempo</button>
    <h2>Backup del profilo</h2><button className="secondary-button" onClick={exportData}>Esporta progressi</button><label className="backup-import">Ripristina da file<input type="file" accept=".json,application/json" onChange={e=>{importData(e.target.files?.[0]);e.target.value=''}}/></label><button className="danger-button" onClick={()=>{if(confirm('Azzera solo i progressi di '+profile.name+'?')){setData(emptyPreschool());setNotice('Progressi azzerati.')}}}>Azzera i progressi di {profile.name}</button>{notice&&<p role="status">{notice}</p>}<p className="fine-print">Salvataggio locale, distinto per bambino e dispositivo. Il PIN è lo stesso di Ethan su questo browser. Il PIN non è un’autenticazione di sicurezza.</p></section>}
   </main>
  </div>
