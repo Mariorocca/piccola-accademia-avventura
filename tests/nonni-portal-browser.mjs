@@ -35,39 +35,39 @@ try{
  await parentPage.getByRole('button',{name:'🔒 Area genitori'}).click();
  await parentPage.getByLabel('PIN genitori').fill('0000');await parentPage.getByRole('button',{name:'Entra',exact:true}).click();await parentPage.getByText('PIN non corretto.').waitFor();
  await parentPage.getByLabel('PIN genitori').fill('8675');await parentPage.getByRole('button',{name:'Entra',exact:true}).click();
- await parentPage.getByRole('button',{name:'Apri Gestione nonni'}).click();await parentPage.getByLabel('Link di attivazione genitori').fill(origin+'/api/nonni?view=login&role=parent#key='+parent);
- await parentPage.getByRole('button',{name:'Attiva Gestione nonni'}).click();
- const portal=parentPage.frameLocator('iframe[title="Gestione nonni riservata"]');
- await portal.getByRole('heading',{name:'👵👴 Gestione nonni'}).waitFor();
+ await parentPage.getByRole('button',{name:'Apri Gestione famiglia e amici'}).click();await parentPage.getByLabel('Link di attivazione genitori').fill(origin+'/api/nonni?view=login&role=parent#key='+parent);
+ await parentPage.getByRole('button',{name:'Attiva Gestione famiglia e amici'}).click();
+ const portal=parentPage.frameLocator('iframe[title="Gestione famiglia e amici riservata"]');
+ await portal.getByRole('heading',{name:'👪 Gestione famiglia e amici'}).waitFor();
  await portal.getByRole('button',{name:'Carica dati di esempio'}).click();
- await portal.getByLabel('Mostra i progressi ai nonni').check();await portal.getByRole('button',{name:'Salva impostazioni'}).click();
- await portal.getByRole('button',{name:'Crea link Nonni'}).click();const invite=await portal.locator('.urlbox').innerText();assert.ok(invite.includes('#key='));
+ await portal.getByLabel('Mostra i progressi a famiglia e amici autorizzati').check();await portal.getByRole('button',{name:'Salva impostazioni'}).click();
+ await portal.getByRole('button',{name:'Crea link famiglia e amici'}).click();const invite=await portal.locator('.urlbox').innerText();assert.ok(invite.includes('#key='));
  // Returning to family selector closes the SERVER session, not just the iframe.
- {const locked=parentPage.waitForResponse(r=>r.url().includes('parent-lock')&&r.status()===200);await parentPage.getByRole('button',{name:'Chiudi Gestione nonni'}).click();await locked;}
+ {const locked=parentPage.waitForResponse(r=>r.url().includes('parent-lock')&&r.status()===200);await parentPage.getByRole('button',{name:'Chiudi Gestione famiglia e amici'}).click();await locked;}
  assert.equal((await parentPage.request.get(origin+'/api/nonni?action=state&audience=parent')).status(),404);
  await parentPage.getByRole('button',{name:'← Torna ai bambini'}).click();
  await parentPage.getByRole('button',{name:'RYAN',exact:true}).click();await parentPage.getByRole('button',{name:'Genitori',exact:true}).click();
- await parentPage.getByLabel('PIN genitori').fill('8675');await parentPage.getByRole('button',{name:'Entra',exact:true}).click();await parentPage.getByRole('button',{name:'Apri Gestione nonni'}).click();
- await portal.getByRole('heading',{name:'👵👴 Gestione nonni'}).waitFor();
+ await parentPage.getByLabel('PIN genitori').fill('8675');await parentPage.getByRole('button',{name:'Entra',exact:true}).click();await parentPage.getByRole('button',{name:'Apri Gestione famiglia e amici'}).click();
+ await portal.getByRole('heading',{name:'👪 Gestione famiglia e amici'}).waitFor();
  const grand=await browser.newPage({viewport:{width:390,height:844}});grand.on('pageerror',()=>errors++);await grand.goto(invite);
- await grand.getByRole('heading',{name:'👵👴 L’isola dei Nonni'}).waitFor();await grand.getByText('DATI DI ESEMPIO · TEST').waitFor();
- await grand.getByRole('button',{name:'🌿 Ryan'}).click();assert.match(await grand.locator('.world-title').innerText(),/Taz/);assert.equal(await grand.getByRole('button',{name:'Revoca accesso Nonni'}).count(),0);assert.equal(await grand.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);
+ await grand.getByRole('heading',{name:'👪 Famiglia e amici'}).waitFor();await grand.getByText('DATI DI ESEMPIO · TEST').waitFor();assert.equal(await grand.locator('img[data-family-cover],img[src*="family-cover"]').count(),0);
+ await grand.getByRole('button',{name:'🌿 Ryan'}).click();assert.match(await grand.locator('.world-title').innerText(),/Taz/);assert.equal(await grand.getByRole('button',{name:'Revoca accesso famiglia e amici'}).count(),0);assert.equal(await grand.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);
  // Upload a harmless synthetic picture with the actual browser decoder.
  await grand.locator('input[type=file]').setInputFiles({name:'sample.webp',mimeType:'image/webp',buffer:map});
  await grand.getByLabel('Un piccolo messaggio (facoltativo)').fill('Prova album');await grand.getByRole('button',{name:'Carica foto'}).click();await grand.getByText('Foto caricata, in attesa di approvazione.').waitFor();
- {const locked=parentPage.waitForResponse(r=>r.url().includes('parent-lock')&&r.status()===200);await parentPage.getByRole('button',{name:'Chiudi Gestione nonni'}).click();await locked;}await parentPage.getByRole('button',{name:'Apri Gestione nonni'}).click();await portal.getByText('Prova album').waitFor();await portal.getByRole('button',{name:'Approva'}).click();await portal.getByText('Foto approvata.').waitFor();
+ {const locked=parentPage.waitForResponse(r=>r.url().includes('parent-lock')&&r.status()===200);await parentPage.getByRole('button',{name:'Chiudi Gestione famiglia e amici'}).click();await locked;}await parentPage.getByRole('button',{name:'Apri Gestione famiglia e amici'}).click();await portal.getByText('Prova album').waitFor();await portal.getByRole('button',{name:'Approva'}).click();await portal.getByText('Foto approvata.').waitFor();
  const fam=await browser.newContext();const r=await fam.request.get(origin+'/api/nonni?action=state&audience=family',{headers:{cookie:'__Host-academy-access='+family}});assert.equal(r.status(),200);const gallery=(await r.json()).gallery;assert.equal(gallery.length,1);assert.equal(gallery[0].caption,'Prova album');
- parentPage.on('dialog',d=>d.accept());await portal.getByRole('button',{name:'Revoca accesso Nonni'}).click();await portal.getByText('Accesso revocato.').waitFor();const denied=await grand.request.get(origin+'/api/nonni?action=state&audience=nonni');assert.equal(denied.status(),404);
+ parentPage.on('dialog',d=>d.accept());await portal.getByRole('button',{name:'Revoca accesso famiglia e amici'}).click();await portal.getByText('Accesso revocato.').waitFor();const denied=await grand.request.get(origin+'/api/nonni?action=state&audience=nonni');assert.equal(denied.status(),404);
  // Test narrow layout and automatic PIN synchronization after a change from Ethan.
  {const locked=parentPage.waitForResponse(r=>r.url().includes('parent-lock')&&r.status()===200);await parentPage.getByRole('button',{name:'Cambia bambino'}).click();await locked;}
  await parentPage.setViewportSize({width:390,height:844});await parentPage.getByRole('button',{name:'JASON',exact:true}).click();
  await parentPage.getByRole('button',{name:'Genitori',exact:true}).click();await parentPage.getByLabel('PIN genitori').fill('8675');await parentPage.getByRole('button',{name:'Entra',exact:true}).click();
- await parentPage.getByRole('button',{name:'Apri Gestione nonni'}).click();await portal.getByRole('heading',{name:'👵👴 Gestione nonni'}).waitFor();assert.equal(await parentPage.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);
+ await parentPage.getByRole('button',{name:'Apri Gestione famiglia e amici'}).click();await portal.getByRole('heading',{name:'👪 Gestione famiglia e amici'}).waitFor();assert.equal(await parentPage.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);
  {const locked=parentPage.waitForResponse(r=>r.url().includes('parent-lock')&&r.status()===200);await parentPage.getByRole('button',{name:'Cambia bambino'}).click();await locked;}
- await parentPage.getByRole('button',{name:'ETHAN',exact:true}).click();await parentPage.getByRole('button',{name:'🔒 Genitori',exact:true}).click();await parentPage.getByLabel('PIN genitori').fill('8675');await parentPage.getByRole('button',{name:'Entra',exact:true}).click();await parentPage.getByRole('button',{name:'Apri Gestione nonni'}).click();await portal.getByRole('heading',{name:'👵👴 Gestione nonni'}).waitFor();
+ await parentPage.getByRole('button',{name:'ETHAN',exact:true}).click();await parentPage.getByRole('button',{name:'🔒 Genitori',exact:true}).click();await parentPage.getByLabel('PIN genitori').fill('8675');await parentPage.getByRole('button',{name:'Entra',exact:true}).click();await parentPage.getByRole('button',{name:'Apri Gestione famiglia e amici'}).click();await portal.getByRole('heading',{name:'👪 Gestione famiglia e amici'}).waitFor();
  await parentPage.getByText('Impostazioni e backup',{exact:true}).click();await parentPage.getByLabel('Nuovo PIN').fill('4321');await parentPage.getByLabel('Conferma PIN').fill('4321');await parentPage.getByRole('button',{name:'Salva PIN'}).click();await parentPage.getByText('PIN aggiornato.',{exact:true}).waitFor();
  assert.equal((await parentPage.request.get(origin+'/api/nonni?action=state&audience=parent')).status(),404);
- await parentPage.getByRole('button',{name:'Apri Gestione nonni'}).click();await portal.getByRole('heading',{name:'👵👴 Gestione nonni'}).waitFor();
+ await parentPage.getByRole('button',{name:'Apri Gestione famiglia e amici'}).click();await portal.getByRole('heading',{name:'👪 Gestione famiglia e amici'}).waitFor();
  assert.equal(await parentPage.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);assert.equal(errors,0);
  console.log('PASS: integrated PIN/modal, one-time enrollment, all three parent views, lock, PIN change, responsive read-only child tabs, browser upload, approval, shared album, revocation.');
 }finally{await browser.close();server.close()}

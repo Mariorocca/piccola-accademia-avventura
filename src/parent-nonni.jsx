@@ -5,7 +5,7 @@ import './parent-nonni.css';
 const endpoint='/api/nonni?action=';
 async function api(action,data,signal){
  const r=await fetch(endpoint+action,{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),cache:'no-store',signal});
- let body;try{body=await r.json()}catch{throw Error('Gestione nonni momentaneamente non disponibile.')}
+ let body;try{body=await r.json()}catch{throw Error('Gestione famiglia e amici momentaneamente non disponibile.')}
  if(!r.ok&&!body.code)throw Error(body.error||'Accesso non disponibile.');
  return body;
 }
@@ -47,16 +47,16 @@ export default function ParentNonni({pin}){
   }catch(e){if(id===operation.current){setError(e.message||'Operazione non riuscita.');setMode(pair?'setup':'closed');}}
  }
  if(!albumEnabled())return null;
- return <section className="parent-nonni" aria-label="Gestione nonni">
-  <div className="parent-nonni-heading"><span aria-hidden="true" className="parent-nonni-icon">👵👴</span><div><h2>Gestione nonni</h2><p>Link riservato, progressi condivisi e album fotografico.</p></div></div>
-  {mode==='closed'&&<button type="button" className="secondary-button" onClick={()=>authorize()}>Apri Gestione nonni</button>}
+ return <section className="parent-nonni" aria-label="Gestione famiglia e amici">
+  <div className="parent-nonni-heading"><span aria-hidden="true" className="parent-nonni-icon">👪</span><div><h2>Gestione famiglia e amici</h2><p>Link riservato a chi inviti tu, progressi condivisi e album fotografico.</p></div></div>
+  {mode==='closed'&&<button type="button" className="secondary-button" onClick={()=>authorize()}>Apri Gestione famiglia e amici</button>}
   {mode==='loading'&&<p role="status">Verifica dell’accesso riservato…</p>}
   {mode==='setup'&&<form onSubmit={e=>{e.preventDefault();authorize(true)}}>
    <p><strong>Prima attivazione su questo dispositivo.</strong> Incolla il link riservato all’area genitori che hai ricevuto. Autorizza il browser la prima volta; da quel momento basta il PIN dell’Accademia, fino alla scadenza o alla cancellazione dei dati del browser.</p>
    <label htmlFor="nonni-activation-link">Link di attivazione genitori</label><input id="nonni-activation-link" type="password" value={key} onChange={e=>setKey(e.target.value)} autoComplete="off" spellCheck={false} placeholder="Incolla il link privato" required/>
-   <button type="submit" className="primary-button">Attiva Gestione nonni</button> <button type="button" className="secondary-button" onClick={reset}>Annulla</button>
+   <button type="submit" className="primary-button">Attiva Gestione famiglia e amici</button> <button type="button" className="secondary-button" onClick={reset}>Annulla</button>
    </form>}
-  {mode==='open'&&<><div className="parent-nonni-toolbar"><span>🔒 Accesso genitori verificato</span><button type="button" className="secondary-button" onClick={reset}>Chiudi Gestione nonni</button></div><iframe ref={frame} title="Gestione nonni riservata" src="/api/nonni?view=parent&embedded=1" style={{height:height+'px'}} allow="clipboard-write 'self'" referrerPolicy="no-referrer"/></>}
+  {mode==='open'&&<><div className="parent-nonni-toolbar"><span>🔒 Accesso genitori verificato</span><button type="button" className="secondary-button" onClick={reset}>Chiudi Gestione famiglia e amici</button></div><iframe ref={frame} title="Gestione famiglia e amici riservata" src="/api/nonni?view=parent&embedded=1" style={{height:height+'px'}} allow="clipboard-write 'self'" referrerPolicy="no-referrer"/></>}
   {error&&<><p role="alert" className="error">{error}</p>{mode==='closed'&&<button type="button" className="secondary-button" onClick={()=>{setError('');setMode('setup')}}>Riattiva questo dispositivo</button>}</>}
  </section>
 }

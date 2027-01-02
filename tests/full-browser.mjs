@@ -31,7 +31,7 @@ try{
  await button('Prossima parola →').click();await button('Torna all’arcipelago').click();
  assert.equal((await state()).attempts.length,0);assert.equal(Object.keys((await state()).drafts).length,0);assert.equal((await state()).passportUnlocked.length,2);
  console.log('PASS first tutorial, practice error/correct, no points, replay, and early English rabbit/dog audio with no progress mutation.');
-  assert.equal(await page.locator('.map-place:not(.locked)').count(),2);assert.equal(await page.locator('.island-life').count(),2);assert.match(await page.locator('[data-testid=usage-time]').innerText(),/^19:|^20:/);
+  assert.equal(await page.locator('.map-place:not(.locked)').count(),2);assert.equal(await page.locator('.adventure-ship').count(),1);assert.match(await page.locator('[data-testid=usage-time]').innerText(),/^19:|^20:/);
  assert.equal(await page.locator('.guide-listen, [aria-label="Attiva voce virtuale"],[aria-label="Disattiva voce virtuale"]').count(),0);assert.equal(await page.locator('.animated-guide .guide-sprite').evaluate(el=>getComputedStyle(el).animationName),'none');
  assert.equal(await page.locator('[aria-label="Metti in pausa animazioni"]').count(),1);
  await page.locator('.map-place.locked').first().click();assert.match(await page.locator('.guide-dialog p').innerText(),/si apre/);
@@ -39,7 +39,7 @@ try{
  let total=0,stars=0,attempts=0;const earned=new Set();
  for(const [id,label] of names){
   for(const [level,mult,score] of [['facile',1,8],['medio',2,9],['difficile',3,id==='matematica'?6:7]]){
-   await button(label).click();assert.equal(await page.locator('.level-card').count(),3);await page.locator('.level-card.'+level).click();
+   await button(label).click();await page.locator('.arrival-cinematic[open]').waitFor();await page.getByRole('button',{name:'Salta filmato ›'}).click();await page.locator('.level-card').first().waitFor();assert.equal(await page.locator('.level-card').count(),3);await page.locator('.level-card.'+level).click();
    if(id==='inglese'){
     assert.equal(await page.locator('.english-study-card').count(),1);
     await button('🔊 Ascolta la parola').click();
@@ -74,7 +74,7 @@ try{
    }else assert.equal(await page.locator('.cr7-celebration').count(),0);
    await button('📖 Soluzioni').click();assert.equal(await page.locator('.solution-option.correct').count(),10);assert.equal(await page.locator('.solution-option.wrong').count(),10-score);
    await button('← Risultato').click();await button('Torna all’arcipelago').click();
-   assert.equal(await page.locator('.map-place:not(.locked)').count(),Math.min(7,2+earned.size));assert.equal(await page.locator('.island-life').count(),Math.min(7,2+earned.size));
+   assert.equal(await page.locator('.map-place:not(.locked)').count(),Math.min(7,2+earned.size));assert.equal(await page.locator('.adventure-ship').count(),1);
    console.log('PASS',id,level,score,'correct',total,'pt',stars,'stars');
   }
  }

@@ -105,3 +105,43 @@
 @media(max-height:540px){.junior-celebration-card{gap:4px;padding:10px}.junior-celebration-dialog .junior-celebration{height:min(36dvh,220px)}.junior-celebration-call{font-size:23px}.junior-celebration-card h2{font-size:24px}}
 @media(prefers-reduced-motion:reduce){.junior-celebration-dialog *{animation:none!important;transition:none!important}}
 .junior-celebration-dialog[data-reduced-motion=true] *{animation:none!important;transition:none!important}
+
+/* Reference-accurate cutouts: each visual pose is composited locally from the
+   supplied encrypted source (no downloaded cartoon frames or character video). */
+.junior-celebration-dialog .junior-celebration.reference-scene{height:min(400px,49dvh,65vw)}
+.junior-celebration-dialog .reference-scene .junior-character{height:100%;width:100%;max-width:100%;filter:drop-shadow(0 5px 5px #11283a55)}
+.ref-taz-stage{transform-origin:280px 405px;transform-box:view-box}
+.ref-taz-pose{transform-origin:280px 205px;transform-box:view-box}
+.ref-spinning{animation:ref-taz-hop 2.35s cubic-bezier(.28,.65,.45,1) both}
+.ref-spinning .ref-taz-pose{animation:ref-taz-pose 2.35s linear both}
+.ref-taz-vortex{transform-origin:280px 390px;transform-box:view-box;animation:ref-taz-vortex 2.35s linear both}
+.ref-taz-bands{transform-origin:280px 250px;transform-box:view-box;animation:ref-taz-bands .13s linear infinite}
+.ref-taz-dust{animation:taz-dust .3s linear infinite alternate}
+.ref-taz-speed-lines{animation:ref-taz-bands .2s linear infinite;transform-origin:280px 240px}
+.ref-praise{animation:ref-taz-settle .36s ease-out both}
+@keyframes ref-taz-hop{0%{transform:scale(.93) translateY(3px)}10%{transform:scale(1.015) translateY(-5px)}21%{transform:translateX(-12px) skewX(2deg)}40%{transform:translateX(-66px) skewX(-5deg)}61%{transform:translateX(65px) skewX(6deg)}81%{transform:translateX(-33px) skewX(-2deg)}100%{transform:translateX(0) scale(1)}}
+@keyframes ref-taz-pose{0%,9%{transform:scaleX(1);opacity:1}14%{transform:scaleX(.2);opacity:1}18%{transform:scaleX(-1);opacity:1}22%{transform:scaleX(.15);opacity:.55}25%{transform:scaleX(-.8);opacity:.28}30%,77%{transform:scaleX(.45);opacity:.1}82%{transform:scaleX(-.55);opacity:.45}87%{transform:scaleX(.1);opacity:.8}92%{transform:scaleX(1.06);opacity:1}96%{transform:scaleX(.93);opacity:1}100%{transform:scaleX(1);opacity:1}}
+@keyframes ref-taz-vortex{0%,9%{transform:scale(.35);opacity:0}17%{transform:scale(.8);opacity:.4}27%,77%{transform:scale(1.02);opacity:1}87%{transform:scale(.72);opacity:.38}97%,100%{transform:scale(.35);opacity:0}}
+@keyframes ref-taz-bands{0%,100%{transform:scaleX(1) skewY(-3deg)}50%{transform:scaleX(.82) skewY(5deg)}}
+@keyframes ref-taz-settle{0%{transform:scale(1.035,.96)}65%{transform:scale(.985,1.02)}100%{transform:scale(1)}}
+.ref-sam-spraying .ref-sam-head{transform-box:view-box;animation:ref-sam-look .42s ease-in-out both}
+.ref-sam-arms{transform-box:view-box;transform-origin:180px 200px;animation:ref-sam-brace 1.4s ease-in-out infinite alternate}
+.ref-sam-turn{transform-origin:280px 412px;animation:ref-sam-turn .48s cubic-bezier(.2,.8,.35,1) both}
+.ref-sam-ok{transform-origin:280px 214px;transform-box:view-box;animation:ref-sam-ok .42s .3s ease-out both}
+.ref-sam-fire-scene .sam-water{animation:ref-sam-water 2.95s ease-out both}
+.ref-sam-fire-scene .sam-flame-svg{transform-origin:475px 388px;transform-box:view-box;animation:ref-sam-fire-out 2.95s cubic-bezier(.2,.65,.5,1) both}
+.ref-sam-fire-scene .sam-foam-svg{animation:ref-sam-splash .35s linear infinite alternate;transform-origin:470px 345px;transform-box:view-box}
+.ref-sam-mist{animation:ref-sam-mist 2.95s ease-out both}
+@keyframes ref-sam-look{from{transform:rotateY(0)}to{transform:skewY(-2deg) translateX(3px) scaleX(.97)}}
+@keyframes ref-sam-brace{from{transform:rotate(-.6deg)}to{transform:rotate(.6deg)}}
+@keyframes ref-sam-turn{0%{transform:translate(39px,-1px) scale(.81) scaleX(.68)}48%{transform:translate(100px,-1px) scale(.81) scaleX(.9)}100%{transform:translate(137px,-1px) scale(.81)}}
+@keyframes ref-sam-ok{from{transform:rotate(12deg)}to{transform:rotate(0)}}
+@keyframes ref-sam-fire-out{0%,12%{transform:scale(1);opacity:1}35%{transform:scale(.85,.93);opacity:.92}65%{transform:scale(.5,.55);opacity:.65}90%,100%{transform:scale(.05);opacity:0}}
+@keyframes ref-sam-water{0%{opacity:0}10%,80%{opacity:1}98%,100%{opacity:0}}
+@keyframes ref-sam-splash{from{transform:scale(.7)}to{transform:scale(1.6)}}
+@keyframes ref-sam-mist{0%,18%{opacity:0;transform:translateY(8px)}52%{opacity:.6}75%{opacity:.9}100%{opacity:.1;transform:translateY(-32px)}}
+@media(max-height:540px){.junior-celebration-dialog .junior-celebration.reference-scene{height:min(39dvh,235px)}}
+.ref-taz-head-spin{animation:ref-taz-head-spin .23s linear infinite;transform-box:view-box;transform-origin:280px 120px}
+@keyframes ref-taz-head-spin{0%,100%{transform:scaleX(1) rotate(-4deg)}25%,75%{transform:scaleX(.25) rotate(3deg)}50%{transform:scaleX(-1) rotate(4deg)}}
+.ref-sam-turn{transform-origin:0 0;transform-box:view-box}
+.junior-celebration-wait{font-size:clamp(40px,8vw,76px);color:#ffe5a0}

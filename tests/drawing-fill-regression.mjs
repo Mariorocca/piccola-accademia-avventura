@@ -1,0 +1,28 @@
+import assert from 'node:assert/strict';
+import {makeOutlineMask,floodFill} from '../src/drawing-fill.js';
+const width=12,height=10;
+let outline={width,height,data:new Uint8ClampedArray(width*height*4).fill(255)};
+const pixel=(image,x,y)=>Array.from(image.data.slice((y*image.width+x)*4,(y*image.width+x)*4+4));
+const setPixel=(image,x,y,rgba)=>image.data.set(rgba,(y*image.width+x)*4);
+for(let y=0;y<height;y++){setPixel(outline,5,y,[205,205,205,255]);setPixel(outline,6,y,[0,0,0,255]);}
+const mask=makeOutlineMask(outline),paint={width,height,data:new Uint8ClampedArray(width*height*4)};
+assert.equal(mask[5],1);assert.equal(mask[6],1);assert.equal(mask[4],0);
+assert.equal(floodFill(paint,mask,5,2,'#f00'),false,'tapping contour is not a fill');
+assert.ok(floodFill(paint,mask,2,5,'#e3272e'));
+assert.deepEqual(pixel(paint,4,9),[227,39,46,255]);assert.deepEqual(pixel(paint,7,9),[0,0,0,0]);
+assert.equal(floodFill(paint,mask,4,3,'#e3272e'),false,'same colour is a no-op');
+assert.ok(floodFill(paint,mask,1,1,'#244bc5'),'recolour the filled compartment');
+assert.deepEqual(pixel(paint,4,9),[36,75,197,255]);assert.equal(pixel(paint,7,9)[3],0);
+assert.ok(floodFill(paint,mask,8,8,'#f4f'));
+assert.deepEqual(pixel(paint,11,9),[255,68,255,255]);assert.deepEqual(pixel(paint,4,9),[36,75,197,255]);
+assert.equal(floodFill(paint,mask,width,3,'#fff'),false);
+assert.equal(floodFill(paint,mask,-1,3,'#fff'),false);
+const transparent=new Uint8Array(16);assert.equal(makeOutlineMask({data:transparent,width:2,height:2})[0],0);
+let blank={width:12,height:10,data:new Uint8ClampedArray(12*10*4)};
+for(let y=0;y<10;y++)setPixel(blank,5,y,[0,0,0,255]);
+assert.ok(floodFill(blank,new Uint8Array(120),2,2,'#f00'),'marker line is a boundary');
+assert.equal(pixel(blank,6,2)[3],0);assert.equal(pixel(blank,5,2)[0],0);
+const hd={width:1440,height:1080,data:new Uint8ClampedArray(1440*1080*4)},start=performance.now();
+assert.ok(floodFill(hd,new Uint8Array(1440*1080),700,500,'#ffdb38'));
+assert.deepEqual(pixel(hd,1439,1079),[255,219,56,255]);console.log('Flood fill HD full background in',Math.round(performance.now()-start),'ms');
+console.log('PASS contour barriers, paint barriers, antialias, recolour, no-op, edge and 1440x1080 fill.');

@@ -2,3 +2,33 @@
 .family-album-button>span:first-child{font-size:clamp(34px,6vw,48px)}.family-album-button>span:nth-child(2){flex:1}.family-album-button strong,.family-album-button small{display:block}.family-album-button strong{font-size:clamp(19px,3vw,25px);font-weight:950}.family-album-button small{font-size:14px}.family-album-button>span:last-child{font-size:34px}
 .family-album{padding:clamp(14px,3vw,26px);background:white;border-radius:25px;border:1px solid #d2e5dc;box-shadow:0 7px 24px #24434d18;margin:12px 0}.family-album-head{display:flex;align-items:center;gap:15px;color:#235746;padding:12px 0}.family-album-head>span{font-size:clamp(50px,9vw,75px)}.family-album-head h1{font-size:clamp(27px,5vw,42px);margin:0}.family-album-head p{margin:5px 0}.family-album-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.family-album-grid button{background:#fff9e9;border:1px solid #ead4a4;border-radius:15px;padding:7px;min-width:0;color:#65481f}.family-album-grid img{width:100%;aspect-ratio:4/3;object-fit:contain;background:#e6eee7;border-radius:10px}.family-album-grid strong{display:block;padding:5px;overflow-wrap:anywhere}.family-album-empty{text-align:center;padding:32px 8px;background:#f6faf2;border-radius:20px}.family-album-empty span{font-size:65px}.family-album-dialog{border:0;border-radius:20px;width:min(95vw,900px);max-height:90vh;padding:14px;z-index:20}.family-album-dialog img{display:block;max-width:100%;max-height:70vh;margin:12px auto;object-fit:contain}.family-album-dialog::backdrop{background:#174557bb}
 @media(max-width:560px){.family-album-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.family-album-button{gap:9px;padding:9px 10px}}
+
+/* The received family portrait is framed without distorting or cutting out
+   individual family members, and never rendered until the private key opens it. */
+.family-album-button{min-height:108px;background:linear-gradient(125deg,#fff7df,#fffdf6 62%,#f3ebd7);gap:16px;border-color:#dcbf81}
+.family-album-button .family-cover-frame{width:clamp(76px,14vw,108px);height:clamp(87px,15vw,126px);flex:0 0 auto;border-radius:15px;border:3px solid #fffdfa;background:#f7e8c8;box-shadow:0 3px 9px #70521f30}
+.family-cover-frame{display:grid;place-items:center;overflow:hidden;isolation:isolate;text-align:center}
+.family-cover-frame img{width:100%;height:100%;max-width:100%;display:block;object-fit:contain;user-select:none;-webkit-user-drag:none}
+.family-cover-fallback{font-size:clamp(33px,7vw,58px)}
+.family-album-button-copy{flex:1;min-width:0}
+.family-album-button-copy small{margin-top:5px;line-height:1.4}
+.family-album-arrow{font-size:34px;color:#9c6f2a}
+.family-album-head{padding:clamp(14px,3vw,25px);margin:14px 0 22px;gap:clamp(15px,4vw,35px);background:linear-gradient(135deg,#fbf4e1,#eef8ee);border:1px solid #e5d8ba;border-radius:23px;color:#224f43}
+.family-album-head .family-cover-hero{width:clamp(120px,35%,275px);aspect-ratio:932/1120;flex:0 0 auto;border:5px solid #fffdf6;border-radius:18px;background:#f2e4c8;box-shadow:0 8px 20px #4c48353a;transform:rotate(-1deg)}
+.family-album-head-copy{flex:1;min-width:0}
+.family-album-kicker{display:block;font-size:clamp(10px,1.5vw,13px);font-weight:900;letter-spacing:.14em;color:#886f38;margin-bottom:8px}
+.family-album-head h1{line-height:1.12;font-size:clamp(25px,5vw,42px)}
+.family-album-head p{font-size:clamp(14px,2.3vw,19px);line-height:1.5;margin:12px 0}
+.family-album-heart{font-size:34px;color:#cf6958}
+@media(max-width:560px){
+ .family-album-button{gap:10px;padding:10px;min-height:94px}
+ .family-album-button .family-cover-frame{width:67px;height:81px}
+ .family-album-button-copy strong{font-size:18px}
+ .family-album-button-copy small{font-size:12px}
+ .family-album-head{gap:12px;padding:13px}
+ .family-album-head .family-cover-hero{width:36%;min-width:88px;border-width:3px}
+ .family-album-head h1{font-size:clamp(19px,5vw,28px)}
+ .family-album-head p{font-size:13px;margin:7px 0}
+ .family-album-kicker{font-size:9px;letter-spacing:.08em}
+ .family-album-heart{font-size:24px}
+}

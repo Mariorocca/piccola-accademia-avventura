@@ -1,0 +1,21 @@
+/* Independent seasonal weather layer; the original maps and coastlines are untouched.
+   Mount as a sibling of the base image in the same positioned scenery. */
+.seasonal-map-layer{position:absolute;inset:0;z-index:0;pointer-events:none!important;overflow:hidden;border-radius:inherit}
+.seasonal-map-layer *{pointer-events:none!important}
+.seasonal-map-layer .season-terrain{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none}
+.season-atmosphere,.season-particles{position:absolute;inset:0;overflow:hidden}
+.season-winter .season-atmosphere{background:linear-gradient(155deg,#e5f5ff24 0%,#d6f4ff08 45%,#8db0de20 100%);box-shadow:inset 0 0 28px #deeafa29}
+.season-spring .season-terrain{filter:hue-rotate(73deg) saturate(1.3) brightness(1.16);opacity:.76}
+.season-spring .season-atmosphere{background:radial-gradient(ellipse at 14% 9%,#fff5a941,transparent 60%),linear-gradient(125deg,#deffd315,transparent 80%)}
+.season-summer .season-atmosphere{background:radial-gradient(ellipse at 8% 0,#ffe8a85c 0%,#fff3c121 32%,transparent 67%),linear-gradient(160deg,#fff3d206,#1cdad30f);box-shadow:inset 0 0 48px #ffda8140}
+.season-autumn .season-atmosphere{background:radial-gradient(ellipse at 15% 0,#ffc36a38,transparent 60%),linear-gradient(130deg,#ffe7b21a,#ab6d5f13)}
+.season-particles i{position:absolute;left:var(--climate-x);top:var(--climate-y);width:var(--climate-size);height:var(--climate-size);animation:season-snow-drift var(--climate-duration) linear var(--climate-delay) infinite;will-change:transform,opacity}
+.season-winter .season-particles i{background:#fbfdff;border-radius:50%;box-shadow:0 0 4px #f4faffbb;opacity:.7}
+.season-spring .season-particles i{background:linear-gradient(145deg,#ffdaea,#fba9c7);border-radius:82% 20% 76% 20%;opacity:.7;animation-name:season-petal-drift}
+.season-autumn .season-particles i{background:linear-gradient(135deg,#f7bc42,#ce632f);border-radius:80% 10% 75% 15%;width:calc(var(--climate-size)*1.4);height:calc(var(--climate-size)*1.1);opacity:.75;animation-name:season-petal-drift}
+.season-summer .season-particles i{background:#fffbd0;border-radius:50%;box-shadow:0 0 7px #fff3b7;animation-name:season-sun-glint;opacity:.5}
+.season-paused .season-particles i{animation-play-state:paused}
+@keyframes season-snow-drift{0%{transform:translate3d(-5px,-24px,0);opacity:0}10%,80%{opacity:.74}100%{transform:translate3d(28px,90px,0);opacity:0}}
+@keyframes season-petal-drift{0%{transform:translate3d(0,-25px,0) rotate(var(--climate-rotate));opacity:0}12%,80%{opacity:.72}100%{transform:translate3d(45px,65px,0) rotate(calc(var(--climate-rotate) + 220deg));opacity:0}}
+@keyframes season-sun-glint{0%,100%{transform:scale(.4);opacity:0}35%,60%{transform:scale(1.1);opacity:.65}}
+@media(prefers-reduced-motion:reduce){.season-particles{display:none}}
