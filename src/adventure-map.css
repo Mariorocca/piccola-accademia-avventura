@@ -48,3 +48,22 @@
 @keyframes arrival-ship-approach{0%{transform:translate(-20%,95%) scale(1.35) rotate(-29deg);opacity:.5}12%{opacity:1}72%{transform:translate(-50%,-22%) scale(.65) rotate(-15deg);opacity:.85}100%{transform:translate(-50%,-55%) scale(.38) rotate(-8deg);opacity:0}}
 .arrival-cinematic.calm .arrival-ship{display:none}
 @media(prefers-reduced-motion:reduce){.arrival-ship{display:none}}
+/* Winter sea ice is confined to shorelines and small drifting floes. */
+.ocean-ice{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;z-index:1;pointer-events:none;opacity:.77}
+.adventure-ship{transform:translate3d(0,0,0) translate(-50%,-55%);will-change:transform}.pirate-ship-heading{transition:none;will-change:transform}.adventure-ship.sailing .pirate-ship-art{animation:ship-bob 1.8s ease-in-out infinite}.ship-wake{opacity:.45;stroke-dasharray:10 6;animation:water-wake-drift 1.6s linear infinite}.sailing .ship-wake{opacity:.78}
+@keyframes water-wake-drift{from{stroke-dashoffset:0}to{stroke-dashoffset:-32}}
+.arrival-camera{animation:arrival-fly 4.1s cubic-bezier(.18,.58,.24,1) forwards}.arrival-progress i{animation-duration:4.1s}.arrival-ship{animation-duration:4s}
+@keyframes arrival-fly{0%{transform:translate3d(0,0,0) scale(1.025) translate(0,0)}100%{transform:translate3d(0,0,0) scale(3.07) translate(calc(50% - var(--x)),calc(50% - var(--y)))}}
+.typing-island-art{position:absolute;left:46%;top:10.5%;width:16.5%;aspect-ratio:180/114;transform:translate(-50%,-50%);z-index:3;pointer-events:none;filter:drop-shadow(0 2px 4px #052b4670)}
+.typing-island-art.closed{filter:saturate(.74) drop-shadow(0 2px 4px #052b4670)}
+.typing-marker{position:absolute;z-index:6;left:46%;top:19%;transform:translate(-50%,-50%);display:grid;grid-template-columns:auto 1fr;text-align:left;align-items:center;gap:0 5px;min-height:38px;padding:5px 7px;border:2px solid #98aab5;border-radius:12px;background:#1c3546ed;color:#e8f0ef;box-shadow:0 3px 10px #052335aa;white-space:nowrap}.typing-marker b{font-size:clamp(8px,1.32vw,13px)}.typing-marker small{grid-column:2;font-size:clamp(7px,1.1vw,10px);color:#c9e2e8}.typing-marker span{font-size:15px;grid-row:1/3}.typing-marker.open{border-color:#f0d697;background:#173c47;color:#fff1c5}.typing-marker.open small{color:#f7db9c}
+@media(max-width:520px){.typing-island-art{width:19%}.typing-marker{min-height:27px;padding:3px 4px;gap:0 3px;border-width:1px;border-radius:7px}.typing-marker span{font-size:11px}.typing-marker b{font-size:8px}.typing-marker small{font-size:7px}}
+.typing-parent-setting{margin:16px 0;padding:14px 16px;border:1px solid #c9ddc6;background:#eef6e8;border-radius:17px;color:#244752}.typing-parent-setting h2{margin:0 0 6px!important}.typing-parent-state{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:12px 0}.typing-parent-setting small{display:block;color:#426259}
+.pirate-ship-art{position:relative;display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(1px 4px 2px #05293555)}.pirate-ship-render{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 2px 3px #18303577)}.pirate-ship-wake{position:absolute;inset:0;width:100%;height:100%;overflow:visible;transform:translateY(10%)}.pirate-captain{position:absolute;width:18%;height:auto;left:47%;top:72%;transform:translate(-50%,-50%);filter:drop-shadow(0 1px 1px #302518)}.arrival-ship .pirate-captain{width:16%}
+.typing-island-art{aspect-ratio:640/427;width:17%;isolation:isolate}.typing-island-art>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;display:block}.typing-season-spring .typing-island-season{filter:hue-rotate(73deg) saturate(1.3) brightness(1.16);opacity:.76}.typing-season-summer{filter:saturate(1.14) brightness(1.07)}
+@media(max-width:520px){.typing-island-art{width:19%}}
+/* The camera sees the ship moored at the destination's water coordinates;
+   it is part of the scenery, never floating over buildings or cliffs. */
+.arrival-docked-ship{position:absolute;z-index:4;width:7%;aspect-ratio:130/168;transform:translate(-50%,-55%);pointer-events:none;filter:drop-shadow(1px 2px 2px #13374976)}
+.arrival-docked-ship .pirate-ship-wake{opacity:.36}
+.arrival-camera{animation-timing-function:cubic-bezier(.42,0,.25,1)}

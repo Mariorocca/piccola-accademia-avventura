@@ -12,3 +12,4 @@
 .drawing-controls .junior-listen{margin:0}.drawing-controls .junior-audio{min-height:44px;font-size:14px;padding:7px 12px}.drawing-gallery>.junior-listen{margin:8px 0 16px}
 .drawing-tools button{touch-action:manipulation}.drawing-tools button span{height:30px;display:grid;place-items:center}.drawing-paper[data-tool=fill] canvas{cursor:crosshair}
 @media(max-width:620px){.drawing-tools button{padding:4px 8px}}
+.drawing-archive-button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 14px;border:2px solid #c6dbd0;border-radius:12px;background:#f0f7ee;color:var(--shade);font-size:16px;font-weight:850;margin:0 0 12px}.drawing-archive-button small{font-size:11px}

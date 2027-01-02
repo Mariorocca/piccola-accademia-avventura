@@ -1,0 +1,10 @@
+# Isola Dattilografia — corso di base
+
+Corso originale e graduale per principianti (12 lezioni, 3 righe brevi per lezione), destinato a tastiera **fisica** del computer o esterna per iPad. Procede dai rilievi F/J e dalle otto dita di riposo della fila centrale, ai pollici, file alte e basse, tutte le lettere, maiuscole con Maiusc, cifre, punto, virgola e brevi frasi. Non richiede velocità minima: l'obiettivo è precisione e postura rilassata. Ogni tasto ha il colore del dito corrispondente; il dito e il tasto successivi sono evidenziati, con indicazione testuale della mano e del dito. QWERTZ svizzera (predefinita) oppure QWERTY italiana/internazionale. I tasti accessori e gli accenti possono variare secondo la variante di tastiera, quindi non vengono obbligatoriamente richiesti nel percorso introduttivo.
+
+L'errore non cancella né avanza la riga: basta premere il tasto giusto. Una precisione del 90% sblocca la lezione successiva; ripassi liberi senza perdita delle lezioni conquistate. Il corso conserva separatamente su localStorage soltanto posizione, numero di errori, percentuale migliore e schema tastiera, mai una cronologia del testo digitato. Non assegna punti o timbri al passaporto di Ethan, non usa servizi esterni e non invia le battute di tastiera. Quando il timer dell'Accademia blocca l'uso, non vengono accettati tasti o avanzamenti. Il blocco dell'intera isola è demandato al controllo parentale esistente (PIN).
+
+## Riferimenti didattici consultati
+- [Typing.com, Where Do My Fingers Go?](https://www.typing.com/student/lesson/134183/where-do-my-fingers-go%2525252425252525252525253F): posizione della fila di partenza, pollici sulla barra spazio.
+- [BBC Skillswise, Computer typing — getting started](https://downloads.bbc.co.uk/skillswise/english/en09typi/factsheet/en09typi-l1-f-computer-typing-the-keyboard.pdf): associazione fra dita e tasti, uso di Maiusc.
+- [Typing.com Teacher Guide](https://www.typing.com/resources/learn-to-type/typing-com-teacher-guide.pdf): progressione autonoma, valutazione della precisione prima della velocità e ripetizione. I testi sono originali e più corti per un bambino principiante.

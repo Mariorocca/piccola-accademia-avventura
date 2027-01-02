@@ -1,9 +1,10 @@
 import React,{useEffect,useRef,useState} from 'react';
-import {nextDrawings} from './drawing-bank.js';
+import * as drawingBank from './drawing-bank.js';
 import './drawing.css';
 import {makeOutlineMask,floodFill} from './drawing-fill.js';
 import Listen from './preschool-audio.jsx';
 import {JuniorGuide} from './junior-guide.jsx';
+const {nextDrawings}=drawingBank;
 
 const COLORS=[['Rosso','#e3272e'],['Arancione','#ff8a22'],['Giallo','#ffdb38'],['Verde','#2aa84e'],['Azzurro','#4cc3ec'],['Blu','#244bc5'],['Viola','#914fcc'],['Rosa','#f575b1'],['Marrone','#80502c'],['Nero','#191919'],['Grigio','#9a9ca0'],['Bianco','#fff']];
 const TOOLS=[['pencil','✏️','Matita',7],['marker','🖍️','Pennarello',32],['eraser','', 'Gomma',44],['fill','', 'Riempimento',0]];
@@ -96,8 +97,13 @@ function Paper({sheet,locked,onBack,onDone,storageKey}){
 }
 export default function Drawing({profile,storageKey,locked,onBack,onFinish}){
  const key=storageKey+'-drawing-v1';
- const [sheets]=useState(()=>selectSheets(key+'-last')),[sheet,setSheet]=useState(null);
+ const [sheets]=useState(()=>selectSheets(key+'-last')),[sheet,setSheet]=useState(null),[archive,setArchive]=useState(false);
  if(sheet)return <Paper key={sheet.id} sheet={sheet} locked={locked} storageKey={key} onBack={()=>setSheet(null)} onDone={()=>onFinish()}/>;
- return <section className="drawing-gallery" aria-label="Scegli un disegno"><button className="back-link" onClick={onBack}>← Isole</button><h1>🖍️ Isola del disegno</h1><p>Scegli il tuo disegno, poi colora come vuoi!</p>
- <Listen src="/junior-audio/drawing.mp3" label="Ascolta come si disegna" disabled={locked}/><JuniorGuide profile={profile} activity="drawing" locked={locked}/><div className="drawing-grid">{sheets.map(d=><button key={d.id} data-drawing={d.id} disabled={locked} onClick={()=>setSheet(d)}><img src={d.src} alt="" draggable="false"/><strong>{d.title}</strong></button>)}</div></section>
+ const catalog=[...new Map([...(drawingBank.DRAWINGS||[]),...(drawingBank['LEGACY_DRAWINGS']||[])].map(d=>[d.id,d])).values()];
+ const saved=catalog.filter(d=>{const v=safeRead(key+'-'+d.id);return Array.isArray(v)&&v.some(stroke=>stroke?.tool!=='eraser'&&stroke.points?.length>0)});
+ const choices=archive?saved:sheets;
+ return <section className="drawing-gallery" aria-label={archive?'I miei disegni':'Scegli un disegno'}>
+ <button className="back-link" onClick={archive?()=>setArchive(false):onBack}>← {archive?'Nuovi disegni':'Isole'}</button><h1>{archive?'📁 I miei disegni':'🖍️ Isola del disegno'}</h1><p>{archive?'Riprendi uno dei tuoi disegni salvati su questo dispositivo.':'Scegli il tuo disegno, poi colora come vuoi!'}</p>
+ {!archive&&<><Listen src="/junior-audio/drawing.mp3" label="Ascolta come si disegna" disabled={locked}/>{saved.length>0&&<button className="drawing-archive-button" disabled={locked} onClick={()=>setArchive(true)}>📁 I miei disegni ({saved.length})</button>}<JuniorGuide profile={profile} activity="drawing" locked={locked}/></>}
+ <div className="drawing-grid">{choices.map(d=><button key={d.id} data-drawing={d.id} disabled={locked} onClick={()=>setSheet(d)}><img src={d.src} alt="" draggable="false"/><strong>{d.title}</strong>{archive&&<small>Riprendi</small>}</button>)}</div>{archive&&!saved.length&&<p>Non ci sono ancora disegni salvati.</p>}</section>
 }

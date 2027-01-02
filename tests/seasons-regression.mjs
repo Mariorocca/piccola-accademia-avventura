@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFile,stat} from 'node:fs/promises';
 import {seasonAt,seasonInfo,SEASONS} from '../src/season.js';
-import {DRAWINGS,nextDrawings} from '../src/drawing-bank.js';
+import {DRAWINGS,LEGACY_DRAWINGS,nextDrawings} from '../src/drawing-bank.js';
 const cases=[
  ['2027-02-28T22:59:59.999Z','winter'],['2027-02-28T23:00:00Z','spring'],
  ['2027-05-31T21:59:59.999Z','spring'],['2027-05-31T22:00:00Z','summer'],
@@ -9,8 +9,9 @@ const cases=[
  ['2027-11-30T22:59:59.999Z','autumn'],['2027-11-30T23:00:00Z','winter']
 ];
 for (const [iso,expected] of cases) assert.equal(seasonAt(new Date(iso)),expected,iso);
-assert.equal(DRAWINGS.length,36);assert.equal(new Set(DRAWINGS.map(d=>d.id)).size,36);
+assert.equal(DRAWINGS.length,36);assert.equal(LEGACY_DRAWINGS.length,36);assert.equal(new Set([...DRAWINGS,...LEGACY_DRAWINGS].map(d=>d.id)).size,72);
 for(const d of DRAWINGS.filter(d=>d.season)){
+ if(d.src.endsWith('.png')){const b=await readFile(new URL('../public'+d.src,import.meta.url));assert.equal(b.readUInt32BE(16),720);assert.equal(b.readUInt32BE(20),540);continue;}
  const svg=await readFile(new URL('../public'+d.src,import.meta.url),'utf8');
  assert.match(svg,/viewBox="0 0 720 540"/);assert.match(svg,/stroke="#171717"/);
  assert.doesNotMatch(svg,/<script|<image|https?:\/\/(?!www\.w3\.org)/i);

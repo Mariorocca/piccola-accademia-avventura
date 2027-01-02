@@ -13,10 +13,10 @@ try{
  const subjects=['Castello dei Numeri','Biblioteca Incantata','Grotta degli Enigmi','Isola delle Forme','Monte delle Mappe','Foresta delle Scoperte','Porto delle Lingue'];
  const prior=await p.evaluate(()=>JSON.parse(localStorage.getItem('piccola-accademia-v1')));
  for(const [i,name] of subjects.entries()){
-  await p.getByRole('button',{name,exact:true}).click();await p.locator('.voyage-track').waitFor();const before=await p.locator('.adventure-ship').evaluate(e=>[e.style.left,e.style.top]);await p.waitForTimeout(300);const after=await p.locator('.adventure-ship').evaluate(e=>[e.style.left,e.style.top]);assert.notDeepEqual(after,before);
+  await p.getByRole('button',{name,exact:true}).click();await p.locator('.voyage-track').waitFor();const before=await p.locator('.adventure-ship').evaluate(e=>[e.dataset.x,e.dataset.y]);await p.waitForTimeout(300);const after=await p.locator('.adventure-ship').evaluate(e=>[e.dataset.x,e.dataset.y]);assert.notDeepEqual(after,before);
   await p.locator('.arrival-cinematic[open]').waitFor();assert.match(await p.locator('.arrival-text h2').innerText(),new RegExp(name,'i'));assert.equal(await p.locator('.arrival-camera .seasonal-map-layer[data-season='+seasonAt()+']').count(),1);
   if(i===0){await p.waitForTimeout(1400);await p.screenshot({path:'/tmp/voyage-cinematic-ipad.png'});await p.getByRole('button',{name:'Salta filmato ›'}).click();}
-  else if(i===1){await p.locator('.level-panel').waitFor({timeout:6000});}
+  else if(i===1){await p.locator('.level-panel').waitFor({timeout:9000});}
   else await p.getByRole('button',{name:'Inizia l’esplorazione →'}).click();
   await p.locator('.level-panel').waitFor();assert.match(await p.locator('.level-banner .eyebrow').innerText(),new RegExp(name,'i'));await p.getByRole('button',{name:'← Torna all’arcipelago'}).click();assert.equal(await p.locator('.adventure-ship').count(),1);
  }

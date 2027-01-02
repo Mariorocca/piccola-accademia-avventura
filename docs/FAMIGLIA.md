@@ -32,3 +32,6 @@ Taz e Sam usano direttamente le due immagini di riferimento fornite dal genitore
 
 ## Aggiornamento TEST — 2 gennaio, prima fase del nuovo arcipelago
 Ethan esplora le isole con una nave pirata, mare animato, rotte in acqua e breve arrivo cinematografico originale, saltando l'animazione quando desidera. [VIAGGIO_ETHAN.md](VIAGGIO_ETHAN.md). Ambientazioni stagionali in tutti i profili e 12 disegni stagionali, cambio automatico secondo il calendario del Ticino, [STAGIONI.md](STAGIONI.md). Il secchiello colora ogni zona chiusa, con annullamento e gomma. Popup Taz/Sam ulteriormente aggiornati usando i veri riferimenti cifrati, compositati solo nel browser: volto e figura riconoscibili, tornado e manichetta originali animati. Nessun nuovo file delle foto in chiaro.
+
+### 2 gennaio, rifinitura TEST successiva
+Nave pirata realistica e scuola insulare generate come asset originali; rotte curve fluide, animazione della camera più lenta e ghiaccio leggero costiero in inverno. La nuova isola Dattilografia è bloccata di default e gestibile solo dall’Area genitori (PIN), separata dai sette timbri: 12 lezioni guidate, tastiera fisica CH/IT, progressi locali. Ryan e Jason hanno 36 nuove tavole più mature, sempre sei per accesso; l'archivio «I miei disegni» conserva e riapre le tavole precedenti sui loro contorni originali. Nessun reset, nuova pubblicazione solo TEST.
