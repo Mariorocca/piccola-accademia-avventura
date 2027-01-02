@@ -23,15 +23,15 @@ try{
    await p.locator('[data-choice]').nth(q.ok).click();
    await p.getByRole('button',{name:i===GAME_LENGTH-1?'⭐ Conquista la stella!':'Avanti ➜',exact:true}).click();
   }
-  const celebration=p.locator('[data-celebration='+id+']');await celebration.waitFor();assert.equal(await celebration.getAttribute('data-phase'),'action');
+  const celebration=p.locator('[data-celebration='+id+']');await celebration.waitFor();assert.equal(await celebration.getAttribute('data-phase'),'action');assert.equal(await p.locator('.junior-celebration-dialog[open]').count(),1);
   if(id==='ryan')assert.equal(await p.locator('.taz-tornado').count(),1);
-  else{assert.equal(await p.locator('.sam-extinguisher').count(),1);assert.equal(await p.locator('.sam-flame').count(),1);assert.equal(await p.locator('.sam-foam span').count(),5);}
+  else{assert.equal(await p.locator('.sam-hose').count(),1);assert.equal(await p.locator('.sam-water').count(),1);assert.equal(await p.locator('.sam-flame').count(),1);assert.equal(await p.locator('.sam-foam span').count(),5);}
   await p.screenshot({path:'/tmp/academy-new-celebration-'+id+'.png',fullPage:true});
   await p.waitForFunction(()=>document.querySelector('[data-celebration]').dataset.phase==='done');
   if(id==='jason'){assert.equal(await p.locator('.sam-flame').count(),0);assert.equal(await p.locator('.sam-ok-arm').count(),1)}
   await p.screenshot({path:'/tmp/academy-new-done-'+id+'.png',fullPage:true});
   const state=await p.evaluate(k=>JSON.parse(localStorage.getItem(k)),familyKeys(id).progress);assert.equal(state.attempts.length,1);
-  await p.getByRole('button',{name:'🏠 Altri giochi'}).click();await p.locator('[data-game=memory]').click();await p.getByRole('button',{name:'Aiutami, '+name,exact:true}).click();assert.equal(await p.locator('.junior-helper.helping').count(),1);
+  await p.locator('.junior-celebration-dismiss').click();await p.getByRole('button',{name:'🏠 Altri giochi'}).click();await p.locator('[data-game=memory]').click();await p.getByRole('button',{name:'Aiutami, '+name,exact:true}).click();assert.equal(await p.locator('.junior-helper.helping').count(),1);
   await p.locator('[data-memory-theme=heroes]').click();await p.getByRole('button',{name:'Aiutami, '+name,exact:true}).click();assert.equal(await p.locator('.junior-helper.helping').count(),1);
   await p.getByRole('button',{name:'Cambia bambino'}).click();
  }

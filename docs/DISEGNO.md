@@ -1,0 +1,7 @@
+# Isola del disegno (TEST)
+Sostituisce l'isola Gemelli per Ryan e Jason, senza eliminare stelle o attività storiche già registrate. 24 disegni in tre temi: 8 fiabe, 8 auto, 8 calcio. Due per tema, sei proposte senza sovrapposizione con l'accesso precedente. Le illustrazioni originali sono semplificate per 4 anni, ispirate a fiabe tradizionali (Cenerentola, Pinocchio, la Sirenetta, Aladino, Biancaneve), auto sportive e calciatori; non sono fotocopie di materiale ufficiale Disney o dei costruttori.
+Fonti grafiche scaricate e convertite in PNG con sfondo bianco (Openclipart, [CC0](https://openclipart.org/share)):
+- [Queen's Head Line Art, gammillian](https://openclipart.org/detail/76531), principessa.
+- [ZAZ 965, molumen](https://openclipart.org/detail/121/zaz-965), auto d'epoca.
+- [Soccer playing boy, frankes](https://openclipart.org/detail/170154/soccer-playing-boy), tiro in porta.
+Gli altri disegni sono vettoriali originali. Nessuna richiesta remota di asset durante il gioco. Matita fine, pennarello grosso, gomma che cancella soltanto i colori e non i contorni, 12 colori, annulla, ricomincia, salva PNG. Apple Pencil gestita mediante Pointer Events e pointer capture; il primo evento penna attiva la modalità anti-palmo per la scheda. Dito opzionale in sua assenza. Le tracce rimangono locali e distinte per profilo e ambiente, con limite per non esaurire lo spazio di progressi e timer. Non vengono condivise nell'area Nonni. La stella è assegnata al completamento volontario, senza valutazione estetica. Timer invariato. MP3 di istruzioni in italiano.

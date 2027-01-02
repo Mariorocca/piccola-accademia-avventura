@@ -27,14 +27,15 @@ try{
   if(id==='ryan'){await back();await select(id)}
   for(const a of ACTIVITIES){
    await p.locator('[data-game='+a.id+']').click();
+   if(a.id==='drawing'){await p.locator('[data-drawing]').first().click();const canvas=p.locator('[data-drawing-canvas]');const b=await canvas.boundingBox();await p.mouse.click(b.x+b.width/2,b.y+b.height/2);await p.getByRole('button',{name:'✓ Finito!'}).click();if(await p.locator('.junior-celebration-dialog[open]').count())await p.locator('.junior-celebration-dismiss').click();await p.getByRole('button',{name:'🏠 Altri giochi'}).click();continue;}
    if(a.id==='memory'){
     await p.locator('[data-memory-theme=heroes]').click();
-    let d=(await data(id)).drafts.memory, deck=memoryDeck(id,d.theme,d.round);
+    let d=(await data(id)).drafts.memory, deck=memoryDeck(id,d.theme,d.round,d.size??6,d.variant??0);
     const first=deck[0], wrong=deck.findIndex(x=>x!==first);
     await p.locator('[data-memory-card="0"]').click();await p.locator('[data-memory-card="'+wrong+'"]').click();await p.waitForTimeout(1200);assert.equal((await data(id)).drafts.memory.misses,1);
     for(const card of new Set(deck)){const positions=deck.map((x,i)=>x===card?i:-1).filter(i=>i>=0);for(const i of positions)await p.locator('[data-memory-card="'+i+'"]').click()}
-    assert.equal(await p.locator('.memory-card.matched').count(),6);await p.getByRole('button',{name:'⭐ Conquista la stella!'}).click();
-    await p.getByRole('button',{name:'🏠 Altri giochi'}).click();continue;
+    assert.equal(await p.locator('.memory-card.matched').count(),d.size??6);await p.getByRole('button',{name:'⭐ Conquista la stella!'}).click();
+    if(await p.locator('.junior-celebration-dialog[open]').count())await p.locator('.junior-celebration-dismiss').click();await p.getByRole('button',{name:'🏠 Altri giochi'}).click();continue;
    }
    let d=(await data(id)).drafts[a.id];const game=makeGame(id,a.id,d.round);
    if(a.id==='stories'){await p.getByRole('button',{name:'Ascolta la fiaba'}).click();await p.waitForFunction(()=>[...document.querySelectorAll('audio')].some(a=>a.currentTime>0));await p.getByRole('button',{name:'▶ Giochiamo!'}).click();}
@@ -44,12 +45,12 @@ try{
     await p.getByRole('button',{name:i===GAME_LENGTH-1?'⭐ Conquista la stella!':'Avanti ➜',exact:true}).click();
    }
    assert.match(await p.locator('.little-done h1').innerText(),new RegExp(id,'i'));
-   await p.getByRole('button',{name:'🏠 Altri giochi'}).click();
+   if(await p.locator('.junior-celebration-dialog[open]').count())await p.locator('.junior-celebration-dismiss').click();await p.getByRole('button',{name:'🏠 Altri giochi'}).click();
   }
   const d=await data(id);assert.equal(d.attempts.length,7);assert.equal(Object.keys(d.drafts).length,0);
  }
  assert.equal((await data('ryan')).attempts.find(a=>a.activity==='colors').misses,1);assert.equal((await data('jason')).attempts.find(a=>a.activity==='colors').misses,0);
- await p.reload();assert.equal(await p.locator('.family-card').count(),3);await select('ryan');assert.equal((await data('ryan')).attempts.length,7);
+ await p.reload();await p.locator('.family-card').first().waitFor();assert.equal(await p.locator('.family-card').count(),3);await select('ryan');assert.equal((await data('ryan')).attempts.length,7);
  await p.locator('[data-game=patterns]').click();const before=(await data('ryan')).drafts.patterns;assert.equal(before.round,1);await p.reload();await select('ryan');await p.locator('[data-game=patterns]').click();assert.deepEqual((await data('ryan')).drafts.patterns,before);
  // Forced expiry, then switch profile without resetting Ryan.
  await p.evaluate(({k,v})=>localStorage.setItem(k,JSON.stringify(v)),{k:familyKeys('ryan').time,v:{...newBudget(Date.now()),remaining:0}});

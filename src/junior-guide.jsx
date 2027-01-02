@@ -6,7 +6,7 @@ const HELP={
  colors:'Guarda il colore grande. Cerca quello uguale.',
  shapes:'Guarda i contorni della forma grande.',
  numbers:'Conta i pallini, poi conta gli oggetti.',
- pairs:'Guarda la figura grande e cerca la sua gemella.',
+ pairs:'Guarda la figura grande e cerca la sua gemella.',drawing:'Scegli un colore e usa la matita o il pennarello. La gomma cancella i segni.',
  patterns:'Guarda come si ripete la fila. Quale manca?',
  memory:'Gira due carte e ricorda dove sono. Cerca due figure uguali.',
  stories:'Riascolta la fiaba o la domanda. Poi scegli una figura.',
@@ -18,7 +18,7 @@ function Taz({pose='idle'}){
  return <svg className={'junior-character taz-character '+(spin?'taz-spinning':'')} viewBox="0 0 220 240" aria-hidden="true">
   <defs><linearGradient id="tazfur" x2=".85" y2="1"><stop stopColor="#ad713c"/><stop offset="1" stopColor="#6d401f"/></linearGradient><linearGradient id="tazbelly" x2=".2" y2="1"><stop stopColor="#ffe1aa"/><stop offset="1" stopColor="#dba96d"/></linearGradient></defs>
   <ellipse cx="110" cy="222" rx="75" ry="9" fill="#193b4425"/>
-  {spin&&<g className="taz-tornado"><path d="M35 121Q110 93 183 129L165 155Q118 176 59 156Z" fill="#aa6e3a" stroke="#6b4527" strokeWidth="3"/><path d="M45 145Q121 125 176 159L153 190Q114 209 69 183Z" fill="#946035" stroke="#684025" strokeWidth="3"/><path d="M77 187Q123 174 149 192L110 222Z" fill="#704623"/><g className="taz-swirl" fill="none" strokeLinecap="round" strokeWidth="7"><path d="M15 137Q111 171 202 135" stroke="#f3cc87"/><path d="M28 172Q122 205 187 165" stroke="#d9a36a"/><path d="M67 199Q111 219 158 195" stroke="#f4ce8c"/></g></g>}
+  {spin&&<g className="taz-tornado"><path d="M20 119C23 97 188 96 199 122C188 154 149 193 110 225C72 208 45 169 20 119Z" fill="#9d683c" stroke="#593b23" strokeWidth="3"/><path d="M26 129C82 155 153 151 193 128M41 158C101 182 137 177 177 153M66 186Q113 206 153 185" fill="none" stroke="#744a2b" strokeWidth="14" strokeLinecap="round"/><g className="taz-swirl" fill="none" strokeLinecap="round" strokeWidth="8"><path d="M9 126C35 154 154 160 210 125" stroke="#f3cc87"/><path d="M15 157C64 192 162 184 200 157" stroke="#dfad71"/><path d="M44 187C88 214 152 213 175 185" stroke="#f4ce8c"/><path d="M84 215Q119 233 146 212" stroke="#e7b876"/></g><g className="taz-dust" fill="#ffe3ab" opacity=".85"><ellipse cx="24" cy="208" rx="12" ry="7"/><ellipse cx="190" cy="222" rx="15" ry="7"/><circle cx="12" cy="184" r="5"/><circle cx="203" cy="179" r="4"/></g></g>}
   <g className={spin?'taz-whirl-body':''} transform={spin?'translate(0 -14)':''}>
   {!spin&&<><path d="M77 170Q68 185 45 195L30 206Q20 219 49 219L85 213Q100 197 102 178M142 170Q150 187 174 195L190 206Q200 219 170 219L135 213Q119 196 118 178" fill="url(#tazfur)" stroke="#4d2f1e" strokeWidth="4" strokeLinejoin="round"/>
   <path d="M70 112Q39 143 55 177Q73 197 110 199Q153 197 169 173Q178 142 148 112Z" fill="url(#tazfur)" stroke="#4d2f1e" strokeWidth="4"/><ellipse cx="110" cy="161" rx="39" ry="32" fill="url(#tazbelly)" transform="rotate(-4 110 161)"/>
@@ -57,7 +57,7 @@ function Sam({pose='idle'}){
   <ellipse cx="76" cy="70" rx="6" ry="10" fill="#edaf83"/><ellipse cx="145" cy="70" rx="6" ry="10" fill="#edaf83"/><path d="M77 53Q91 38 108 40Q131 42 145 52L143 31L83 28Z" fill="#ad623b"/>
   <ellipse cx="96" cy="63" rx="8" ry="11" fill="#fffefa"/><ellipse cx="126" cy="63" rx="8" ry="11" fill="#fffefa"/><ellipse cx="98" cy="65" rx="4" ry="6" fill="#424c46"/><ellipse cx="124" cy="65" rx="4" ry="6" fill="#424c46"/><path d="M87 51Q96 46 104 51M118 51Q128 46 136 51" fill="none" stroke="#a96339" strokeWidth="3" strokeLinecap="round"/><path d="M110 68Q105 77 112 78" fill="none" stroke="#bd7c56" strokeWidth="2"/><path d="M96 83Q111 94 128 82Q116 101 102 91Z" fill="#964e40"/><path d="M99 85Q112 91 125 85" stroke="white" strokeWidth="3" strokeLinecap="round"/>
   <path d="M65 42Q65 8 109 7Q153 8 155 42L167 45L163 54H57L53 46Z" fill="url(#samhelmet)" stroke="#ae7b1a" strokeWidth="3.5" strokeLinejoin="round"/><path d="M78 35Q80 15 105 13" fill="none" stroke="#fff399" strokeWidth="5" strokeLinecap="round"/><path d="M110 14L123 23V36L111 41L99 36V23Z" fill="#f8f1bd" stroke="#b78c2f" strokeWidth="2"/><path d="M109 29l3-5 3 5-2 4h-4z" fill="#da533d"/>
-  {spray&&<g className="sam-extinguisher" transform="translate(0 2)"><rect x="111" y="147" width="30" height="50" rx="11" fill="#da4136" stroke="#8a3028" strokeWidth="3"/><path d="M120 148v-10h15v9M122 137h16" fill="none" stroke="#303b43" strokeWidth="4" strokeLinecap="round"/><rect x="117" y="166" width="18" height="15" rx="3" fill="#fff1d3"/><path d="M135 140Q160 133 165 151L187 149" fill="none" stroke="#28353e" strokeWidth="5" strokeLinecap="round"/><path d="M186 145L204 146V154L186 154Z" fill="#344652" stroke="#182b35" strokeWidth="2"/></g>}
+  {spray&&<g className="sam-hose"><path d="M4 242Q42 265 91 237Q116 222 111 185L109 154Q113 141 134 141L183 142" fill="none" stroke="#9b5728" strokeWidth="13" strokeLinecap="round"/><path d="M4 239Q42 261 91 234Q112 219 108 184L106 154Q110 137 134 138L183 139" fill="none" stroke="#e8b45c" strokeWidth="8" strokeLinecap="round"/><path d="M134 137L176 137L190 131L205 134V148L190 150L176 144H134Z" fill="#596777" stroke="#233a4b" strokeWidth="3" strokeLinejoin="round"/><path d="M187 131V150" stroke="#b4c4c9" strokeWidth="5"/><path d="M204 134V148" stroke="#e8d78b" strokeWidth="4"/><path d="M128 132Q136 130 140 137L139 145Q136 150 128 146L122 141Z" fill="url(#samface)" stroke="#ad704b" strokeWidth="2"/></g>}
  </svg>
 }
 function ReferenceAvatar({id,pose='idle'}){
@@ -87,10 +87,41 @@ export function JuniorGuide({profile,activity='home',locked=false,src,fallback,o
  </>
 }
 export function JuniorCelebration({profile,locked=false}){
- const isTaz=profile.id==='ryan',[phase,setPhase]=useState(()=>window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches?'done':'action');
- useEffect(()=>{if(locked){setPhase('done');return;}if(phase!=='action')return;const t=setTimeout(()=>setPhase('done'),isTaz?1600:2350);return()=>clearTimeout(t)},[phase,locked,isTaz]);
- return <div className={'junior-celebration '+(isTaz?'celebrate-taz':'celebrate-sam')+' '+phase} data-celebration={profile.id} data-phase={phase} role="img" aria-label={isTaz?'Taz festeggia con il suo tornado':'Sam spegne il fuoco immaginario e fa il segno OK'}>
-  {isTaz?<JuniorCharacter id="ryan" pose={phase==='action'?'spin':'idle'}/>:<><div className="sam-celebration-character"><JuniorCharacter id="jason" pose={phase==='action'?'spray':'ok'}/></div>{phase==='action'&&<div className="sam-fire-scene" aria-hidden="true"><div className="sam-foam"><span/><span/><span/><span/><span/></div><div className="sam-flame"><i/><b/><em/></div></div>}{phase==='done'&&<span className="sam-ok-mark" aria-hidden="true">👌</span>}</>}
- <div className="junior-celebration-caption">{isTaz?'Taz: Super!':'Sam: Missione compiuta!'}</div>
- </div>
+ const isTaz=profile.id==='ryan';
+ const motionQuery=()=>window.matchMedia?.('(prefers-reduced-motion: reduce)');
+ const [reduce,setReduce]=useState(()=>Boolean(motionQuery()?.matches));
+ const [phase,setPhase]=useState(()=>motionQuery()?.matches?'done':'action');
+ const [visible,setVisible]=useState(!locked),dialog=useRef(null),dismissButton=useRef(null);
+ const dismiss=()=>setVisible(false);
+ useEffect(()=>{
+  const query=motionQuery(),change=()=>setReduce(Boolean(query?.matches));
+  query?.addEventListener?.('change',change);return()=>query?.removeEventListener?.('change',change);
+ },[]);
+ useEffect(()=>{if(locked)setVisible(false);},[locked]);
+ useEffect(()=>{
+  if(!visible||locked||phase!=='action')return;
+  if(reduce){setPhase('done');return;}
+  const t=setTimeout(()=>setPhase('done'),isTaz?1750:2550);return()=>clearTimeout(t);
+ },[phase,locked,visible,reduce,isTaz]);
+ useEffect(()=>{
+  const el=dialog.current;if(!visible||locked||!el)return;
+  const previous=document.activeElement;
+  if(!el.open)el.showModal();
+  dismissButton.current?.focus({preventScroll:true});
+  const t=setTimeout(()=>setVisible(false),isTaz?4800:5500);
+  return()=>{clearTimeout(t);if(el.open)el.close();if(previous?.isConnected)previous.focus?.({preventScroll:true});};
+ },[visible,locked,isTaz]);
+ if(!visible||locked)return null;
+ return <dialog ref={dialog} className={'junior-celebration-dialog '+(isTaz?'celebrate-taz':'celebrate-sam')} aria-labelledby="junior-celebration-title" onCancel={e=>{e.preventDefault();dismiss();}} data-reduced-motion={reduce?'true':'false'}>
+  <div className="junior-celebration-card">
+   <p className="junior-celebration-eyebrow">⭐ {guideName(profile.id)} · MISSIONE COMPIUTA!</p>
+   <h2 id="junior-celebration-title">Grande, {profile.name}!</h2>
+   <div className={'junior-celebration '+(isTaz?'celebrate-taz':'celebrate-sam')+' '+phase} data-celebration={profile.id} data-phase={phase} aria-hidden="true">
+    <span className="junior-celebration-stars">✦</span><span className="junior-celebration-stars second">✧</span>
+    {isTaz?<div className="taz-celebration-character"><JuniorCharacter id="ryan" pose={phase==='action'?'spin':'idle'}/></div>:<><div className="sam-celebration-character"><JuniorCharacter id="jason" pose={phase==='action'?'spray':'ok'}/></div>{phase==='action'&&<div className="sam-fire-scene"><svg className="sam-water" viewBox="0 0 400 270"><defs><linearGradient id="waterJet"><stop stopColor="#e0fbff"/><stop offset="1" stopColor="#55bfee" stopOpacity=".3"/></linearGradient></defs><path d="M205 144Q249 110 345 176" stroke="url(#waterJet)" strokeWidth="9" fill="none" strokeLinecap="round"/><path className="sam-water-flow" d="M205 143Q249 110 345 176" stroke="#e4faff" opacity=".85" strokeWidth="4" strokeDasharray="8 12" fill="none" strokeLinecap="round"/></svg><div className="sam-foam"><span/><span/><span/><span/><span/></div><div className="sam-flame"><i/><b/><em/></div></div>}{phase==='done'&&<span className="sam-ok-mark">👌</span>}</>}
+   </div>
+   <p className="junior-celebration-call" role="status">{phase==='action'?(isTaz?'TURBO TAZ!':'ACQUA IN AZIONE!'):(isTaz?'BRAVISSIMO, RYAN!':'MISSIONE COMPIUTA, JASON!')}</p>
+   <button ref={dismissButton} type="button" className="junior-celebration-dismiss" onClick={dismiss}>Continua l’avventura →</button>
+  </div>
+ </dialog>
 }

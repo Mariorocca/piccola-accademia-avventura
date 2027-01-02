@@ -6,7 +6,7 @@ export const albumEnabled=()=>[HOST,'localhost','127.0.0.1'].includes(location.h
 const FLAG='academy-nonni-sync-v1';
 const SUBJECTS=['matematica','italiano','logica','geometria','geografia','scienze','inglese'];
 const SUBJECT_NAMES=['Matematica','Italiano','Logica','Geometria','Geografia','Scienze e storia','Inglese'];
-const JUNIOR=['colors','shapes','numbers','pairs','patterns','memory','stories'];
+const JUNIOR=['colors','shapes','numbers','pairs','patterns','memory','stories','drawing'];
 export function progressSnapshot(id,data){
  const keys=id==='ethan'?SUBJECTS:JUNIOR,categories=Object.fromEntries(keys.map(k=>[k,0]));
  let points=0,attempts=0;

@@ -22,7 +22,7 @@ try{
  await p.locator('[data-game=memory]').click();
  for(let r=0;r<MEMORY_THEMES.length;r++){
   const t=MEMORY_THEMES[r];await p.locator('[data-memory-theme='+t.id+']').click();
-  const deck=memoryDeck('jason',t.id,r);assert.equal(await p.locator('.memory-card').count(),6);
+  const deck=memoryDeck('jason',t.id,r,12,(await profile()).drafts.memory.variant??0);assert.equal(await p.locator('.memory-card').count(),12);
   assert.equal(await p.locator('.memory-card.revealed').count(),0);
   if(r===0){await p.getByRole('button',{name:'Ascolta come si gioca'}).click();await p.waitForFunction(()=>document.querySelector('audio').currentTime>0);await p.getByRole('button',{name:'Ascolta come si gioca'}).click();assert.equal(await p.locator('audio').evaluate(a=>a.paused),true)}
   let idx=0;
@@ -36,15 +36,15 @@ try{
   if(r===0)await p.screenshot({path:'/tmp/jason-memory.png',fullPage:true});
   await p.getByRole('button',{name:'⭐ Conquista la stella!'}).click();
   assert.equal((await profile()).rounds.memory,r+1);
-  if(r<MEMORY_THEMES.length-1)await p.getByRole('button',{name:'🔁 Gioca ancora'}).click();
+  if(r<MEMORY_THEMES.length-1){if(await p.locator('.junior-celebration-dialog[open]').count())await p.locator('.junior-celebration-dismiss').click();await p.getByRole('button',{name:'🔁 Gioca ancora'}).click();}
  }
- await p.getByRole('button',{name:'🏠 Altri giochi'}).click();
+ if(await p.locator('.junior-celebration-dialog[open]').count())await p.locator('.junior-celebration-dismiss').click();await p.getByRole('button',{name:'🏠 Altri giochi'}).click();
  await p.locator('[data-game=stories]').click();
  await p.getByRole('button',{name:'Ascolta la fiaba'}).click();await p.waitForFunction(()=>[...document.querySelectorAll('audio')].some(a=>a.currentTime>0));
  await p.getByRole('button',{name:'▶ Giochiamo!'}).click();await p.getByRole('button',{name:'Ascolta la domanda'}).click();await p.waitForFunction(()=>[...document.querySelectorAll('audio')].some(a=>a.src.endsWith('story-0-q0.mp3')&&a.currentTime>0));
  await p.screenshot({path:'/tmp/jason-stories.png',fullPage:true});
  await p.getByRole('button',{name:'← Isole'}).click();
- for(const a of ACTIVITIES.filter(a=>!['memory','stories'].includes(a.id))){
+ for(const a of ACTIVITIES.filter(a=>!['memory','stories','drawing'].includes(a.id))){
   await p.locator('[data-game='+a.id+']').click();assert.equal(await p.locator('.little-cue .cue-badge').count(),1);await p.getByRole('button',{name:'👀 Guarda un esempio'}).click();assert.equal(await p.locator('.example-correct').count(),1);await p.getByRole('button',{name:'👀 Chiudi l’esempio'}).click();await p.getByRole('button',{name:'Ascolta come si gioca'}).click();await p.waitForFunction(()=>document.querySelector('audio').currentTime>0);await p.getByRole('button',{name:'← Isole'}).click();
  }
  const urls=[...['table','socks','sorting','plants','sizes','story'].map(a=>'practical-'+a),...ACTIVITIES.map(a=>a.id),...STORIES.flatMap((s,i)=>['story-'+i,...s.questions.map((q,j)=>'story-'+i+'-q'+j)])];

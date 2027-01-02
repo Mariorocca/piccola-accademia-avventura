@@ -61,3 +61,47 @@
  .junior-guide-button b{font-size:9px;padding:3px 5px}
  .junior-guide-hint{max-width:min(220px,84vw);font-size:13px;padding:9px 10px}
 }
+
+/* Full-size, silent end-of-mission celebrations, separate from the idle dock. */
+.junior-celebration-dialog{position:fixed;inset:0;border:0;padding:0;background:transparent;max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px);width:min(660px,calc(100vw - 24px));overflow:auto;border-radius:28px;margin:auto;color:white;overscroll-behavior:contain}
+.junior-celebration-dialog::backdrop{background:#11293cd2}
+.junior-celebration-card{background:radial-gradient(ellipse at 50% 60%,#597d43 0%,#295944 47%,#123538 90%);border:3px solid #edd17e;border-radius:28px;display:flex;flex-direction:column;align-items:center;gap:7px;padding:clamp(15px,3vw,29px);text-align:center;box-shadow:0 18px 45px #0d2539a0;animation:junior-celebration-enter .28s cubic-bezier(.15,.75,.3,1) both;overflow:hidden}
+.celebrate-sam .junior-celebration-card{background:radial-gradient(ellipse at 50% 60%,#39788f,#234c68 54%,#142f4a 95%)}
+.junior-celebration-eyebrow{color:#ffe8a8;font-weight:900;letter-spacing:.1em;font-size:clamp(12px,2.5vw,15px);margin:0}
+.junior-celebration-card h2{color:#fff;font-size:clamp(25px,5vw,42px);margin:0;line-height:1.1}
+.junior-celebration-dialog .junior-celebration{width:100%;min-height:0;height:min(340px,46dvh,56vw);margin:0;border-radius:20px;background:radial-gradient(ellipse at 50% 53%,#f4d9a6 0%,#789e6466 50%,#34684f00 80%);isolation:isolate}
+.junior-celebration-dialog.celebrate-sam .junior-celebration{background:radial-gradient(ellipse at 49% 52%,#a6d5e293,#5594bf45 65%,transparent 82%)}
+.junior-celebration-dialog .junior-celebration .junior-character{width:100%;height:100%;filter:drop-shadow(0 7px 6px #0f2e3585)}
+.taz-celebration-character{height:95%;width:min(100%,325px);display:grid;place-items:center;transform-origin:50% 90%}
+.junior-celebration.action .taz-celebration-character{animation:taz-sweep 1.75s ease-in-out both}
+.junior-celebration.action .taz-swirl{animation:taz-swirl-fast .17s linear infinite;transform-box:fill-box;transform-origin:center}
+.junior-celebration.action .taz-whirl-body{animation:taz-whirl-fast .19s linear infinite;transform-origin:110px 85px}
+.taz-dust{animation:taz-dust .45s ease-in-out infinite alternate}
+.junior-celebration-dialog .sam-celebration-character{height:95%;width:min(53%,270px)}
+.junior-celebration-dialog .celebrate-sam.action .sam-celebration-character{transform:translateX(-32%) rotateY(-12deg)}
+.junior-celebration-dialog .celebrate-sam.done .sam-celebration-character{animation:sam-face-forward .55s ease-out both}
+.junior-celebration-dialog .sam-fire-scene{width:100%;height:100%;left:0;top:0}
+.sam-water{position:absolute;width:100%;height:100%;inset:0;pointer-events:none;z-index:2;animation:water-show 2.55s ease-out both}
+.sam-water-flow{animation:water-flow .4s linear infinite}
+.junior-celebration-dialog .sam-foam{left:54%;top:51%;width:42%;height:30%;z-index:4}
+.junior-celebration-dialog .sam-foam span{height:8px;width:17px;background:linear-gradient(90deg,#e6fdff,#55bff1);box-shadow:0 0 3px #b2eaff;animation:sam-water-drop .75s ease-out infinite}
+.junior-celebration-dialog .sam-foam span:nth-child(2){animation-delay:.13s}.junior-celebration-dialog .sam-foam span:nth-child(3){animation-delay:.26s}.junior-celebration-dialog .sam-foam span:nth-child(4){animation-delay:.39s}.junior-celebration-dialog .sam-foam span:nth-child(5){animation-delay:.51s}
+.junior-celebration-dialog .sam-flame{right:10%;top:61%;height:clamp(40px,12vw,100px);width:clamp(32px,9vw,75px);animation:sam-fire-out 2.35s ease-in-out forwards;z-index:1}
+.junior-celebration-dialog .sam-flame i{height:76%;width:65%;left:12%}.junior-celebration-dialog .sam-flame b{height:44%;width:41%;left:30%}.junior-celebration-dialog .sam-flame em{height:50%;width:30%;left:12%}
+.junior-celebration-dialog .sam-ok-mark{top:18%;right:13%;font-size:clamp(35px,8vw,72px);z-index:5;animation:junior-celebration-enter .4s ease-out}
+.junior-celebration-stars{font-size:clamp(22px,5vw,43px);position:absolute;left:9%;top:12%;color:#ffe7a1;text-shadow:0 2px 4px #6e5727;z-index:3}.junior-celebration-stars.second{left:auto;top:12%;right:10%;font-size:clamp(17px,4vw,30px)}
+.junior-celebration-call{color:#ffe5a0;font-size:clamp(23px,5.3vw,43px);line-height:1.1;font-weight:1000;margin:0;letter-spacing:.015em;text-shadow:0 3px 0 #6c4e26,0 5px 12px #14354585}
+.junior-celebration-dismiss{min-height:48px;margin-top:5px;padding:11px 18px;border-radius:15px;border:2px solid #f3c86e;background:#fff2cb;color:#183b49;font-size:clamp(16px,3vw,20px);font-weight:900;cursor:pointer}
+.junior-celebration-dismiss:focus-visible{outline:3px solid white;outline-offset:3px}
+@keyframes junior-celebration-enter{from{transform:scale(.8);opacity:.45}to{transform:scale(1);opacity:1}}
+@keyframes taz-sweep{0%{transform:translateX(0) scale(.82)}25%{transform:translateX(-16%) rotate(-8deg) scale(1)}50%{transform:translateX(16%) rotate(8deg) scale(1.03)}72%{transform:translateX(-8%) rotate(-5deg) scale(1)}100%{transform:translateX(0) scale(1)}}
+@keyframes taz-swirl-fast{0%,100%{transform:scaleX(1) skewY(-4deg)}50%{transform:scaleX(.85) skewY(4deg)}}
+@keyframes taz-whirl-fast{0%,100%{transform:translate(0,-14px) scaleX(1)}25%,75%{transform:translate(0,-15px) scaleX(.45)}50%{transform:translate(0,-14px) scaleX(-1)}}
+@keyframes taz-dust{from{transform:translateX(-5px)}to{transform:translateX(9px)}}
+@keyframes sam-face-forward{from{transform:translateX(-32%) rotateY(-75deg)}to{transform:translateX(0) rotateY(0)}}
+@keyframes water-show{0%{opacity:0}12%,84%{opacity:1}100%{opacity:.1}}
+@keyframes water-flow{from{stroke-dashoffset:0}to{stroke-dashoffset:-40}}
+@keyframes sam-water-drop{from{transform:translate(0,0) scale(.7);opacity:.9}to{transform:translate(min(150px,25vw),min(38px,6vw)) scale(1.8);opacity:.05}}
+@media(max-height:540px){.junior-celebration-card{gap:4px;padding:10px}.junior-celebration-dialog .junior-celebration{height:min(36dvh,220px)}.junior-celebration-call{font-size:23px}.junior-celebration-card h2{font-size:24px}}
+@media(prefers-reduced-motion:reduce){.junior-celebration-dialog *{animation:none!important;transition:none!important}}
+.junior-celebration-dialog[data-reduced-motion=true] *{animation:none!important;transition:none!important}

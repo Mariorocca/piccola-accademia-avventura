@@ -1,8 +1,8 @@
 import React from 'react';
 import {ACTIVITIES} from './family-profiles.js';
 const MAPS={
- ryan:{title:'LE ISOLE SELVAGGE DI TAZ',lands:[['colors',17,19,'Baia dei colori','🎨'],['numbers',50,18,'Cascata dei numeri','🔢'],['stories',83,19,'Bosco delle fiabe','📖'],['shapes',34,48,'Canyon delle forme','🔺'],['memory',68,48,'Giungla del Memory','🃏'],['pairs',24,78,'Collina dei gemelli','🧩'],['patterns',75,78,'Sentiero delle sequenze','🌈']]},
- jason:{title:'ARCIPELAGO DEI SOCCORSI',lands:[['colors',18,19,'Caserma dei colori','🚒'],['numbers',50,19,'Torre dei numeri','🔢'],['shapes',83,19,'Piazzola delle forme','🔺'],['memory',33,46,'Faro del Memory','🃏'],['stories',68,46,'Villaggio delle fiabe','📖'],['patterns',25,79,'Strada delle sequenze','🚦'],['pairs',75,79,'Porto dei gemelli','🧩']]}
+ ryan:{title:'LE ISOLE SELVAGGE DI TAZ',lands:[['colors',17,19,'Baia dei colori','🎨'],['numbers',50,18,'Cascata dei numeri','🔢'],['stories',83,19,'Bosco delle fiabe','📖'],['shapes',34,48,'Canyon delle forme','🔺'],['memory',68,48,'Giungla del Memory','🃏'],['drawing',24,78,'Collina dei disegni','🖍️'],['patterns',75,78,'Sentiero delle sequenze','🌈']]},
+ jason:{title:'ARCIPELAGO DEI SOCCORSI',lands:[['colors',18,19,'Caserma dei colori','🚒'],['numbers',50,19,'Torre dei numeri','🔢'],['shapes',83,19,'Piazzola delle forme','🔺'],['memory',33,46,'Faro del Memory','🃏'],['stories',68,46,'Villaggio delle fiabe','📖'],['patterns',25,79,'Strada delle sequenze','🚦'],['drawing',75,79,'Officina dei disegni','🖍️']]}
 };
 export default function PreschoolMap({profile,data,onStart}){
  const m=MAPS[profile.id];

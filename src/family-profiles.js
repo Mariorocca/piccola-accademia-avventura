@@ -16,7 +16,7 @@ export const ACTIVITIES=[
  {id:'colors',title:'Colori',icon:'🎨',instruction:'Tocca lo stesso colore.'},
  {id:'shapes',title:'Forme',icon:'🔺',instruction:'Tocca la stessa forma.'},
  {id:'numbers',title:'Contiamo',icon:'🔢',instruction:'Tocca il gruppo con la stessa quantità.'},
- {id:'pairs',title:'Gemelli',icon:'🧩',instruction:'Trova l’oggetto uguale.'},
+ {id:'drawing',title:'Disegno',icon:'🖍️',instruction:'Scegli un disegno e coloralo come vuoi.'},
  {id:'patterns',title:'Sequenze',icon:'🌈',instruction:'Quale viene dopo?'},
  {id:'memory',title:'Memory',icon:'🃏',instruction:'Gira due carte e trova tutte le coppie uguali.'},
  {id:'stories',title:'Fiabe',icon:'📖',instruction:'Ascolta la storia e scegli le figure giuste.'},
@@ -36,7 +36,7 @@ const visual=(kind,value)=>({kind,value});
 export function makeGame(id,activity,round=0){
  if(!OBJECTS[id]||!ACTIVITIES.some(a=>a.id===activity)||!Number.isSafeInteger(round)||round<0)throw Error('Missione non valida');
  if(activity==='stories'){const story=storyFor(round);const r=rng(hash(id+'-stories-'+round));return story.questions.map((q,i)=>{const choices=shuffle([q.answer,...q.wrong],r).map(object);return {id:'stories-'+round+'-'+i,prompt:q.prompt,choices,ok:choices.findIndex(v=>v.value===q.answer),cue:null};});}
- if(activity==='memory')throw Error('Usa il mazzo Memory');
+ if(activity==='memory'||activity==='drawing')throw Error('Usa l’attività dedicata');
  const r=rng(hash(id+'-'+activity+'-'+round)),items=OBJECTS[id],kind=activity==='colors'?'color':activity==='shapes'?'shape':activity==='numbers'?'count':'object';
  const bank=kind==='color'?[0,1,2,3,4]:kind==='shape'?[...SHAPES]:kind==='count'?[1,2,3,4,5]:items;
  const targets=shuffle(bank,r).slice(0,GAME_LENGTH);
@@ -55,14 +55,15 @@ export function readPreschool(key,profile){try{return cleanPreschool(JSON.parse(
 export function cleanPreschool(raw,profile){
  const data=emptyPreschool();
  if(raw?.version!==1)return data;
- for(const a of ACTIVITIES){
+ for(const a of [...ACTIVITIES,{id:"pairs"}]){
   const n=raw.rounds?.[a.id];if(Number.isSafeInteger(n)&&n>=0)data.rounds[a.id]=n;
   const d=raw.drafts?.[a.id];
-  if(a.id==='memory'){if(d&&d.round===(data.rounds.memory||0)&&MEMORY_THEMES.some(t=>t.id===d.theme)&&Array.isArray(d.matched)&&Number.isInteger(d.misses)&&d.misses>=0){const matched=[...new Set(d.matched.filter(i=>Number.isInteger(i)&&i>=0&&i<6))];const deck=memoryDeck(profile||'ryan',d.theme,d.round);const valid=matched.every(i=>matched.some(j=>i!==j&&deck[i]===deck[j]));data.drafts.memory={round:d.round,theme:d.theme,matched:valid?matched:[],misses:d.misses};}continue;}
+  if(a.id==='drawing')continue;
+  if(a.id==='memory'){if(d&&d.round===(data.rounds.memory||0)&&[6,12,18].includes(d.size??6)&&MEMORY_THEMES.some(t=>t.id===d.theme)&&Array.isArray(d.matched)&&Number.isInteger(d.misses)&&d.misses>=0){const matched=[...new Set(d.matched.filter(i=>Number.isInteger(i)&&i>=0&&i<(d.size??6)))];const deck=memoryDeck(profile||'ryan',d.theme,d.round,d.size??6,Number.isSafeInteger(d.variant)&&d.variant>=0?d.variant:0);const valid=matched.every(i=>matched.some(j=>i!==j&&deck[i]===deck[j]));data.drafts.memory={round:d.round,theme:d.theme,...(d.size===undefined?{}:{size:d.size,variant:Number.isSafeInteger(d.variant)&&d.variant>=0?d.variant:0}),matched:valid?matched:[],misses:d.misses};}continue;}
   if(d&&Number.isSafeInteger(d.round)&&d.round>=0&&d.round===(data.rounds[a.id]||0)&&Number.isInteger(d.index)&&d.index>=0&&d.index<GAME_LENGTH&&Number.isInteger(d.misses)&&d.misses>=0){
    data.drafts[a.id]={round:d.round,index:d.index,misses:d.misses,ready:d.ready===true,solved:d.solved===true,lastWrong:Number.isInteger(d.lastWrong)&&d.lastWrong>=0&&d.lastWrong<3?d.lastWrong:null};
   }
  }
- data.attempts=(Array.isArray(raw.attempts)?raw.attempts:[]).filter(a=>ACTIVITIES.some(x=>x.id===a?.activity)&&Number.isSafeInteger(a.round)&&a.round>=0&&Number.isInteger(a.misses)&&a.misses>=0&&typeof a.date==='string').map(a=>({activity:a.activity,round:a.round,misses:a.misses,date:a.date}));
+ data.attempts=(Array.isArray(raw.attempts)?raw.attempts:[]).filter(a=>(a?.activity==='pairs'||ACTIVITIES.some(x=>x.id===a?.activity))&&Number.isSafeInteger(a.round)&&a.round>=0&&Number.isInteger(a.misses)&&a.misses>=0&&typeof a.date==='string').map(a=>({activity:a.activity,round:a.round,misses:a.misses,date:a.date}));
  return data;
 }

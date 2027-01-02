@@ -5,6 +5,7 @@ import Practical,{WorkedExample} from './preschool-practical.jsx';
 import ParentNonni from './parent-nonni.jsx';
 import FamilyAlbum,{AlbumButton,useProgressSync,albumEnabled} from './family-album.jsx';
 import {JuniorGuide,JuniorCelebration} from './junior-guide.jsx';
+import Drawing from './drawing.jsx';
 import PreschoolMap from './preschool-map.jsx';
 import MemoryGame,{MemoryPicker} from './preschool-memory-view.jsx';
 import Listen from './preschool-audio.jsx';
@@ -58,9 +59,10 @@ export default function LittleWorld({profile,onExit}){
  useProgressSync(profile.id,data);
  const total=data.attempts.length;
  function go(v){setView(v);window.scrollTo({top:0,behavior:'instant'})}
- function start(a){if(locked)return;setActivity(a.id);if(a.id==='memory'){go(data.drafts.memory?'memory':'themes');return;}setData(d=>d.drafts[a.id]?d:{...d,drafts:{...d.drafts,[a.id]:{round:d.rounds[a.id]||0,index:0,misses:0,ready:false,solved:false,lastWrong:null}}});go('play')}
- function pickMemory(theme){if(locked)return;setActivity('memory');setData(d=>({...d,drafts:{...d.drafts,memory:{round:d.rounds.memory||0,theme,matched:[],misses:0}}}));go('memory')}
- function finishMemory(){if(locked||draft?.matched?.length!==6)return;setData(d=>{const entry=d.drafts.memory;if(entry?.matched?.length!==6)return d;const drafts={...d.drafts};delete drafts.memory;return {...d,drafts,rounds:{...d.rounds,memory:entry.round+1},attempts:[...d.attempts,{activity:'memory',round:entry.round,misses:entry.misses,date:new Date().toISOString()}]}});go('done')}
+ function start(a){if(locked)return;setActivity(a.id);if(a.id==='drawing'){go('drawing');return;}if(a.id==='memory'){go(data.drafts.memory?'memory':'themes');return;}setData(d=>d.drafts[a.id]?d:{...d,drafts:{...d.drafts,[a.id]:{round:d.rounds[a.id]||0,index:0,misses:0,ready:false,solved:false,lastWrong:null}}});go('play')}
+ function pickMemory(theme,size=12){if(locked)return;setActivity('memory');setData(d=>({...d,drafts:{...d.drafts,memory:{round:d.rounds.memory||0,theme,size,variant:Date.now(),matched:[],misses:0}}}));go('memory')}
+ function finishMemory(){if(locked||draft?.matched?.length!==(draft?.size??6))return;setData(d=>{const entry=d.drafts.memory;if(entry?.matched?.length!==(entry?.size??6))return d;const drafts={...d.drafts};delete drafts.memory;return {...d,drafts,rounds:{...d.rounds,memory:entry.round+1},attempts:[...d.attempts,{activity:'memory',round:entry.round,misses:entry.misses,date:new Date().toISOString()}]}});go('done')}
+ function finishDrawing(){if(locked)return;setData(d=>{const round=d.rounds.drawing||0;return {...d,rounds:{...d.rounds,drawing:round+1},attempts:[...d.attempts,{activity:'drawing',round,misses:0,date:new Date().toISOString()}]}});go('done')}
  function update(fn){setData(d=>{const entry=d.drafts[activity];if(!entry)return d;return {...d,drafts:{...d.drafts,[activity]:fn(entry)}}})}
  function choose(i){if(locked||!question||draft.solved||(activity==='stories'&&!draft.ready))return;update(d=>d.solved?d:(i===question.ok?{...d,solved:true,lastWrong:null}:{...d,misses:d.misses+1,lastWrong:i}));}
  function next(){
@@ -84,9 +86,10 @@ export default function LittleWorld({profile,onExit}){
    <AlbumButton onClick={()=>go('nonni')} locked={locked}/>
    <Practical locked={locked}/>
    </>}
+  {view==='drawing'&&<Drawing profile={profile} storageKey={keys.progress} locked={locked} onBack={()=>go('home')} onFinish={finishDrawing}/>}
   {view==='nonni'&&<><FamilyAlbum onBack={()=>go('home')} locked={locked}/><JuniorGuide profile={profile} activity="album" locked={locked}/></>}
   {view==='themes'&&<MemoryPicker profile={profile} onPick={pickMemory} onBack={()=>go('home')} locked={locked}/>}
-  {view==='memory'&&draft&&<MemoryGame key={profile.id+'-'+draft.round+'-'+draft.theme} profile={profile} draft={draft} locked={locked} onUpdate={update} onFinish={finishMemory} onBack={()=>go('home')} onThemes={()=>go('themes')}/>}
+  {view==='memory'&&draft&&<MemoryGame key={profile.id+'-'+draft.round+'-'+draft.theme+'-'+(draft.variant??0)} profile={profile} draft={draft} locked={locked} onUpdate={update} onFinish={finishMemory} onBack={()=>go('home')} onThemes={()=>go('themes')}/>}
   {view==='play'&&question&&<section className="little-play" aria-label={selected.title}><button className="back-link" onClick={()=>go('home')}>← Isole</button><h1>{selected.icon} {selected.title}</h1>
    <JuniorGuide key={activity+'-help-'+draft.index} profile={profile} activity={activity} src={'/junior-audio/'+activity+'.mp3'} fallback={selected.instruction} locked={locked}/>
    <WorkedExample key={activity} activity={activity}/>
